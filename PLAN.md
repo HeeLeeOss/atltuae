@@ -53,7 +53,7 @@ non-supporting citations is precisely the Galactica failure that makes ungrounde
 dangerous.
 
 The single most important design fact is that **"perpetually looping" must not mean "runs
-headless."** Elyos's core rule is that the platform never runs an agent unattended and never exceeds
+headless."** Hee-Lee Oss's core rule is that the platform never runs an agent unattended and never exceeds
 a hard budget cap. ATLTUAE honors this by construction: the "loop" is a **sequence of discrete,
 bounded cycles**, each with a hard per-cycle budget cap (tokens, dollars, source count, wall-clock),
 each ending at a **human checkpoint** that must approve, modify, or halt the next expansion round.
@@ -83,7 +83,7 @@ financial/benefits) and apply "not advice" framing plus a **credentialed-expert-
 that surface. Domain-aware risk routing is a first-class subsystem, not a disclaimer footer.
 
 Honesty note: **no partner organization or specific beneficiary is yet secured.** The beneficiary is
-the open-knowledge commons (researchers, educators, librarians, the public, and Elyos itself as a
+the open-knowledge commons (researchers, educators, librarians, the public, and Hee-Lee Oss itself as a
 meta-tool that can seed other deeds). Every delivery-dependent task is marked `TO BE SECURED` with
 `verifiedNeed: false` until a real partner (an open-science org, a library/archive, a university
 group, or a Wikimedia-adjacent community) adopts the engine and uses its output. The project is not
@@ -109,7 +109,7 @@ either case.
 **Who is helped (directly).** The open-knowledge commons and the people who build on it:
 independent researchers and students who need a *sourced, gap-aware* map of a field rather than a
 confident summary; educators and librarians who need open, citable, reusable syntheses; open-science
-and fact-checking communities who value provenance and reproducibility over fluency; and **Elyos
+and fact-checking communities who value provenance and reproducibility over fluency; and **Hee-Lee Oss
 itself**, which can use ATLTUAE as a meta-tool to discover and scope other good-deed projects (e.g.,
 "which low-resource languages most lack vetted health translations?").
 
@@ -283,15 +283,15 @@ advice" with an expert-review flag rather than surfacing it as fact.
 
 ## Solution approach & architecture
 
-**Stack.** TypeScript, ESM, pnpm workspaces (per Elyos conventions). Agent-neutral core in
+**Stack.** TypeScript, ESM, pnpm workspaces (per Hee-Lee Oss conventions). Agent-neutral core in
 `packages/`; any Anthropic/Claude specifics live behind a thin provider-neutral LLM client in
-`adapters/` (Elyos core/adapter rule). Reasoning via the Claude API, always behind the neutral client
+`adapters/` (Hee-Lee Oss core/adapter rule). Reasoning via the Claude API, always behind the neutral client
 so the core stays vendor-neutral. Storage: content-addressed artifact store for sources/claims/ledgers
 (so provenance is checksummed and reproducible against an **archived snapshot**, defending against
 link rot) plus a relational/SQLite index for the taxonomy and claim graph; vector retrieval (e.g.,
 pgvector or a local embedding index) for de-duplication, novelty detection, and gap detection. Funded
 cycles run **only** via `packages/runner` on an Anthropic API key with a hard per-task budget cap
-(Elyos funded-lane rule). Code license **MIT**; synthesis/ledger/datasets **CC-BY-4.0**.
+(Hee-Lee Oss funded-lane rule). Code license **MIT**; synthesis/ledger/datasets **CC-BY-4.0**.
 
 **Claude API leverage (behind the neutral client; verify current pricing/TTLs via the `claude-api`
 skill before sizing caps).** Concrete levers that map onto this architecture:
@@ -425,7 +425,7 @@ asking the model to behave.
   are **first-class, tested subsystems and release gates** — not documentation. A regression that
   bypasses any of them **fails the build**.
 - "Perpetual loop" is implemented as a **human-gated, budget-capped cadence of bounded cycles**, never
-  a continuous autonomous process — reconciling the moonshot with Elyos's "never headless / hard cap"
+  a continuous autonomous process — reconciling the moonshot with Hee-Lee Oss's "never headless / hard cap"
   rules.
 - The **frontier-saturation/release gate defaults fail-closed to "not yet."** It releases/promotes a
   node only when saturated (recall floor cleared) and verified+faithful; it is far safer to keep
@@ -499,9 +499,9 @@ checkpoints.* Each property exists somewhere; the adjacent field is crowded and 
    engineering posture vs. AutoGPT.
 5. **Public, auditable cost & governance** — per-cycle cost ledger + checkpoint audit log + governance-
    controlled cap changes: trust infrastructure for public-interest funders that closed tools can't match.
-6. **Commons-native, all-domain, risk-routed, Elyos meta-tool leverage** — a general engine that
+6. **Commons-native, all-domain, risk-routed, Hee-Lee Oss meta-tool leverage** — a general engine that
    *escalates* high-stakes domains to "not advice" + expert review, and that doubles as a discovery
-   engine for other Elyos deeds — a niche nobody occupies, compounding across the platform.
+   engine for other Hee-Lee Oss deeds — a niche nobody occupies, compounding across the platform.
 
 ---
 
@@ -540,7 +540,7 @@ data. A PII filter screens acquired content; only aggregate / public-domain / op
 material is retained. No biographical dossiers on living private individuals, no scraping of personal
 profiles, no re-identification. Public-figure information is limited to already-public, sourced,
 non-private facts and remains subject to the non-partisan and "not advice" rules. No secrets, tokens,
-or API keys are written to logs, ledgers, receipts, or committed files (Elyos rule); the cost ledger
+or API keys are written to logs, ledgers, receipts, or committed files (Hee-Lee Oss rule); the cost ledger
 records spend, never credentials.
 
 **High-stakes domains.** Health, legal, safety, and financial/benefits claims are tagged HIGH by the
@@ -657,7 +657,7 @@ credentialed expert; publication/adoption blocks on a secured partner/steward.
 ## Work breakdown
 
 The itemized, schema-mapped backlog lives in **`TASKS.md`**: ~20 tasks across milestones M0–M5 plus a
-future backlog, each mapped to the Elyos Task JSON schema, with per-task acceptance criteria for the
+future backlog, each mapped to the Hee-Lee Oss Task JSON schema, with per-task acceptance criteria for the
 most important items, milestone Definitions of Done, and a complete example Task JSON for the first M0
 task (the **loop-charter / responsible-loop policy spec**). The first build item is that charter —
 because the four refusals are hard product requirements that all later code and content must implement
@@ -689,7 +689,7 @@ demonstrate the `fundedBudgetUsd` hard-cap contract.
   **governance-controlled** (not self-improvable by the engine) and recorded; raising a cap is a
   between-cycle human decision logged in governance.
 - **Community / board:** seed-domain selection criteria, license edge-cases (share-alike), and the
-  continue/pivot/mothball decision go through Elyos governance.
+  continue/pivot/mothball decision go through Hee-Lee Oss governance.
 
 ---
 
@@ -702,12 +702,12 @@ demonstrate the `fundedBudgetUsd` hard-cap contract.
 - **Datasets / sources:** open/PD/CC corpora and open-access repositories (PMC-OA, OpenAlex, arXiv
   where licensed, government works, CC-licensed reference material) — each with verified reuse terms
   and recorded provenance.
-- **Upstream / reference:** the Elyos `deep-research` harness pattern (fan-out search → fetch →
+- **Upstream / reference:** the Hee-Lee Oss `deep-research` harness pattern (fan-out search → fetch →
   adversarially verify → synthesize) as the per-claim verification engine; Ofelia's eval-harness
   pattern (`scripts/eval-*.ts`) as a model for the verification/reproducibility evals.
-- **Elyos pieces:** `packages/schema` (Task JSON), `packages/runner` (funded-lane execution with hard
+- **Hee-Lee Oss pieces:** `packages/schema` (Task JSON), `packages/runner` (funded-lane execution with hard
   cap), `CLAUDE.md` work rules + refusal guardrails, `docs/good-deed-definition.md` (risk tiers),
-  Elyos governance for seed-domain/license/edge-case decisions.
+  Hee-Lee Oss governance for seed-domain/license/edge-case decisions.
 - **Human/decision dependencies (critical path):** the **seed-domain decision (made in M0)** — fixes
   the first cycles' source corpus and license profile; a **secured credentialed expert** (blocks
   HIGH-tier surfaces); a **secured partner/steward** (blocks publication/adoption — the Definition of
@@ -764,7 +764,7 @@ the corpus exhausted") or planted falsehoods. Controls:
 **Controls.** The four refusal subsystems (no premature conclusion, no headless run, no unsourced
 claim, no closed source) are safety-critical, adversarially tested, and CI release gates. Budget
 governor is fail-closed with no in-cycle override. Content-addressed provenance is tamper-evident. No
-secrets/tokens/API keys in logs, ledgers, receipts, or committed files (Elyos rule); the cost ledger
+secrets/tokens/API keys in logs, ledgers, receipts, or committed files (Hee-Lee Oss rule); the cost ledger
 records spend only. Funded cycles run only via `packages/runner` with a hard cap. Dependency and
 secret scanning in CI.
 
@@ -790,12 +790,12 @@ ledger frozen and published as a final-state artifact** rather than left looping
 
 ## Adjacent opportunities
 
-Spin-offs that compound ATLTUAE's investment across the Elyos platform (designed-for where it shapes
+Spin-offs that compound ATLTUAE's investment across the Hee-Lee Oss platform (designed-for where it shapes
 package boundaries, built post-delivery unless noted):
 
-- **Reusable `@elyos/research-loop` framework.** Extract the bounded-cycle orchestrator + budget
+- **Reusable `@hee-lee-oss/research-loop` framework.** Extract the bounded-cycle orchestrator + budget
   governor + provenance store + gate harness as a standalone, agent-neutral library so every other
-  Elyos deed that needs "governed, cited research without running away" reuses it. Highest-leverage
+  Hee-Lee Oss deed that needs "governed, cited research without running away" reuses it. Highest-leverage
   spin-off — ATLTUAE becomes the reference implementation of a platform capability. Whether to design
   the package boundaries for this from M0 is an open question (it shapes the seams).
 - **A Coverage-Ledger standard (open spec + schema).** A portable, public schema for "covered /
@@ -806,12 +806,12 @@ package boundaries, built post-delivery unless noted):
   à la ProVe) can call — turning the hardest-to-build piece into a widely reusable tool and trust brand.
 - **"Honest summarizer" consumer surface** — a lightweight tool that answers a question *and* shows its
   coverage gaps + faithful citations: the anti-Deep-Research, marketing the differentiator directly.
-- **Elyos deed-discovery meta-tool** — point the engine at "where are the biggest gaps in the open
+- **Hee-Lee Oss deed-discovery meta-tool** — point the engine at "where are the biggest gaps in the open
   commons?" to generate scoped, verified-need good-deed proposals for the rest of the platform.
 - **Distributed / donated-compute coverage.** Because cycles are bounded and independent per node,
   breadth expansion is embarrassingly parallel: many donated-compute volunteers each run one bounded,
   human-gated node-cycle and submit signed, provenance-stamped ledger diffs that merge into the public
-  ledger — scaling breadth without a central runaway loop, a natural fit for Elyos's donated lane.
+  ledger — scaling breadth without a central runaway loop, a natural fit for Hee-Lee Oss's donated lane.
 - **Living-evidence partnership kit** — package the engine for Cochrane-style living-review teams as
   the open, all-domain generalization of their methodology; a concrete partner-acquisition vehicle.
 
@@ -855,7 +855,7 @@ several of these.)
   laxer)? Is there a diff-classifier or test proving a proposed change cannot touch constraint behavior?
 - **Prompt-injection defense implementation.** Is ingested content actually quarantined as structured
   data (not concatenated into instruction context), beyond the prompt-level "treat as data" rule?
-- **Spin-off priority.** Is the reusable `@elyos/research-loop` framework + MCP faithfulness server
+- **Spin-off priority.** Is the reusable `@hee-lee-oss/research-loop` framework + MCP faithfulness server
   worth designing-for from M0 (it shapes package boundaries), or strictly post-M5?
 - **Lane policy:** donated by default (dogfood), funded cycles allowed with a hard cap and public cost
   ledger — but who funds escrow, and what is the per-cycle ceiling?
@@ -872,12 +872,12 @@ several of these.)
 ## References
 
 - Proposal / portfolio entry: `planning/ROADMAP.md` (Track 11 — Moonshot, `atltuae`)
-- Elyos work rules & refusal guardrails: `CLAUDE.md`
+- Hee-Lee Oss work rules & refusal guardrails: `CLAUDE.md`
 - Good-deed definition & risk tiers: `docs/good-deed-definition.md`
 - Task JSON schema: `packages/schema/src/schemas.ts`
 - Funded-lane execution (hard cap): `packages/runner`
-- Per-claim verification engine pattern: the Elyos `deep-research` skill/harness
-- Sibling Elyos plan for house style: `planning/projects/public-official-guide/{PLAN,TASKS}.md`
+- Per-claim verification engine pattern: the Hee-Lee Oss `deep-research` skill/harness
+- Sibling Hee-Lee Oss plan for house style: `planning/projects/public-official-guide/{PLAN,TASKS}.md`
 - Architectural/eval-harness reference: Ofelia app at `C:\code\Ofelia` (`scripts/eval-*.ts`)
 - "42" / the deliberately-unreachable final answer: Adams, *The Hitchhiker's Guide to the Galaxy*
 - Competitive & improvement analysis (merged into this v0.2): `COMPETITIVE-ANALYSIS.md`
@@ -905,7 +905,7 @@ several of these.)
 - Folded **Claude API leverage** into architecture: Anthropic **Citations** for char-level provenance, **prompt-caching** the refusal-charter/taxonomy/rubric prefix, **model tiering** (Haiku → strong), batch processing; restated the "model never decides" guardrail with **structural prompt-injection quarantine**.
 - Strengthened the **prompt-injection defense** to structural quarantine (data into a code check), not a prompt-level instruction.
 - Added a **"## Competitive landscape & differentiation"** section (OpenAI/Google Deep Research, Stanford STORM, GraphRAG, Elicit/Consensus/Undermind, Wikipedia/Wikidata+ProVe, Cochrane, Galactica, open-endedness) with six differentiators centered on the public **ledger of ignorance**.
-- Added an **"## Adjacent opportunities"** section: reusable `@elyos/research-loop` framework, a coverage-ledger standard, an MCP provenance/faithfulness server, honest-summarizer surface, deed-discovery meta-tool, donated-compute parallelism, living-evidence partnership kit.
+- Added an **"## Adjacent opportunities"** section: reusable `@hee-lee-oss/research-loop` framework, a coverage-ledger standard, an MCP provenance/faithfulness server, honest-summarizer surface, deed-discovery meta-tool, donated-compute parallelism, living-evidence partnership kit.
 - Folded optimizations into the **Roadmap** (M0 cost discipline; M1 saturation gate + recall floor + faithfulness + source-independence + quality floor; M2 tiered checkpoints + aggregate budget + GraphRAG summarization; M4 archived-snapshot reproducibility + decay metric).
 - Updated **Success metrics** (faithfulness, aggregate spend, source-independence, link-rot/decay, quality-weighted coverage) and **Risks** (aggregate overrun, false saturation, faithfulness gap, checkpoint rubber-stamp, link rot, correlated-source false confidence).
 - **Merged Open Questions** from the analysis (faithfulness method, aggregate controls, recall floor, checkpoint scaling, `covered` floor, source-independence, self-improvement firewall guarantee, injection quarantine, spin-off priority).

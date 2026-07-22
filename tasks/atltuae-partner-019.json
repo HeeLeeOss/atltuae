@@ -17,7 +17,7 @@
   "riskTier": "high",
   "deliverable": "document",
   "tokenEstimate": "medium",
-  "context": "An Elyos deed is delivered, not merged: the synthesis/ledger must be used by or handed to a real audience or partner. This M5 task secures a partner/steward (open-science org, library/archive, university group, or open-knowledge community), records the use/hand-off, and flips verifiedNeed to true - driven by a dated partner-acquisition plan with a continue-vs-mothball/pivot decision rule so the loop never runs forever for no audience. No partner is yet secured.",
+  "context": "A Hee-Lee Oss deed is delivered, not merged: the synthesis/ledger must be used by or handed to a real audience or partner. This M5 task secures a partner/steward (open-science org, library/archive, university group, or open-knowledge community), records the use/hand-off, and flips verifiedNeed to true - driven by a dated partner-acquisition plan with a continue-vs-mothball/pivot decision rule so the loop never runs forever for no audience. No partner is yet secured.",
   "objective": "Secure a real partner/audience that adopts or publishes the synthesis/ledger, assign a steward, record the use/hand-off and flip verifiedNeed to true, driven by the dated partner-acquisition plan and applying the continue-vs-mothball/pivot decision rule if no partner is secured by the deadline.",
   "acceptanceCriteria": [
     "A real partner/audience (open-science org, library/archive, university group, or open-knowledge community) adopts or publishes the synthesis/ledger; steward assigned; verifiedNeed flips to true; the use/hand-off is recorded",

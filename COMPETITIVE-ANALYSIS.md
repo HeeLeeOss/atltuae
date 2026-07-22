@@ -256,8 +256,8 @@ The incumbents cluster into "confident one-shot synthesizers" (Deep Research, ST
 4. **Public, auditable cost & governance.** Per-cycle cost ledger + checkpoint audit log + governance-
    controlled cap changes — trust infrastructure for public-interest funders that closed tools can't
    match.
-5. **Commons-native outputs (CC-BY) and Elyos meta-tool leverage.** The synthesis is a reusable public
-   good and a discovery engine for *other* Elyos deeds ("which low-resource languages lack vetted health
+5. **Commons-native outputs (CC-BY) and Hee-Lee Oss meta-tool leverage.** The synthesis is a reusable public
+   good and a discovery engine for *other* Hee-Lee Oss deeds ("which low-resource languages lack vetted health
    translations?"). Differentiator = it compounds across the platform.
 6. **Living, all-domain evidence synthesis** — automating the Cochrane "living review" idea beyond
    medicine and beyond paywalled corpora.
@@ -272,7 +272,7 @@ The incumbents cluster into "confident one-shot synthesizers" (Deep Research, ST
    high-volume routing, source triage, dedup candidate screening, and claim *extraction*; reserve a
    strong model (Opus/Sonnet-class) for synthesis and adversarial verification *judgment*. This maps
    directly onto the budget governor's per-call metering and is the single biggest lever on cost-per-
-   coverage. (Keep it behind the neutral LLM client per Elyos core/adapter rule.)
+   coverage. (Keep it behind the neutral LLM client per Hee-Lee Oss core/adapter rule.)
 2. **Claim extraction *with* provenance, and grounded citations.** Anthropic's **Citations** capability
    returns claims tied to the exact source spans they're drawn from — a near-perfect fit for
    "no source, no claim" and for the §1.4 *faithfulness* gap: it produces character-level grounding you
@@ -353,9 +353,9 @@ The incumbents cluster into "confident one-shot synthesizers" (Deep Research, ST
 
 ## 7. Parallel & perpendicular spin-offs
 
-1. **Reusable open-research-agent framework (`@elyos/research-loop`).** Extract the bounded-cycle
+1. **Reusable open-research-agent framework (`@hee-lee-oss/research-loop`).** Extract the bounded-cycle
    orchestrator + budget governor + provenance store + gate harness as a standalone, agent-neutral
-   library. Every other Elyos deed that needs "do governed, cited research without running away" reuses
+   library. Every other Hee-Lee Oss deed that needs "do governed, cited research without running away" reuses
    it. This is the highest-leverage spin-off — ATLTUAE becomes the reference implementation of a platform
    capability.
 2. **A Coverage-Ledger standard (open spec + schema).** Define a portable, public schema for "covered /
@@ -367,14 +367,14 @@ The incumbents cluster into "confident one-shot synthesizers" (Deep Research, ST
    into a widely reusable tool and a trust brand.
 4. **"Honest summarizer" consumer surface.** A lightweight tool that answers a question *and* shows its
    coverage gaps + faithful citations — the anti-Deep-Research. Markets the differentiator directly.
-5. **Elyos deed-discovery meta-tool.** Point the engine at "where are the biggest gaps in the open
+5. **Hee-Lee Oss deed-discovery meta-tool.** Point the engine at "where are the biggest gaps in the open
    commons?" to *generate scoped, verified-need good-deed proposals* for the rest of the platform — a
    compounding flywheel.
 6. **Distributed / donated-compute coverage (bigger-pi style).** Because cycles are bounded and
    independent per node, breadth expansion is embarrassingly parallel: many donated-compute volunteers
    each run one bounded, human-gated node-cycle and submit signed, provenance-stamped ledger diffs that
    merge into the public ledger. Scales breadth without a central runaway loop — and is a natural fit for
-   Elyos's donated lane.
+   Hee-Lee Oss's donated lane.
 7. **Living-evidence partnership kit.** Package the engine for Cochrane-style living-review teams as the
    open, all-domain generalization of their methodology — a concrete partner-acquisition vehicle.
 

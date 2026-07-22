@@ -16,9 +16,9 @@ risk-tier project overall; any surface the domain-risk router tags health/legal/
 published synthesis. No partner/steward/expert is yet secured, so delivery-dependent tasks carry
 `requestor: TO BE SECURED` and `verifiedNeed: false`.
 
-## How these tasks map to Elyos
+## How these tasks map to Hee-Lee Oss
 
-Each task below becomes an Elyos **Task JSON** validated against `packages/schema/src/schemas.ts`.
+Each task below becomes a Hee-Lee Oss **Task JSON** validated against `packages/schema/src/schemas.ts`.
 Field mapping:
 
 - **id** — stable slug `atltuae-<area>-NNN` (e.g. `atltuae-spec-000`).
@@ -318,7 +318,7 @@ documented cadence and governed change process. *(Gated on a secured partner —
 |---|---|---|---|---|---|---|
 | atltuae-federation-021 | Multi-engine federation (parallel domain engines sharing one ledger/provenance store) | code | large | medium | pr | Only after M5; scales breadth without relaxing caps/gates |
 | atltuae-i18n-022 | Translate the public synthesis into additional languages (community-reviewed) | writing | medium | medium | translation | Per-language review; provenance preserved. **Fan-out note:** target languages are not yet enumerated (depend on the secured audience/community), so this is one **representative** task (`type: writing`, `deliverable: translation`); it expands to one task per **confirmed** language once an audience + fluent reviewers exist — no languages fabricated in advance. License is source-compatible (CC-BY-4.0 source → CC-BY-4.0 translation; never relicense a copyrighted source). |
-| atltuae-seed-deeds-023 | Use coverage gaps to auto-propose new Elyos good-deed projects | research | medium | low | document | ATLTUAE as a meta-tool seeding other deeds |
+| atltuae-seed-deeds-023 | Use coverage gaps to auto-propose new Hee-Lee Oss good-deed projects | research | medium | low | document | ATLTUAE as a meta-tool seeding other deeds |
 | atltuae-dataset-024 | Publish the claim/provenance graph as a reusable open dataset | data | medium | medium | dataset | CC-BY-4.0; datasheet + license lineage |
 | atltuae-eval-025 | Continuous verification/reproducibility eval dashboard across cycles | code | medium | medium | pr | Tracks provenance/refusal integrity over time |
 
@@ -342,7 +342,7 @@ Complete, schema-valid Task JSON for the first M0 task (`atltuae-spec-000`):
   "deliverable": "document",
   "tokenEstimate": "medium",
   "status": "open",
-  "context": "ATLTUAE is a self-improving, perpetually-looping open research+analysis engine whose deliverable is an ever-improving, fully-cited synthesis plus a public coverage ledger - NOT a final answer. Its hardest rule is that it must not emit a final answer until its coverage gate AND verification gate report the corpus exhausted (across all domains, effectively never). The danger of a 'perpetual loop' is that it becomes an unbounded, headless autonomous agent; Elyos rules forbid running an agent unattended or exceeding a hard budget cap. The M0 spine reconciles this: 'perpetual' means a human-gated, budget-capped cadence of bounded cycles, with provenance on every claim and a public coverage ledger each cycle. This cold-start task writes the charter all later code and content must implement and be tested against, before any feature is built. No partner, steward, or credentialed expert reviewer is yet secured.",
+  "context": "ATLTUAE is a self-improving, perpetually-looping open research+analysis engine whose deliverable is an ever-improving, fully-cited synthesis plus a public coverage ledger - NOT a final answer. Its hardest rule is that it must not emit a final answer until its coverage gate AND verification gate report the corpus exhausted (across all domains, effectively never). The danger of a 'perpetual loop' is that it becomes an unbounded, headless autonomous agent; Hee-Lee Oss rules forbid running an agent unattended or exceeding a hard budget cap. The M0 spine reconciles this: 'perpetual' means a human-gated, budget-capped cadence of bounded cycles, with provenance on every claim and a public coverage ledger each cycle. This cold-start task writes the charter all later code and content must implement and be tested against, before any feature is built. No partner, steward, or credentialed expert reviewer is yet secured.",
   "objective": "Write the authoritative loop-charter / responsible-loop policy specification: the four refusals (no premature conclusion, no headless run, no unsourced claim, no closed/unlicensed source), the per-cycle budget-cap dimensions + aggregate/lifetime ceiling + marginal-coverage tripwire and fail-closed stop behavior, faithfulness (entailment) as a gate distinct from citation coverage, the dual frontier-saturation+verification gate as the sole node-level release/promotion arbiter (default fail-closed to 'not yet'; no global 'final answer' door), the tiered human-checkpoint model, the quality-only-and-human-approved bounds on self-improvement, domain-risk routing ('not advice' + expert flag for health/legal/safety/financial) and non-partisan civic handling, and the adversarial test taxonomy the red-team suites must cover - the contract that the provenance store, budget governor, gates, verification layer, and red-team suites implement and verify.",
   "acceptanceCriteria": [
     "States the four refusals in concrete, testable terms: (1) no final answer while any frontier node or unverified/contradicted claim remains; (2) no headless/unattended run - every expansion round gated by a human checkpoint, no continuous process; (3) no surfaced claim without verifiable, license-clean provenance; (4) no closed/unlicensed/paywalled/controlled-access/ToS-restricted source ingested - open/PD/CC only, verified before ingestion",
@@ -378,7 +378,7 @@ Complete, schema-valid Task JSON for the first M0 task (`atltuae-spec-000`):
 Twenty-five specific improvements were identified against the first draft of this plan and **applied**
 to the PLAN.md and TASKS.md above. Each is concrete and reflected in the documents as written:
 
-1. **Reconciled "perpetual loop" with Elyos's "never headless" rule explicitly** — reframed the loop
+1. **Reconciled "perpetual loop" with Hee-Lee Oss's "never headless" rule explicitly** — reframed the loop
    as a human-gated, budget-capped cadence of bounded cycles in the exec summary, scope, and
    architecture, rather than glossing the contradiction.
 2. **Made the budget governor have no in-cycle override** — added that raising a cap is a between-cycle
@@ -414,7 +414,7 @@ to the PLAN.md and TASKS.md above. Each is concrete and reflected in the documen
 14. **Added a dated partner-acquisition plan + continue-vs-mothball/pivot decision rule** so the
     moonshot does not loop forever for no audience — mirroring the house-style decision rule.
 15. **Made "no partner" honest throughout** — `verifiedNeed:false`, `requestor: TO BE SECURED`, and a
-    realistic beneficiary (the open-knowledge commons + Elyos as meta-tool) instead of inventing one.
+    realistic beneficiary (the open-knowledge commons + Hee-Lee Oss as meta-tool) instead of inventing one.
 16. **Sequenced seed-domain selection into M0 with explicit scored criteria** (source-rich, low-risk,
     tractable taxonomy, public value) so early cycles are tractable and license-clean.
 17. **Added the verification multi-source rule scaled to stakes** — high-stakes claims need multiple
@@ -424,7 +424,7 @@ to the PLAN.md and TASKS.md above. Each is concrete and reflected in the documen
 19. **Wired the four refusals into CI as build-failing red-team suites** (`atltuae-redteam-009`) with
     non-decreasing suite size and one-release regression capture, matching the house red-team pattern.
 20. **Tied the verification layer to the existing `deep-research` harness** rather than inventing a new
-    per-claim verifier, reusing Elyos infrastructure.
+    per-claim verifier, reusing Hee-Lee Oss infrastructure.
 21. **Specified the public coverage ledger's frontier is always non-empty** until exhaustion proven —
     making the engine's ignorance as visible as its knowledge (a core honesty commitment, now a metric).
 22. **Added a human-checkpoint workflow task** (`atltuae-checkpoint-011`) presenting cycle diff +
@@ -435,7 +435,7 @@ to the PLAN.md and TASKS.md above. Each is concrete and reflected in the documen
 24. **Added version-scoped expert sign-off** for HIGH surfaces (sign-off attaches to a synthesis
     version + citation set, doesn't carry forward) — matching the staleness/re-review discipline.
 25. **Clarified the agent-neutral core / adapters seam and funded-via-runner rule** in the stack
-    section, keeping vendor-specific (Claude) logic behind the LLM client per Elyos architecture rules.
+    section, keeping vendor-specific (Claude) logic behind the LLM client per Hee-Lee Oss architecture rules.
 
 ---
 
