@@ -6,7 +6,7 @@ The world does not lack answers; it lacks *honest maps of how much we actually k
 
 **Definition of shipped:** synthesis with a public coverage ledger** that an **independent party can re-derive** and that a **real audience or partner uses or builds on** — produced by a loop that demonstrably never concluded prematurely, never exceeded budget, and never ingested a closed source. (Adoption
 
-This is a **Hee-Lee Oss** good-deed project. Contributors pull a task, do it with their own coding agent, and open a PR. Get started: https://github.com/Hee-Lee-Oss-Projects/hee-lee-oss-downloads
+This is a **Hee-Lee Oss** good-deed project. Contributors pull a task, do it with their own coding agent, and open a PR. Get started: https://github.com/HeeLeeOss/hee-lee-oss-downloads
 
 ## Plan
 - [PLAN.md](./PLAN.md) — robust enterprise plan (vision, architecture, roadmap, risks; includes an applied-improvements appendix + review sign-off)
@@ -16,7 +16,7 @@ This is a **Hee-Lee Oss** good-deed project. Contributors pull a task, do it wit
 ## Contribute
 ```bash
 hee-lee-oss browse
-hee-lee-oss next --repo Hee-Lee-Oss-Projects/atltuae --no-fork
+hee-lee-oss next --repo HeeLeeOss/atltuae --no-fork
 ```
 
 ## Licensing & review
