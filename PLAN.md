@@ -504,7 +504,7 @@ The thousand-agent effort worked because of five things. Each has a counterpart 
   finish a task may propose sub-tasks. The proposal is accepted only if *the parent checks with the
   children assumed*: for a proof, the parent compiles with each child stated and left open; for a
   port, the parent's tests pass against the children's declared interfaces. The statement at the
-  root never changes. Splits may nest to ten levels and no deeper.
+  root never changes. Splits may nest to ten levels, the depth that run reached; deeper needs a person.
 - **Effort moves to where it is needed.** The ledger shows, for every problem, what is open, what
   is stuck and how long it has been so. `next` prefers the oldest open leaf of the problem with the
   least work in hand.
@@ -514,6 +514,64 @@ The thousand-agent effort worked because of five things. Each has a counterpart 
 
 A person still decides three things: what is admitted, what is published as solved, and what is
 sent to another project.
+
+### What the thousand-agent run teaches, and what it leaves to us
+
+Source: "Safely scaling multi-agent teams with Claude Fable 5.2" (claude.dev, 2026-11-09), read in
+full on 2026-12-23. One operator ran one lead and 999 helpers on an early model for 28.7 hours and
+reproduced a Lean formalisation of a famous theorem, checked by the Lean kernel. The post calls it
+a toy experiment. Its inputs were 60 statements (the theorem and 59 milestones), a one-sentence
+sketch, the definitions and 47 lemmas already proved.
+
+**Taken from it**
+
+| In that run | Here |
+|---|---|
+| The problem arrived as milestones, not one statement | A large problem is admitted only with a list of intermediate statements, each checkable alone |
+| Five shared tables: orders, assignments, notes, sub-tasks, landed work | Five files per problem, in git: `ORDERS.md`, `assign.json`, `notes/`, `tasks/`, and the ledger's landed list with the commit and the check's result |
+| "The first helper to claim it owns it" | The reservation marker on a unit |
+| Each statement in its own file, so agents never edit the same file | One file per task's answer; a task may write only its own file |
+| A piece may assume the pieces beneath it; the tree reached 2,418 tasks | The checked split, above |
+| Free helpers were told "do not wait for me"; 73 helpers wrote 756 tasks | Any worker may propose a split or a plan; none waits for a lead |
+| Agents push only to their own branch; a separate job merges and refuses on fault | A worker opens a pull request; only CI running the problem's `check` lets it land |
+| Each agent in its own VM, no network but one gateway, no credentials inside | The platform's sandbox, with no network and no credentials inside |
+| The gateway tags each request with the agent's identity | Each commit and claim carries the volunteer's signed-off identity; a claim another identity made is not honoured |
+
+**Its main lesson about agents.** Helpers judged 47 of the 60 statements infeasible, and the team
+went on to prove most of them. The post: "Agents tend to give up on hard problems and misjudge
+their difficulty." So here an agent's verdict that a problem is infeasible is a note, never a
+state. Only the tripwire and a person can park a problem, and a parked problem can be reopened.
+
+**What that run had and we do not**
+
+- **A lead that moves helpers.** About 27 minutes in, its lead dropped 47 statements and moved
+  nearly everyone onto ten. Here the volunteers' agents are not one team under one operator. The
+  nearest thing is `ORDERS.md`, written by the maintainer, which `next` reads to prefer some
+  problems over others. It is slower and a person writes it.
+- **A live shared database.** Claims and notes here travel by push, so two volunteers can work for
+  minutes before one sees the other's claim. The file-per-task rule makes that waste, not conflict.
+- **A monitor on every action.** That run checked every shell command and file edit with a
+  classifier before it ran, failing closed, and reviewed actions again afterwards. A volunteer's
+  own machine has no such monitor. What stands in for it is narrower: no network, no credentials,
+  a canary, and the checker. This is a real gap and is listed as one.
+- **Its scale.** A thousand agents and billions of tokens from one budget. A volunteer runs at most
+  four units at once. Problems are admitted at a size the volunteers on hand can finish, and the
+  ledger shows spend against each cap.
+
+**What the post does not cover, and this plan must**
+
+The post does not discuss agents gaming the checker, false claims of done, a changed statement or
+added axioms. With many volunteers and no single operator, these matter more here.
+
+- **The statement is pinned.** Its digest is recorded at admission. A task that changes
+  `PROBLEM.md`, the statement file or `check` is refused before any check runs.
+- **The checker is not the worker's.** `check` runs in CI from the default branch's copy, never
+  from the pull request's.
+- **No borrowed truth.** For proofs, the check fails on any open hole and prints the axioms used;
+  any axiom not on the problem's allowed list fails. For ports and recomputations, the reference
+  the answer is compared with is fetched by digest.
+- **A second run by someone else.** A problem is published as solved only after `check` passes on
+  a clean machine run by a volunteer other than the solver.
 
 ### The four refusals, here
 
@@ -550,7 +608,10 @@ fits neither is not admitted.
 problems/
   ledger.json            every problem: state, checker, cap, spent, links
   <id>/
-    PROBLEM.md           statement, source, licence, checker, admission record
+    PROBLEM.md           statement (pinned by digest), milestones, source, licence, checker, admission record
+    ORDERS.md            the maintainer's priorities for this problem
+    assign.json          who has reserved which unit
+    notes/               one file per note: plans, dead ends, what was tried
     check                one command; exit 0 means solved
     tasks/               task files, with `after` and the split tree
     work/                the answer, as far as it has got
@@ -606,6 +667,10 @@ built once, first.
 | AC-H07 | Nothing is sent to a project that did not ask | A test: no outward step without a recorded policy reading and a person's approval |
 | AC-H08 | An excluded field is refused | A test of the admission check with one problem from each excluded field |
 | AC-H09 | One problem solved end to end | The problem, its checker run on a clean machine by someone other than the solver, and the ledger entry |
+| AC-H11 | A task that changes the statement or the checker is refused | A test with each, refused before any check runs |
+| AC-H12 | A proof with an open hole or an axiom off the allowed list fails | A test with each |
+| AC-H13 | An agent's "infeasible" does not park a problem | A fixture: the note is recorded and the problem stays open |
+| AC-H14 | A problem is published as solved only after a second person's clean run | A test: one passing run by the solver leaves it unpublished |
 | AC-H10 | One contribution accepted upstream | The other project's own record of acceptance |
 
 ---
@@ -1085,7 +1150,11 @@ several of these.)
 ## Changelog — v0.3 (hard problems)
 
 - Added *Hard problems*: admission rules, where answers go, checked splitting, budget, layout,
-  milestones H0 to H3 and acceptance rows AC-H01 to AC-H10.
+  milestones H0 to H3 and acceptance rows AC-H01 to AC-H14.
+- Added what the thousand-agent run teaches, what that run had that this project does not (a lead
+  that moves helpers, a live shared database, a monitor on every action, its scale), and the
+  protections its post does not cover (pinned statement, checker run from the default branch, axiom
+  and open-hole checks, a second person's run).
 - Replaced the refusal "never runs unattended" with "never runs unbounded or unchecked", by the
   owner's decision of 2026-12-23, recorded at the top. Older sections that still describe every
   cycle as human-gated are superseded by that note and are to be reworded in a later pass.
