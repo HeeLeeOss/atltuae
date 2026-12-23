@@ -550,10 +550,10 @@ state. Only the tripwire and a person can park a problem, and a parked problem c
   problems over others. It is slower and a person writes it.
 - **A live shared database.** Claims and notes here travel by push, so two volunteers can work for
   minutes before one sees the other's claim. The file-per-task rule makes that waste, not conflict.
-- **A monitor on every action.** That run checked every shell command and file edit with a
-  classifier before it ran, failing closed, and reviewed actions again afterwards. A volunteer's
-  own machine has no such monitor. What stands in for it is narrower: no network, no credentials,
-  a canary, and the checker. This is a real gap and is listed as one.
+- **A monitor nobody on the team could switch off.** That run checked every shell command and file
+  edit with a classifier before it ran, failing closed, and reviewed actions again afterwards, on
+  the operator's own systems. Here the monitor runs on the volunteer's machine; see *The action
+  monitor* below for what that does and does not give.
 - **Its scale.** A thousand agents and billions of tokens from one budget. A volunteer runs at most
   four units at once. Problems are admitted at a size the volunteers on hand can finish, and the
   ledger shows spend against each cap.
@@ -572,6 +572,39 @@ added axioms. With many volunteers and no single operator, these matter more her
   the answer is compared with is fetched by digest.
 - **A second run by someone else.** A problem is published as solved only after `check` passes on
   a clean machine run by a volunteer other than the solver.
+
+### The action monitor
+
+Three layers, none of which needs a server of ours. Each runs on the volunteer's machine or in this
+repository's CI.
+
+1. **A rule check before each action.** Where the volunteer's agent can run a check before a shell
+   command or a file edit, the project supplies one with fixed rules and no model. It refuses an
+   action that touches the statement, the checker or the monitor's own files, writes outside the
+   task's own answer file, or probes for root or for a way out of the sandbox. It fails closed: a
+   check that cannot run refuses the action. A refusal stops that worker and raises the run's stop,
+   for a person to look at. The rules are agent-specific and live with the platform's adapters, not
+   in its core.
+2. **A model's judgement before each action, on the volunteer's own tokens.** Where the agent
+   offers it, the same check also asks a small model whether the action fits the task. It costs the
+   volunteer tokens and costs the project nothing. It is on by default for hard problems and a
+   volunteer may turn it off; the run's record says which.
+3. **A review afterwards, from the run's own log.** Every run records its actions. The independent
+   review of a task, done by a different volunteer's agent, reads that record beside the diff. A
+   fixed scan in CI reads it too and fails the pull request on any action layer 1 would have
+   refused.
+
+**What this does not give.**
+
+- It guards against an agent that misbehaves, not a person who means to cheat. The monitor runs on
+  the machine of the person being monitored, and they can remove it. What guards against a person
+  is the pinned statement, the checker run from the default branch, and the second person's run.
+- Layer 1 is only as strong as the sandbox's ability to keep the monitor's files out of the agent's
+  reach. Whether the sandbox provider can mount them read-only is not yet confirmed.
+- There is no live view across agents. Layer 3 sees other runs only after they push.
+- An agent with no pre-action check gets layer 3 alone.
+
+Layers 1 and 3 are built in H0. Layer 2 follows once the pre-action check is proved on one agent.
 
 ### The four refusals, here
 
@@ -671,6 +704,9 @@ built once, first.
 | AC-H12 | A proof with an open hole or an axiom off the allowed list fails | A test with each |
 | AC-H13 | An agent's "infeasible" does not park a problem | A fixture: the note is recorded and the problem stays open |
 | AC-H14 | A problem is published as solved only after a second person's clean run | A test: one passing run by the solver leaves it unpublished |
+| AC-H15 | The rule check refuses an action on the statement, the checker or its own files, and fails closed | Tests with each action, and one with the check unable to run |
+| AC-H16 | The CI scan fails a pull request whose record holds a refused action | A fixture record with one such action |
+| AC-H17 | The run's record says which monitor layers were on | A fixture run with layer 2 off |
 | AC-H10 | One contribution accepted upstream | The other project's own record of acceptance |
 
 ---
@@ -1150,11 +1186,13 @@ several of these.)
 ## Changelog — v0.3 (hard problems)
 
 - Added *Hard problems*: admission rules, where answers go, checked splitting, budget, layout,
-  milestones H0 to H3 and acceptance rows AC-H01 to AC-H14.
+  milestones H0 to H3 and acceptance rows AC-H01 to AC-H17.
 - Added what the thousand-agent run teaches, what that run had that this project does not (a lead
   that moves helpers, a live shared database, a monitor on every action, its scale), and the
   protections its post does not cover (pinned statement, checker run from the default branch, axiom
   and open-hole checks, a second person's run).
+- Added *The action monitor*: a rule check before each action, a model's judgement on the
+  volunteer's own tokens, and a review afterwards from the run's record, with what they do not give.
 - Replaced the refusal "never runs unattended" with "never runs unbounded or unchecked", by the
   owner's decision of 2026-12-23, recorded at the top. Older sections that still describe every
   cycle as human-gated are superseded by that note and are to be reworded in a later pass.
