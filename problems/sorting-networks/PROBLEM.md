@@ -2,7 +2,8 @@
 
 **State:** draft, not admitted. The owner admits it by merging the batch (`docs/problem-batch.md`).
 **Kind:** combinatorial optimisation, decided by an exhaustive check (the 0-1 principle).
-**Instances:** 30 in `instances.tsv`: 13 calibration (proved or reported optimal), 17 open.
+**Instances:** 29 tasks, from `instances.tsv`: 12 calibration (proved or reported optimal), 17 open.
+One more row, `size-8`, is the shipped example and has no task.
 
 ## Statement
 
@@ -28,7 +29,7 @@ depth of a sorting network on n channels.
 The network sorts all 2^n inputs of zeros and ones (so every input), and its stated size and depth
 are exactly its own. A pass proves S(n) <= size and D(n) <= depth. The file's name says which
 measure is being worked (`size-<n>` or `depth-<n>`), and the PASS line compares that measure with
-`instances.tsv`: `IMPROVES`, `MATCHES` or `VALID-BELOW`.
+`instances.tsv`: `IMPROVES` (open instances only), `MATCHES` or `REACHES`; a valid file short of it is `VALID-BELOW`, which is not a pass.
 
 ## Instances and their status (read 2026-12-24)
 
@@ -42,7 +43,7 @@ measure is being worked (`size-<n>` or `depth-<n>`), and the PASS line compares 
 | 18 to 20 | 77, 85, 91 | open | 11, 11, 11 | open (lower bound 10) |
 | 21 to 24 | 99, 106, 114, 120 | open | 12 each | open (lower bound 10) |
 
-Calibration tasks: size 8 to 13 and 16; depth 8, 9, 11, 13, 16, 17. Open tasks: size 14, 15,
+Calibration tasks: size 9 to 13 and 16; depth 8, 9, 11, 13, 16, 17. Open tasks: size 14, 15,
 17 to 24; depth 18 to 24. The preprint is "Sorting networks on 13 to 20 inputs need 45, 50, 55,
 60, 66, 71, 76 and 81 comparators", <https://doi.org/10.5281/zenodo.24803196> (CC BY 4.0).
 
@@ -67,7 +68,8 @@ at 24 channels); file up to 8 MiB.
 ## Checker
 
 `python -I -B check.py <file>`: exit 0 and `PASS sorting-networks <instance> IMPROVES <old> ->
-<new>` / `MATCHES <value>` / `VALID-BELOW <value> (this file: <new>)`; exit 1 and `FAIL ...`
+<new>` / `MATCHES <value>` / `REACHES <value> (this file: <new>)`; exit 3 and
+`VALID-BELOW sorting-networks <instance> <value> (this file: <new>)`, not a pass; exit 1 and `FAIL ...`
 (names an unsorted 0-1 input); exit 2 and `ERROR ...`. Tests:
 `python -I -B problems/sorting-networks/test_check.py`.
 

@@ -4,6 +4,10 @@ Usage, from the repository root:
     python -I -B problems/make_tasks.py --write   write tasks/atltuae-batch-*.json, remove stale ones
     python -I -B problems/make_tasks.py --check   exit 1 if the files on disk differ from the output
 
+A row of kind `example` has a shipped file in examples/good/ and gets no task.
+A calibration or open row that has one is refused, because copying the example
+would meet the task.
+
 The instances, their kind (calibration or open) and the value to reach come from
 problems/<id>/instances.tsv, the same record the checkers read. Each task writes
 only to problems/<id>/work/<instance>/, has no `after`, and is risk tier medium.
@@ -20,13 +24,13 @@ PREFIX = "atltuae-batch-"
 LAUNCH = "about one hour"
 
 
-def vdw(instance, best, calibration):
+def vdw(instance, best, calibration, optimum):
     r, k = instance.split("-")[1:]
     n = int(best) - 1
     if calibration:
         return (
-            "Find from scratch a colouring of 1..%d with %s colours and no monochromatic %s-term arithmetic progression (W(%s,%s) = %s is known)"
-            % (n, r, k, r, k, best),
+            "Find from scratch a colouring of 1..%d with %s colours and no monochromatic %s-term arithmetic progression (W(%s,%s) = %s is the %s)"
+            % (n, r, k, r, k, best, optimum),
             "MATCHES %s" % best,
         )
     return (
@@ -36,12 +40,12 @@ def vdw(instance, best, calibration):
     )
 
 
-def sorting(instance, best, calibration):
+def sorting(instance, best, calibration, optimum):
     measure, n = instance.split("-")
     what = "comparators" if measure == "size" else "layers (depth)"
     if calibration:
         return (
-            "Find from scratch a sorting network on %s channels with %s %s, the known optimum" % (n, best, what),
+            "Find from scratch a sorting network on %s channels with %s %s, the %s" % (n, best, what, optimum),
             "MATCHES %s" % best,
         )
     return (
@@ -50,12 +54,12 @@ def sorting(instance, best, calibration):
     )
 
 
-def covering(instance, best, calibration):
+def covering(instance, best, calibration, optimum):
     t, k, v = (part[1:] for part in instance.split("-")[1:])
     cell = "strength %s, %s columns and %s symbols" % (t, k, v)
     if calibration:
         return (
-            "Find from scratch a covering array with %s and %s rows, the known optimum" % (cell, best),
+            "Find from scratch a covering array with %s and %s rows, the %s" % (cell, best, optimum),
             "MATCHES %s" % best,
         )
     return (
@@ -64,26 +68,26 @@ def covering(instance, best, calibration):
     )
 
 
-def matmul(instance, best, calibration):
+def matmul(instance, best, calibration, optimum):
     shape, field = instance.split("-")
     n, m, p = shape.split("x")
     fields = {"Q": "the rationals", "Z": "the integers", "GF2": "GF(2)"}
     what = "a bilinear scheme over %s for an %s x %s times %s x %s matrix product" % (fields[field], n, m, m, p)
     if calibration:
-        return ("Find from scratch %s with %s products, the known optimum" % (what, best), "MATCHES %s" % best)
+        return ("Find from scratch %s with %s products, the %s" % (what, best, optimum), "MATCHES %s" % best)
     return (
         "Search for %s with fewer than %s products (the best published value)" % (what, best),
         "IMPROVES %s -> " % best,
     )
 
 
-def ramsey(instance, best, calibration):
+def ramsey(instance, best, calibration, optimum):
     s, t = instance.split("-")[1:]
     n = int(best) - 1
     if calibration:
         return (
-            "Find from scratch a graph on %d vertices with no clique of %s vertices and no independent set of %s (R(%s,%s) = %s is known)"
-            % (n, s, t, s, t, best),
+            "Find from scratch a graph on %d vertices with no clique of %s vertices and no independent set of %s (R(%s,%s) = %s is the %s)"
+            % (n, s, t, s, t, best, optimum),
             "MATCHES %s" % best,
         )
     return (
@@ -93,12 +97,12 @@ def ramsey(instance, best, calibration):
     )
 
 
-def overlap(instance, best, calibration):
+def overlap(instance, best, calibration, optimum):
     if calibration:
         return (
             "Reproduce, by your own search, a step function h whose exact overlap value M(h), rounded up to the published precision, is at most the published %s. This is calibration: a new record is not expected from this machine"
             % best,
-            "MATCHES %s" % best,
+            "REACHES %s " % best,
         )
     return (
         "Search for a step function h whose exact overlap value M(h) is below the best accepted %s. A record is very unlikely from pure Python; report honestly how close the search came"
@@ -125,17 +129,23 @@ def read_record(problem):
 
 def task(problem, slug, instance, kind, status, best, describe):
     calibration = kind == "calibration"
-    goal, word = describe(instance, best, calibration)
+    optimum = "reported optimum" if status == "reported-exact" else "known optimum"
+    goal, word = describe(instance, best, calibration, optimum)
     folder = "problems/%s/work/%s/" % (problem, instance)
     result = folder + "results/%s.txt" % instance
     command = "python -I -B problems/%s/check.py %s" % (problem, result)
-    reported = " (reported exact in a source that is not yet verified; see instances.tsv)" if status == "reported-exact" else ""
+    known = {
+        "exact": "the answer is known",
+        "reported-exact": "the answer is reported in a source that is not yet verified (see instances.tsv)",
+        "published": "the value is a published one that better values have since replaced",
+    }.get(status)
     if calibration:
         purpose = (
-            "This is a CALIBRATION task: the answer is known%s. Its purpose is to show that a search method works before it is pointed at an open instance; matching the known value is the whole goal."
-            % reported
+            "This is a CALIBRATION task: %s. Its purpose is to show that a search method works before it is pointed at an open instance; reaching that value is the whole goal, and it is not a new result."
+            % known
         )
-        met = "`%s` exits 0 and prints exactly `PASS %s %s %s`" % (command, problem, instance, word)
+        how = "a line beginning" if word.startswith("REACHES") else "exactly"
+        met = "`%s` exits 0 and prints %s `PASS %s %s %s`" % (command, how, problem, instance, word)
     else:
         purpose = "This is an OPEN instance: the value to beat is the best published one in problems/%s/instances.tsv. Failing to improve on it is an acceptable outcome, as long as it is reported honestly." % problem
         met = "`%s` exits 0 and prints a line beginning `PASS %s %s %s`" % (command, problem, instance, word)
@@ -170,11 +180,11 @@ def task(problem, slug, instance, kind, status, best, describe):
         "acceptanceCriteria": [
             met + "; the pull request quotes the line verbatim",
             "`python -I -B problems/%s/test_check.py` passes on the pull request's head, and the pull request reports it" % problem,
-            "The diff changes nothing outside %s; search code is in %ssearch/ (standard library only), checkpoints in %sstate/ under 5 MB each, and no other file name there contains `result`" % (folder, folder, folder),
+            "The diff changes nothing outside %s; search code is in %ssearch/ (standard library only), checkpoints in %sstate/ under 5 MB each, nothing else is in the folder, and no other path there contains `result`" % (folder, folder, folder),
             "%sNOTES.md opens with a current resume point and lists every approach tried, how long it ran and what it gave" % folder,
             "Nothing in the pull request or the notes calls a result new, a record, solved or open; nothing is sent outside this repository",
             "The pull request says it was AI-assisted and that it is not to be merged until a person has run problems/verify_all.py from the default branch on it",
-            "If the first criterion is not met, the pull request says so plainly, keeps any weaker passing result with its checker line, and lists what was tried; this task is then not done",
+            "If the first criterion is not met, the pull request says so plainly, keeps any weaker passing result with its checker line, and lists what was tried; a VALID-BELOW line (exit 3) is not a pass, and this task is then not done",
         ],
         "resources": [
             "docs/problem-batch.md",
@@ -199,6 +209,14 @@ def generate():
     files = {}
     for problem, slug, _, describe in PROBLEMS:
         for instance, kind, status, best, _ in read_record(problem):
+            shipped = os.path.exists(os.path.join(ROOT, "problems", problem, "examples", "good", instance + ".txt"))
+            if shipped != (kind == "example"):
+                raise SystemExit(
+                    "refused: %s %s is a row of kind %s and %s in examples/good/"
+                    % (problem, instance, kind, "has a file" if shipped else "has no file")
+                )
+            if kind == "example":
+                continue
             data = task(problem, slug, instance, kind, status, best, describe)
             files[data["id"] + ".json"] = json.dumps(data, indent=2, ensure_ascii=True) + "\n"
     return files

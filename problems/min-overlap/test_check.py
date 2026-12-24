@@ -34,8 +34,8 @@ def example(kind, name):
         return handle.read()
 
 
-INSTANCE = "cal-2016"
-GOOD_LINE = "PASS min-overlap cal-2016 VALID-BELOW 0.380927 (this file: 0.396000)"
+INSTANCE = "example-20"
+GOOD_LINE = "PASS min-overlap example-20 REACHES 0.396 (this file: 0.396); certifies only the computed M(h)"
 BEST_IMPROVES, BEST_MATCHES, BEST_BELOW = "0.397", "0.396", "0.395"
 OTHER_NAME = "no-such-instance"
 EXTRA_ROWS = []
@@ -89,7 +89,7 @@ def _integral_case():
     return render(a, 10, "%d/%d" % (value.numerator, value.denominator))
 
 
-VERDICT_CASES = [(None, _integral_case()), (None, example("bad", "cal-2016"))]
+VERDICT_CASES = [(None, _integral_case()), (None, example("bad", "example-20"))]
 
 
 def agree(test):
@@ -106,7 +106,7 @@ def agree(test):
                 a[k] -= step
         value = naive_value(a, denominator)
         code, out = test.variant(render(a, denominator, "%d/%d" % (value.numerator, value.denominator)))
-        test.assertEqual(code, 0, (a, denominator, out))
+        test.assertIn(code, (0, 3), (a, denominator, out))
 
 
 GOOD = os.path.join(HERE, "examples", "good", INSTANCE + ".txt")
@@ -140,7 +140,7 @@ class CheckTest(unittest.TestCase):
         return run(check, self.write(text, name))
 
     def with_record(self, rows, source=None):
-        """A copy of check.py whose instances.tsv holds `rows` of (instance, best)."""
+        """A copy of check.py whose instances.tsv holds `rows` of (instance, best[, kind, status])."""
         folder = self.folder()
         target = os.path.join(folder, "check.py")
         with open(source or CHECK, "rb") as handle:
@@ -148,7 +148,8 @@ class CheckTest(unittest.TestCase):
         with open(target, "wb") as handle:
             handle.write(code)
         lines = ["instance\tkind\tstatus\tbest\tsource"]
-        lines += ["%s\topen\tbest-known\t%s\ttest" % row for row in rows]
+        for name, best, kind, status in [(tuple(row) + ("open", "best-known"))[:4] if len(row) == 2 else row for row in rows]:
+            lines.append("%s\t%s\t%s\t%s\ttest" % (name, kind, status, best))
         with open(os.path.join(folder, "instances.tsv"), "w", newline="\n") as handle:
             handle.write("\n".join(lines) + "\n")
         return target
@@ -163,12 +164,41 @@ class CheckTest(unittest.TestCase):
         self.assertTrue(out.startswith("FAIL %s " % PROBLEM), out)
 
     def test_verdict_kinds_come_from_the_record(self):
-        for best, word in ((BEST_IMPROVES, "IMPROVES"), (BEST_MATCHES, "MATCHES"), (BEST_BELOW, "VALID-BELOW")):
+        for best, word in ((BEST_IMPROVES, "IMPROVES"), (BEST_MATCHES, "MATCHES")):
             with self.subTest(word):
                 check = self.with_record([(INSTANCE, best)])
                 code, out = self.variant(self.good, check=check)
                 self.assertEqual(code, 0, out)
                 self.assertTrue(out.startswith("PASS %s %s %s %s" % (PROBLEM, INSTANCE, word, best)), out)
+
+    def test_valid_below_the_record_is_not_a_pass(self):
+        for kind, status in (("open", "best-known"), ("calibration", "exact"), ("calibration", "published")):
+            with self.subTest(status):
+                check = self.with_record([(INSTANCE, BEST_BELOW, kind, status)])
+                code, out = self.variant(self.good, check=check)
+                self.assertEqual(code, 3, out)
+                self.assertTrue(out.startswith("VALID-BELOW %s %s %s (" % (PROBLEM, INSTANCE, BEST_BELOW)), out)
+                self.assertNotIn("PASS", out)
+
+    def test_only_an_open_instance_can_print_improves(self):
+        for kind, status, best, word in (
+            ("calibration", "exact", BEST_IMPROVES, "REACHES"),
+            ("calibration", "exact", BEST_MATCHES, "MATCHES"),
+            ("calibration", "reported-exact", BEST_IMPROVES, "REACHES"),
+            ("calibration", "published", BEST_IMPROVES, "REACHES"),
+            ("calibration", "published", BEST_MATCHES, "REACHES"),
+            ("example", "exact", BEST_IMPROVES, "REACHES"),
+        ):
+            with self.subTest((status, best)):
+                check = self.with_record([(INSTANCE, best, kind, status)])
+                code, out = self.variant(self.good, check=check)
+                self.assertEqual(code, 0, out)
+                self.assertTrue(out.startswith("PASS %s %s %s %s" % (PROBLEM, INSTANCE, word, best)), out)
+                self.assertNotIn("IMPROVES", out)
+
+    def test_a_record_with_an_unknown_kind_is_an_error(self):
+        code, out = self.variant(self.good, check=self.with_record([(INSTANCE, BEST_MATCHES, "opened", "exact")]))
+        self.assertEqual(code, 2, out)
 
     def test_instance_missing_from_the_record_is_an_error(self):
         check = self.with_record([("other-instance", "1")])
@@ -236,7 +266,7 @@ class CheckTest(unittest.TestCase):
                 real = self.with_record(record_rows())
                 path = self.write(text, name)
                 self.assertEqual(run(real, path)[0], 1, "the real checker must reject this case")
-                self.assertEqual(run(source, path)[0], 0, "without the check, this case would pass")
+                self.assertIn(run(source, path)[0], (0, 3), "without the check, this case would pass")
 
     def test_missing_file_is_an_error(self):
         code, _ = run(CHECK, os.path.join(self.folder(), INSTANCE + ".txt"))

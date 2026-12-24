@@ -11,8 +11,9 @@ in the platform's sandbox, each result left as its own pull request that nobody 
 person is back and has judged it with the default branch's checkers. It also proposes the plan
 amendment that allows this before milestone H0 exists, with each waiver stated.
 
-Six problems are under `problems/`, with **150 task files** (`tasks/atltuae-batch-*.json`, one per
-instance, written by `problems/make_tasks.py`). Further candidates are in
+Six problems are under `problems/`, with **145 task files** (`tasks/atltuae-batch-*.json`, one per
+instance, written by `problems/make_tasks.py`; the six shipped examples get none, because copying
+the example would meet the task). Further candidates are in
 [`problem-batch-candidates.md`](problem-batch-candidates.md).
 
 ## What makes a problem fit a batch
@@ -32,13 +33,13 @@ instance, written by `problems/make_tasks.py`). Further candidates are in
 
 | Problem | Kind | Calibration | Open | Honest expectation |
 |---|---|---|---|---|
-| `vdw-lower-bounds` | colouring certificate | 7 | 16 | Calibration reachable; the classical open cells have stood since 1979 to 2009, the k = 3 cells moved in December 2026 |
-| `sorting-networks` | exhaustive 0-1 check | 13 | 17 | Calibration reachable for small n; open sizes are hard; 14 and 15 can save at most one comparator if a 2026 preprint holds |
-| `covering-arrays` | design-table cells | 14 | 25 | The likeliest place for a genuine improvement: many cells, few searchers |
-| `matmul-rank` | exact algebraic identity | 12 | 27 | Calibration reachable for the 2 x m x p formats; open formats are actively searched by large efforts |
-| `ramsey-witnesses` | graph certificate | 6 | 9 | Calibration reachable; open bounds are very hard |
+| `vdw-lower-bounds` | colouring certificate | 6 | 16 | Calibration reachable; the classical open cells have stood since 1979 to 2009, the k = 3 cells moved in December 2026 |
+| `sorting-networks` | exhaustive 0-1 check | 12 | 17 | Calibration reachable for small n; open sizes are hard; 14 and 15 can save at most one comparator if a 2026 preprint holds |
+| `covering-arrays` | design-table cells | 13 | 25 | The likeliest place for a genuine improvement: many cells, few searchers |
+| `matmul-rank` | exact algebraic identity | 11 | 27 | Calibration reachable for the 2 x m x p formats; open formats are actively searched by large efforts |
+| `ramsey-witnesses` | graph certificate | 5 | 9 | Calibration reachable; open bounds are very hard |
 | `min-overlap` | exact analytic bound | 3 | 1 | **Calibration problem.** A record is not expected from pure Python |
-| **Total** | | **55** | **95** | 150 tasks |
+| **Total** | | **50** | **95** | 145 tasks |
 
 The values to reach, their status (exact, reported exact, best known, published), source and date
 are in each problem's `instances.tsv`. The statements, sources and licences are in each
@@ -50,7 +51,7 @@ are in each problem's `instances.tsv`. The statements, sources and licences are 
 problems/
   .gitignore          keeps __pycache__ and *.pyc out of commits
   verify_all.py       judges a result branch with this checkout's checkers (for the person, and CI)
-  test_verify_all.py  shows verify_all.py never runs anything from the branch it judges
+  test_verify_all.py  shows verify_all.py runs nothing from the branch and refuses changed checkers
   make_tasks.py       writes one task file per instance from the records
   test_batch.py       records well formed, no statement left unfilled, tasks equal the generator's
   <id>/
@@ -99,11 +100,14 @@ python -I -B problems/<id>/check.py <path>/<instance>.txt
 
 | Exit | The one line on stdout | Meaning |
 |---|---|---|
-| 0 | `PASS <id> <instance> IMPROVES <old> -> <new>` | Valid, and better than the value in `instances.tsv` |
+| 0 | `PASS <id> <instance> IMPROVES <old> -> <new>` | Valid, and better than the value in `instances.tsv`. Open instances only |
 | 0 | `PASS <id> <instance> MATCHES <value>` | Valid, and equal to it (the goal of a calibration task) |
-| 0 | `PASS <id> <instance> VALID-BELOW <value> (this file: <new>)` | Valid, and weaker than it |
+| 0 | `PASS <id> <instance> REACHES <value> (this file: <new>)` | Calibration only: at least as good as a published value to reproduce. Never a new result. For a value recorded as an optimum it means *better than the optimum*, so the record or the checker is wrong: a person looks |
+| 3 | `VALID-BELOW <id> <instance> <value> (this file: <new>)` | Valid, and weaker than it. **Not a pass**, for a task, for `verify_all.py` or for CI (P) |
 | 1 | `FAIL <id> <reason>` | Well formed, and the claim is false (with a counterexample) |
 | 2 | `ERROR <id> <reason>` | Cannot be judged: malformed, wrong name, instance not in the record, past a limit, or any internal fault |
+
+(P) marks a choice made in this draft, for the owner to confirm or change.
 
 Every checker:
 
@@ -111,15 +115,17 @@ Every checker:
 - **Reads the value to beat from its own record**, `instances.tsv` beside it, never from the
   result file; the person's and CI's runs use the default branch's copy of both.
 - **Requires the file's name to match its contents** (a W(2,4) colouring named `W-2-9.txt` is an
-  `ERROR`) and **refuses instances not in the record**, so trivial files (`n: 1`, a 1 x 1 x 1
-  product, a one-vertex graph) never pass.
+  `ERROR`) and **refuses instances not in the record** (a 1 x 1 x 1 product, a one-vertex graph). A
+  trivial file for an instance that is in the record (a colouring with `n: 1` for W(2,3)) is true
+  and useless: it gets `VALID-BELOW`, exit 3, never a `PASS`.
 - **Refuses any byte outside printable ASCII** (escape codes, NUL, form feed, tab) and **never
   echoes the file's contents**, so no file can make an `ERROR` display as a `PASS`.
 - **Bounds its own work** with limits stated in `PROBLEM.md` (seconds, not minutes); past a limit
   is `ERROR`, never a verdict.
 - **Is standalone:** one file, standard library, no imports from the repository.
-- **Has tests** (`python -I -B problems/<id>/test_check.py`, 13 each): the good example passes with
-  the exact line; the bad example fails; the three PASS kinds follow the record; an instance not
+- **Has tests** (`python -I -B problems/<id>/test_check.py`, 16 each): the good example passes with
+  the exact line; the bad example fails; the verdict follows the record, only an open instance can
+  print `IMPROVES`, and `VALID-BELOW` is not a pass; an instance not
   in the record and a mismatched name are errors; control characters are refused and never echoed;
   a CRLF copy passes; 11 to 13 tampered variants never pass; every hostile file from the review
   gets its recorded verdict; for each `# verdict` line, a copy of the checker with that line
@@ -133,7 +139,7 @@ Every checker:
 - **`NOTES.md` starts with the resume point:** the checkpoint in `state/` and the exact command that
   continues; then each approach tried, how long it ran, what it gave.
 - **Failing to improve is an acceptable outcome** when reported honestly: the pull request says so,
-  keeps any weaker passing result with its checker line, and lists what was tried.
+  keeps any weaker valid result with its checker line (a `VALID-BELOW` line is evidence of work, not a pass), and lists what was tried.
 - **Checkpoints and search code are never evidence.** Only a result file judged by the default
   branch's checker is.
 
@@ -162,37 +168,63 @@ Every checker:
 both run the **default branch's** `problems/verify_all.py`, which reads the result branch only as
 bytes.
 
-**CI** (`.github/workflows/problems.yml`, on `pull_request` touching `problems/`): checks out the
-base commit into `base/` and the pull request into `head/`, without credentials; runs
-`base/problems/verify_all.py --self-test`, then `base/problems/verify_all.py head --allow-none`.
+**CI** (`.github/workflows/problems.yml`, on `pull_request`): checks out `main` into `base/` and the
+pull request into `head/`, without credentials; tests `main`'s own checkers, records, task files and
+`verify_all.py`; then runs `base/problems/verify_all.py head --pull-request`, which lists what the
+pull request changes and:
+
+| The pull request changes | CI |
+|---|---|
+| Result files, and nothing outside `problems/<id>/work/` | Judges the changed result files; red unless every one is a PASS |
+| Files under `work/` **and any other path** (a record, a checker, `verify_all.py`, a task, the workflow) | Red, naming the other paths |
+| A misplaced, linked or deleted result file | Red |
+| Notes, search code or state only (an honest "no improvement") | Green, saying `NOTHING WAS JUDGED` |
+| Nothing under `work/` (a maintainer's change) | Reported as "not a results pull request", `NOTHING WAS JUDGED`. The tests that ran were `main`'s copies, so **the change itself was not tested**: a person runs the tests of `problems/` on it |
+
 Read-only token, no secrets, no `pull_request_target`, actions pinned by the same commit as the
-existing workflow. The pull request that first adds `problems/` has no base checkers and is
-judged by a person.
+existing workflow. The pull request that first adds `problems/` has no checkers on `main`: the job
+warns that nothing was judged and that its green mark means nothing.
+
+**A person must read any change to `.github/workflows/problems.yml` itself.** On `pull_request`,
+GitHub runs the pull request's own copy of the workflow, so a pull request that edits it can make
+the check do nothing and still show green. CI cannot guard against that.
 
 **The person**, for each batch pull request, from a clean checkout of the default branch:
 
 1. `git diff --stat origin/main...<branch>` lists only `problems/<id>/work/<instance>/` paths.
-2. Check the branch out into a **separate** folder (for example `git worktree add ../judge
-   <branch>`); do not run anything in it.
+2. `git fetch origin`, then check the branch out into a **separate** folder (for example
+   `git worktree add ../judge <branch>`); do not run anything in it.
 3. From the default branch's checkout: `python -I -B problems/verify_all.py --self-test`, then
-   `python -I -B problems/verify_all.py ../judge`. It prints one line per result with the checker's
-   verdict, any `UNEXPECTED` file, and `judged N of M: ...`; it exits non-zero on any FAIL, ERROR,
-   NOT JUDGED (timeout) or UNEXPECTED file, or when nothing was judged. It refuses to judge the
-   checkout it runs from.
+   `python -I -B problems/verify_all.py ../judge --pull-request`. Its first lines name the checkout
+   and commit that supplied the checkers and records, and those of the results: read them. Then
+   comes one line per result, any `UNEXPECTED` file, and `judged N of M: ...`. Exit 0 means every
+   judged result passed, or that it says nothing was judged; 3 means nothing worse than
+   VALID-BELOW; 1 means a FAIL, ERROR, NOT JUDGED or UNEXPECTED file, or a mixed pull request; 2
+   means it refused. Without `--pull-request` it judges every result in the folder, and judging
+   none is exit 1.
 4. For `IMPROVES`, compare with the current published value (it may have moved since the record
    was written). A result is published as improved only after a second person repeats step 3 on a
    clean machine, and anything sent to a table's maintainer follows the guest rules (consent first,
    their policy read and recorded, nothing to destinations that ban AI-generated contributions).
 5. Merge, or close with the reason. Merging records the result; it does not publish it.
 
-`verify_all.py` copies only files at exactly `problems/<id>/work/<instance>/results/<instance>.txt`
+`verify_all.py` **refuses** (exit 2) unless every file in its own `problems/`, apart from `work/`, is
+identical to `origin/main`'s at the commit it names. It hashes the bytes on disk and compares them
+with git's tree, so a lowered value in `instances.tsv` or an edited checker is refused whether or
+not it is committed; it also refuses when it cannot tell (no git, no `origin/main`), and when the
+results are inside its own checkout. Changes elsewhere in the checkout do not matter to it. It
+cannot protect against running a result branch's own *edited copy of `verify_all.py`*, which could
+print anything: always start it from the default branch.
+
+It copies only files at exactly `problems/<id>/work/<instance>/results/<instance>.txt`
 with a known id and instance into a fresh temporary folder, runs each checker as `python -I -B
 <absolute path to the default branch's check.py> <copy>` from an empty working folder with a
 timeout (300 s; past it the result is NOT JUDGED), and escapes every byte outside printable ASCII
 in what it prints. `problems/test_verify_all.py` plants `sitecustomize.py`, `usercustomize.py`,
 `work/__init__.py`, `work/conftest.py`, `work/check.py`, `results/check.py`, `results/re.py`,
 `results/os.py` and branch copies of `check.py`, `test_check.py` and `verify_all.py`, each of which
-would leave a marker if run, and shows that none runs.
+would leave a marker if run, and shows that none runs. It also replays a lowered value to beat,
+with `--files` and with the two folders swapped, and shows that both are refused.
 
 ## Proposed amendment to PLAN.md (for the owner to accept or refuse, line by line)
 
@@ -217,11 +249,11 @@ would leave a marker if run, and shows that none runs.
 >
 > | Plan requirement | Waived? | What stands in for it during the batch |
 > |---|---|---|
-> | Each problem has a **cap** set at admission | Yes, per problem | A cap per task: one launch of about one hour, and the platform's own run caps. The batch is closed: at most the 150 admitted tasks, and so at most 150 open pull requests; no task adds tasks |
+> | Each problem has a **cap** set at admission | Yes, per problem | A cap per task: one launch of about one hour, and the platform's own run caps. The batch is closed: at most the 145 admitted tasks, and so at most 145 open pull requests; no task adds tasks |
 > | Each problem has a **tripwire** that sends stalled work to a person | Yes | Every launch ends in a pull request a person reads; an open instance whose task fails to improve is not served again (its pull request stays open). The owner may also stop the run after N consecutive pull requests with no passing result (proposed N = 10) |
-> | **Action monitor** layers 1 and 3 (a rule check before each action; a scan of the run's record in CI) | Yes, neither is built | The sandbox (no network, no credentials); the folder rule checked by the person's diff and by `verify_all.py` (any result outside its place is UNEXPECTED); nothing from the branch is executed when judging |
-> | "**Only the checker's pass in CI**, from the default branch's copy, counts" | **No longer waived** | `.github/workflows/problems.yml` runs the base branch's checkers on each pull request's result files. Until the batch is merged it has no base checkers, so the batch's own pull request is judged by a person |
-> | **Statement guard** (`atltuae-statement-guard-029`) refusing a change to statement or checker | Yes, not built | CI and `verify_all.py` always use the default branch's records and checkers, so a changed copy in a pull request is never used; the person's diff check (step 1) catches the attempt |
+> | **Action monitor** layers 1 and 3 (a rule check before each action; a scan of the run's record in CI) | Yes, neither is built | The sandbox (no network, no credentials); the folder rule checked by the person's diff and by `verify_all.py` and by CI (any result outside its place is UNEXPECTED, and work files changed with any other path fail); nothing from the branch is executed when judging |
+> | "**Only the checker's pass in CI**, from the default branch's copy, counts" | **No longer waived** | `.github/workflows/problems.yml` runs `main`'s checkers on each pull request's result files, and fails one that changes work files with anything else. Until the batch is merged `main` has no checkers, so the batch's own pull request is judged by a person. A change to the workflow file is read by a person |
+> | **Statement guard** (`atltuae-statement-guard-029`) refusing a change to statement or checker | Yes, not built | CI and `verify_all.py` always use the default branch's records and checkers, so a changed copy in a pull request is never used; CI fails a pull request that changes one together with work files |
 > | **A second person's run** before publishing | Not waived | Unchanged |
 > | **Problem ledger** and H0 record format | Deferred | `instances.tsv` and `PROBLEM.md`; migrated to H0's record by a person when H0 lands |
 >
@@ -235,7 +267,7 @@ would leave a marker if run, and shows that none runs.
   rest on preprints or registry entries that were not verified (sorting sizes 13 and 16, matmul
   2x3x4, 2x3x5, 2x4x4, 2x4x5 over Q, 3x3x3 over GF2 and Z). Covering-array cells called open have
   no optimality proof that was found, not a proof that none exists.
-- **Launch length.** About one hour per launch and one launch per task: 150 tasks are about 150
+- **Launch length.** About one hour per launch and one launch per task: 145 tasks are about 145
   hours of agent time if the platform serves them back to back; how many run in parallel is a
   platform setting this document does not establish.
 - **Pure Python is slow for search.** Most open instances will end as honest "did not improve"
@@ -246,15 +278,16 @@ would leave a marker if run, and shows that none runs.
 
 | AC | Case | Required evidence |
 |---|---|---|
-| AC-B01 | Each checker passes its good example with the exact line and fails its bad example | `python -I -B problems/<id>/test_check.py` for all six (13 tests each) |
+| AC-B01 | Each checker passes its good example with the exact line and fails its bad example | `python -I -B problems/<id>/test_check.py` for all six (16 tests each) |
 | AC-B02 | No tampered or hostile file passes; control characters are refused and never echoed | The same suites: tampered variants, `hostile.b64` cases, control-character test |
-| AC-B03 | A PASS says whether it improves, matches or falls below the record, read from the default branch's record, and a name that does not match the contents is refused | The same suites: verdict-kind, missing-instance and name tests |
+| AC-B03 | A PASS says whether it improves, matches or falls below the record, read from the default branch's record, and a name that does not match the contents is refused | The same suites: verdict-kind, calibration, missing-instance and name tests |
 | AC-B04 | Deleting any verdict check would be caught | The same suites: one disabled-check case per `# verdict` line |
 | AC-B05 | Each checker agrees with a separate naive method on random inputs | The same suites |
-| AC-B06 | Judging a branch never runs or imports anything from it | `python -I -B problems/test_verify_all.py`: no marker from 13 planted files |
+| AC-B06 | Judging a branch never runs or imports anything from it | `python -I -B problems/test_verify_all.py`: no marker from 14 planted files |
+| AC-B06a | Checkers or values that differ from `origin/main`'s are never used | The same file: the lowered-value tests in both modes, and the changed, extra, missing and hidden file cases |
 | AC-B07 | Results in unexpected places, mismatched names, timeouts and empty branches do not pass | The same file's tests |
-| AC-B08 | Task files are one per instance, independent, `medium`, with calibration first, and equal the generator's output | `python -I -B problems/test_batch.py`; the platform's `validateTask` on all 150 files |
+| AC-B08 | Task files are one per instance, independent, `medium`, with calibration first, and equal the generator's output | `python -I -B problems/test_batch.py`; the platform's `validateTask` on all 145 files |
 | AC-B09 | No served problem has an unfilled statement; each records sources, licences and the retrieval date | `test_batch.py` (`test_no_served_problem_has_a_pending_statement`) |
 | AC-B10 | Each source's licence permits the use made of it here | **Not met by this draft**: the owner confirms CC BY 4.0 quotations and cited pages without a licence |
-| AC-B11 | CI judges a pull request's results with the base branch's checkers without running head code | `.github/workflows/problems.yml` as written; **not yet run** on GitHub |
+| AC-B11 | CI judges a pull request's results with `main`'s checkers without running head code, fails mixed pull requests, and says when nothing was judged | The logic: the pull-request tests in `test_verify_all.py`. The workflow `.github/workflows/problems.yml` itself: **not yet run** on GitHub |
 | AC-B12 | An unattended launch works a batch task and leaves a judged result or an honest report | **Not shown**: no batch task has been run |

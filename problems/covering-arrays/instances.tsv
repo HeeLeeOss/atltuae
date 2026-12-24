@@ -1,5 +1,5 @@
 instance	kind	status	best	source
-CA-t2-k4-v3	calibration	exact	9	https://covering-arrays.org/ca/uniform/2/3 (read 2026-12-24); settled per arXiv 1901.03594 Table 2 and arXiv 2510.17596
+CA-t2-k4-v3	example	exact	9	https://covering-arrays.org/ca/uniform/2/3 (read 2026-12-24); settled per arXiv 1901.03594 Table 2 and arXiv 2510.17596
 CA-t2-k7-v3	calibration	exact	12	https://covering-arrays.org/ca/uniform/2/3 (read 2026-12-24); settled per arXiv 1901.03594 Table 2 and arXiv 2510.17596
 CA-t2-k10-v3	calibration	exact	14	https://covering-arrays.org/ca/uniform/2/3 (read 2026-12-24); settled per arXiv 1901.03594 Table 2 and arXiv 2510.17596
 CA-t2-k20-v3	calibration	exact	15	https://covering-arrays.org/ca/uniform/2/3 (read 2026-12-24); settled per arXiv 1901.03594 Table 2 and arXiv 2510.17596

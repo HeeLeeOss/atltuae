@@ -6,8 +6,10 @@ Run: python -I -B problems/test_batch.py
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -49,6 +51,44 @@ class BatchTest(unittest.TestCase):
             timeout=120,
         )
         self.assertEqual(done.returncode, 0, done.stdout)
+
+    def test_the_generator_refuses_an_instance_with_a_shipped_example(self):
+        with tempfile.TemporaryDirectory() as root:
+            copy = os.path.join(root, "problems")
+            shutil.copytree(HERE, copy, ignore=shutil.ignore_patterns("work", "__pycache__"))
+            os.mkdir(os.path.join(root, "tasks"))
+            path = os.path.join(copy, "vdw-lower-bounds", "instances.tsv")
+            with open(path, encoding="ascii") as handle:
+                text = handle.read()
+            for kind in ("example", "calibration", "open"):
+                with self.subTest(kind):
+                    with open(path, "w", encoding="ascii", newline="\n") as handle:
+                        handle.write(text.replace("W-2-4\texample\t", "W-2-4\t%s\t" % kind))
+                    done = subprocess.run(
+                        [sys.executable, "-I", "-B", os.path.join(copy, "make_tasks.py"), "--write"],
+                        capture_output=True,
+                        text=True,
+                        timeout=120,
+                    )
+                    self.assertEqual(done.returncode == 0, kind == "example", done.stdout + done.stderr)
+                    if kind != "example":
+                        self.assertIn("refused: vdw-lower-bounds W-2-4", done.stderr)
+
+    def test_no_shipped_example_meets_a_task(self):
+        for name, task in batch_tasks():
+            _, problem, _, instance, _ = task["output"].split("/")
+            with self.subTest(name):
+                self.assertFalse(os.path.exists(os.path.join(HERE, problem, "examples", "good", instance + ".txt")))
+
+    def test_reported_values_are_not_called_known(self):
+        status = {(p, row[0]): row[2] for p in problem_ids() for row in record(p)[1]}
+        for name, task in batch_tasks():
+            _, problem, _, instance, _ = task["output"].split("/")
+            text = task["title"] + task["context"] + task["objective"]
+            with self.subTest(name):
+                if status[(problem, instance)] == "reported-exact":
+                    self.assertIn("reported optimum", text)
+                    self.assertNotIn("known", text)
 
     def test_every_task_is_a_valid_independent_batch_task(self):
         tasks = batch_tasks()
@@ -99,12 +139,14 @@ class BatchTest(unittest.TestCase):
                 for row in rows:
                     self.assertEqual(len(row), 5, row)
                     self.assertTrue(NAME.fullmatch(row[0]), row)
-                    self.assertIn(row[1], {"calibration", "open"}, row)
+                    self.assertIn(row[1], {"calibration", "open", "example"}, row)
                     self.assertIn(row[2], {"exact", "reported-exact", "best-known", "published"}, row)
                     if row[1] == "open":
                         self.assertEqual(row[2], "best-known", row)
                     self.assertIn("2026", row[4], row)
                     self.assertTrue(re.fullmatch(r"[0-9]+|0\.[0-9]+", row[3]), row)
+                shipped = {row[0] + ".txt" for row in rows if row[1] == "example"}
+                self.assertEqual(shipped, set(os.listdir(os.path.join(HERE, problem, "examples", "good"))))
                 good = os.listdir(os.path.join(HERE, problem, "examples", "good"))
                 self.assertTrue(all(name[:-4] in names for name in good))
 

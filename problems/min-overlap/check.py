@@ -25,12 +25,15 @@ This checker certifies the value M(h), not that theorem.
 
 The instance is the file's name and must be in instances.tsv beside this
 file, which holds a published upper bound as a decimal. M(h) is rounded UP to
-that many decimals and compared: below it IMPROVES, equal MATCHES, above it
-VALID-BELOW (a valid but weaker bound).
+that many decimals and compared with it. An open row prints IMPROVES or
+MATCHES; a published value to reproduce prints REACHES, never IMPROVES,
+because better values are already published.
 
-Exit 0 and one line `PASS ...`; exit 1 and `FAIL ...` when the file is well
-formed and the claim is false; exit 2 and `ERROR ...` when it cannot be
-judged. Standard library only. The working agent never edits this file.
+Exit 0 and one line `PASS ...` (IMPROVES only for an open instance; MATCHES or
+REACHES); exit 3 and `VALID-BELOW ...` when the claim is true but falls short
+of the record, which is not a pass; exit 1 and `FAIL ...` when the file is well
+formed and the claim is false; exit 2 and `ERROR ...` when it cannot be judged.
+Standard library only. The working agent never edits this file.
 """
 
 import os
@@ -131,20 +134,30 @@ def read_record():
         if not line:
             continue
         cells = line.split("\t")
-        if len(cells) != 5 or cells[0] in record:
+        if len(cells) != 5 or cells[0] in record or cells[1] not in ("calibration", "open", "example"):
             raise Malformed("this problem's record (instances.tsv) is malformed")
         record[cells[0]] = (cells[1], cells[2], cells[3])
     return record
 
 
-def compare(instance, new, best, smaller_is_better):
-    """The PASS line: IMPROVES, MATCHES or VALID-BELOW against the record."""
-    better = new < best if smaller_is_better else new > best
-    if better:
-        return "%s IMPROVES %s -> %s" % (instance, best, new)
-    if new == best:
-        return "%s MATCHES %s" % (instance, best)
-    return "%s VALID-BELOW %s (this file: %s)" % (instance, best, new)
+def compare(instance, row, new, best, smaller_is_better):
+    """(exit code, line): the verdict on a valid file against the record.
+
+    Only an `open` row can print IMPROVES. A calibration (or example) row has a
+    known value to reproduce, so a file at least as good REACHES it (MATCHES
+    when equal to a value recorded as an optimum). A valid file short of the
+    recorded value is VALID-BELOW: not a pass, exit 3.
+    """
+    kind, status, _ = row
+    if new != best and (new < best) != smaller_is_better:
+        return 3, "VALID-BELOW %s %s %s (this file: %s)" % (PROBLEM, instance, best, new)
+    if kind == "open" and new != best:
+        verdict = "IMPROVES %s -> %s" % (best, new)
+    elif kind != "open" and (new != best or status == "published"):
+        verdict = "REACHES %s (this file: %s)" % (best, new)
+    else:
+        verdict = "MATCHES %s" % best
+    return 0, "PASS %s %s %s" % (PROBLEM, instance, verdict)
 
 
 def expect_instance(record, derived, from_name):
@@ -181,7 +194,8 @@ def check(path):
     record = read_record()
     if from_name not in record:
         raise Malformed("instance %s is not in this problem's record" % from_name)
-    best = record[from_name][2]
+    row = record[from_name]
+    best = row[2]
     match = DECIMAL.fullmatch(best)
     if not match:
         raise Malformed("this problem's record has a malformed value")
@@ -206,11 +220,8 @@ def check(path):
         raise Invalid("M(h) rounded up to 12 decimals is %s; the bound header differs" % round_up(actual, 12))
     places = len(best) - 2
     new = round_up(actual, places)
-    if new < best:
-        return "%s IMPROVES %s -> %s" % (from_name, best, new)
-    if new == best:
-        return "%s MATCHES %s" % (from_name, best)
-    return "%s VALID-BELOW %s (this file: %s)" % (from_name, best, round_up(actual, places))
+    code, line = compare(from_name, row, new, best, smaller_is_better=True)
+    return code, line + "; certifies only the computed M(h)"
 
 
 def main(argv):
@@ -218,7 +229,7 @@ def main(argv):
         print("ERROR %s usage: python check.py <result-file>" % PROBLEM)
         return 2
     try:
-        summary = check(argv[1])
+        code, line = check(argv[1])
     except Malformed as error:
         print("ERROR %s %s" % (PROBLEM, error))
         return 2
@@ -228,8 +239,8 @@ def main(argv):
     except Exception as error:  # never let an internal fault look like a pass
         print("ERROR %s internal: %s" % (PROBLEM, type(error).__name__))
         return 2
-    print("PASS %s %s" % (PROBLEM, summary))
-    return 0
+    print(line)
+    return code
 
 
 if __name__ == "__main__":

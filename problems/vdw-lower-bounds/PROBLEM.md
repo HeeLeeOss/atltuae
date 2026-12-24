@@ -2,8 +2,8 @@
 
 **State:** draft, not admitted. The owner admits it by merging the batch (`docs/problem-batch.md`).
 **Kind:** certificate search over colourings of integers.
-**Instances:** 23 in `instances.tsv`: 7 calibration (exact values), 16 open (best published lower
-bounds). One task per instance.
+**Instances:** 22 tasks, from `instances.tsv`: 6 calibration (exact values), 16 open (best published
+lower bounds). One more row, `W-2-4`, is the shipped example and has no task. One task per instance.
 
 ## Statement
 
@@ -28,11 +28,11 @@ A result file gives `n` and a colouring of 1..n with `colours` colours. `check.p
 difference d and every start a and passes only if no progression of `ap-length` terms is
 monochromatic. A pass proves W(colours, ap-length) >= n + 1. The PASS line compares n + 1 with the
 value in `instances.tsv` (read from the default branch's copy, never from the result file):
-`IMPROVES`, `MATCHES` or `VALID-BELOW`.
+`IMPROVES` (open instances only), `MATCHES` or `REACHES`; a valid file short of it is `VALID-BELOW`, which is not a pass.
 
 ## Instances and their status (all read 2026-12-24; re-check on the day of admission)
 
-- **Calibration, exact:** W(2,3) = 9, W(2,4) = 35, W(2,5) = 178, W(2,6) = 1132, W(3,3) = 27,
+- **Calibration, exact:** W(2,3) = 9, W(2,4) = 35 (the example, no task), W(2,5) = 178, W(2,6) = 1132, W(3,3) = 27,
   W(3,4) = 293, W(4,3) = 76 (arXiv 1603.03301: "Only seven nontrivial van der Waerden numbers are
   known exactly."). A task MATCHES by finding a colouring of length one less, from scratch.
 - **Open, best published lower bounds** (W >= the value in `instances.tsv`): (2,7) 3,704;
@@ -70,7 +70,8 @@ breaks in the body are ignored. Printable ASCII only. **Limits:** 2 to 10 colour
 
 | Exit | Line |
 |---|---|
-| 0 | `PASS vdw-lower-bounds W-<r>-<k> IMPROVES <old> -> <new>`, `... MATCHES <value>` or `... VALID-BELOW <value> (this file: <new>)` |
+| 0 | `PASS vdw-lower-bounds W-<r>-<k> IMPROVES <old> -> <new>`, `... MATCHES <value>` or `... REACHES <value> (this file: <new>)` |
+| 3 | `VALID-BELOW vdw-lower-bounds W-<r>-<k> <value> (this file: <new>)`: true, short of the record, not a pass |
 | 1 | `FAIL vdw-lower-bounds <reason>` (names a monochromatic progression) |
 | 2 | `ERROR vdw-lower-bounds <reason>` (never echoes the file's contents) |
 

@@ -1,5 +1,5 @@
 instance	kind	status	best	source
-size-8	calibration	exact	19	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24); proved optimal
+size-8	example	exact	19	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24); proved optimal
 size-9	calibration	exact	25	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24); proved optimal
 size-10	calibration	exact	29	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24); proved optimal
 size-11	calibration	exact	35	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24); proved optimal

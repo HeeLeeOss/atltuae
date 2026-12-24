@@ -2,7 +2,8 @@
 
 **State:** draft, not admitted. The owner admits it by merging the batch (`docs/problem-batch.md`).
 **Kind:** an analytic constant bounded by an explicit step function, computed in exact arithmetic.
-**Instances:** 4 in `instances.tsv`: 3 calibration (reproduce published values), 1 open.
+**Instances:** 4 tasks, from `instances.tsv`: 3 calibration (reproduce published values), 1 open. One
+more row, `example-20`, is the shipped example and has no task.
 
 **This is mainly a calibration problem. A record is not expected.** The upper bound is now improved
 in the ninth decimal and beyond, several times a week, by searches on GPUs with witnesses of
@@ -40,9 +41,11 @@ should repeat that check before admission.
 ## What the checker decides
 
 h integrates to exactly 1, and the `bound` header is exactly M(h). It proves the value M(h); its
-meaning as an upper bound for mu rests on the theorem above, not on the checker. The PASS line
-rounds M(h) up to the published value's number of decimals and compares: `IMPROVES` (below it),
-`MATCHES` (equal at that precision), `VALID-BELOW` (a valid but weaker bound).
+meaning as an upper bound for mu rests on the theorem above, not on the checker. Every PASS line
+ends `; certifies only the computed M(h)` for that reason. M(h) is rounded up to the published
+value's number of decimals and compared. For the calibration rows, whose values better ones have
+replaced, at least as good is `REACHES`, never `IMPROVES`. For `record`, below it is `IMPROVES` and
+equal is `MATCHES`. A valid but weaker bound is `VALID-BELOW`, which is not a pass.
 
 ## Instances and their status (read 2026-12-24)
 
@@ -76,7 +79,8 @@ steps; denominator below 10^12; file up to 8 MiB (a published witness of 438,272
 ## Checker
 
 `python -I -B check.py <file>`: exit 0 and `PASS min-overlap <instance> IMPROVES <old> -> <new>` /
-`MATCHES <value>` / `VALID-BELOW <value> (this file: <new>)`; exit 1 and `FAIL ...` (integral not
+`MATCHES <value>` / `REACHES <value> (this file: <new>)`, each ending `; certifies only the computed
+M(h)`; exit 3 and `VALID-BELOW min-overlap <instance> <value> (this file: <new>)`, not a pass; exit 1 and `FAIL ...` (integral not
 1, or the header is not M(h)); exit 2 and `ERROR ...`. Tests:
 `python -I -B problems/min-overlap/test_check.py`.
 

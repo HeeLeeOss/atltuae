@@ -2,7 +2,8 @@
 
 **State:** draft, not admitted. The owner admits it by merging the batch (`docs/problem-batch.md`).
 **Kind:** graph certificate search.
-**Instances:** 15 in `instances.tsv`: 6 calibration (exact values), 9 open.
+**Instances:** 14 tasks, from `instances.tsv`: 5 calibration (exact values), 9 open. One more row,
+`R-4-4`, is the shipped example and has no task.
 
 ## Statement
 
@@ -23,14 +24,15 @@ certificate that R(s, t) >= n + 1.
 ## What the checker decides
 
 The graph has no clique of size s and no independent set of size t (exhaustive search). A pass
-proves R(s, t) >= vertices + 1; the PASS line compares that with `instances.tsv`: `IMPROVES`,
-`MATCHES` or `VALID-BELOW`.
+proves R(s, t) >= vertices + 1; the PASS line compares that with `instances.tsv`: `IMPROVES`
+(open instances only), `MATCHES` or `REACHES`; a valid file short of it is `VALID-BELOW`, which is
+not a pass.
 
 ## Instances and their status (read 2026-12-24)
 
 | Pair | Best lower bound | Upper bound | Status |
 |---|---|---|---|
-| (3,6), (3,7), (3,8), (3,9), (4,4), (4,5) | 18, 23, 28, 36, 18, 25 | same | exact: calibration |
+| (3,6), (3,7), (3,8), (3,9), (4,4), (4,5) | 18, 23, 28, 36, 18, 25 | same | exact: calibration ((4,4) is the example, no task) |
 | (3,10) | 40 | 41 | open: only a 40-vertex graph would be new |
 | (4,6), (4,7), (4,8) | 36, 49, 59 | 40, 58, 79 | open |
 | (5,5) | 43 | 46 | open; 43 is conjectured exact, so no larger graph is expected |
@@ -62,7 +64,8 @@ The body is one graph in graph6 format (no header; padding bits zero). Printable
 ## Checker
 
 `python -I -B check.py <file>`: exit 0 and `PASS ramsey-witnesses <instance> IMPROVES <old> ->
-<new>` / `MATCHES <value>` / `VALID-BELOW <value> (this file: <new>)`; exit 1 and `FAIL ...`
+<new>` / `MATCHES <value>` / `REACHES <value> (this file: <new>)`; exit 3 and
+`VALID-BELOW ramsey-witnesses <instance> <value> (this file: <new>)`, not a pass; exit 1 and `FAIL ...`
 (lists the clique or independent set found); exit 2 and `ERROR ...`. Tests:
 `python -I -B problems/ramsey-witnesses/test_check.py`.
 

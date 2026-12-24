@@ -2,7 +2,8 @@
 
 **State:** draft, not admitted. The owner admits it by merging the batch (`docs/problem-batch.md`).
 **Kind:** algebraic identity; a certificate is a tensor decomposition checked exactly.
-**Instances:** 39 in `instances.tsv`: 12 calibration (settled formats), 27 open.
+**Instances:** 38 tasks, from `instances.tsv`: 11 calibration (settled or reported settled formats),
+27 open. One more row, `2x2x2-Z`, is the shipped example and has no task.
 
 ## Statement
 
@@ -27,7 +28,7 @@ coefficients only (Z), and arithmetic mod 2 (GF2).
 
 The products in the file expand, in exact arithmetic over the stated field, to exactly the matrix
 multiplication tensor. A pass proves the rank over that field is at most the number of products;
-the PASS line compares it with `instances.tsv`: `IMPROVES`, `MATCHES` or `VALID-BELOW`. Nothing
+the PASS line compares it with `instances.tsv`: `IMPROVES` (open instances only), `MATCHES` or `REACHES`; a valid file short of it is `VALID-BELOW`, which is not a pass. Nothing
 about lower bounds is claimed. A Z scheme is also valid over Q and GF2, but each instance is judged
 only for its own field.
 
@@ -35,7 +36,7 @@ only for its own field.
 
 | Format | Q | Z | GF2 | Status | Task(s) |
 |---|---|---|---|---|---|
-| 2x2x2, 2x2x3, 2x3x3, 2x2x4, 2x2x5, 2x3x6 | 7, 11, 15, 14, 18, 30 | same | same | exact over every field | calibration, Z |
+| 2x2x2, 2x2x3, 2x3x3, 2x2x4, 2x2x5, 2x3x6 | 7, 11, 15, 14, 18, 30 | same | same | exact over every field | calibration, Z (2x2x2 is the example, no task) |
 | 2x3x4, 2x3x5, 2x4x4 | 20, 25, 26 | same | same | reported exact (Sept to Nov 2026; registry or preprint, not verified) | calibration, Z |
 | 2x4x5 | 32 | 33 | 33 | Q reported exact (Dec 2026); Z and GF2 open | calibration Q; open Z, GF2 |
 | 3x3x3 | 23 | 23 | 23 | GF2 and Z reported exact (arXiv 2610.11823, preprint); Q open (lower bound 19) | calibration Z, GF2; open Q |
@@ -73,7 +74,8 @@ expansion (about 5 seconds, a few MB); file up to 8 MiB.
 ## Checker
 
 `python -I -B check.py <file>`: exit 0 and `PASS matmul-rank <instance> IMPROVES <old> -> <new>` /
-`MATCHES <value>` / `VALID-BELOW <value> (this file: <new>)`; exit 1 and `FAIL ...` (names a wrong
+`MATCHES <value>` / `REACHES <value> (this file: <new>)`; exit 3 and
+`VALID-BELOW matmul-rank <instance> <value> (this file: <new>)`, not a pass; exit 1 and `FAIL ...` (names a wrong
 coefficient); exit 2 and `ERROR ...`. Tests: `python -I -B problems/matmul-rank/test_check.py`.
 
 ## Working rules

@@ -2,7 +2,8 @@
 
 **State:** draft, not admitted. The owner admits it by merging the batch (`docs/problem-batch.md`).
 **Kind:** combinatorial design; cells of a published table of upper bounds.
-**Instances:** 39 in `instances.tsv`: 14 calibration (settled cells), 25 open.
+**Instances:** 38 tasks, from `instances.tsv`: 13 calibration (settled cells), 25 open. One more row,
+`CA-t2-k4-v3`, is the shipped example and has no task.
 
 ## Statement
 
@@ -31,14 +32,14 @@ elsewhere.)
 ## What the checker decides
 
 Every choice of `strength` columns shows every tuple. A pass proves CAN(t, k, v) <= rows; the
-PASS line compares rows with `instances.tsv`: `IMPROVES`, `MATCHES` or `VALID-BELOW`.
+PASS line compares rows with `instances.tsv`: `IMPROVES` (open instances only), `MATCHES` or `REACHES`; a valid file short of it is `VALID-BELOW`, which is not a pass.
 
 ## Instances and their status (read 2026-12-24)
 
 Each instance is a cell (t, k, v) at a breakpoint of the repository's table (the largest k that
 the listed N covers).
 
-- **Calibration (settled):** t=2, v=3 with k = 4, 7, 10, 20 (N = 9, 12, 14, 15); t=2, v=4 with
+- **Calibration (settled):** t=2, v=3 with k = 7, 10, 20 (N = 12, 14, 15); t=2, v=4 with
   k = 6, 7 (19, 21); t=2, v=5, k = 7 (29); t=2, v=6, k = 6 (41); t=3, v=2 with k = 16, 20
   (17, 18; the second settled in Oct 2025); t=3, v=3 with k = 6, 14 (33, 45); t=4, v=2 with
   k = 13, 18 (32, 36).
@@ -71,7 +72,8 @@ One row per line, `factors` symbols separated by single spaces. Printable ASCII 
 ## Checker
 
 `python -I -B check.py <file>`: exit 0 and `PASS covering-arrays <instance> IMPROVES <old> ->
-<new>` / `MATCHES <value>` / `VALID-BELOW <value> (this file: <new>)`; exit 1 and `FAIL ...`
+<new>` / `MATCHES <value>` / `REACHES <value> (this file: <new>)`; exit 3 and
+`VALID-BELOW covering-arrays <instance> <value> (this file: <new>)`, not a pass; exit 1 and `FAIL ...`
 (names the columns and a missing tuple); exit 2 and `ERROR ...`. Tests:
 `python -I -B problems/covering-arrays/test_check.py`.
 

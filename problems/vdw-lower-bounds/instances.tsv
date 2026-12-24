@@ -1,6 +1,6 @@
 instance	kind	status	best	source
 W-2-3	calibration	exact	9	arXiv 1603.03301 v7 Table 1 and https://leapsinbounds.org/data/constants.json (read 2026-12-24); exact value
-W-2-4	calibration	exact	35	arXiv 1603.03301 v7 Table 1 and https://leapsinbounds.org/data/constants.json (read 2026-12-24); exact value
+W-2-4	example	exact	35	arXiv 1603.03301 v7 Table 1 and https://leapsinbounds.org/data/constants.json (read 2026-12-24); exact value
 W-2-5	calibration	exact	178	arXiv 1603.03301 v7 Table 1 and https://leapsinbounds.org/data/constants.json (read 2026-12-24); exact value
 W-2-6	calibration	exact	1132	arXiv 1603.03301 v7 Table 1 and https://leapsinbounds.org/data/constants.json (read 2026-12-24); exact value
 W-3-3	calibration	exact	27	arXiv 1603.03301 v7 Table 1 and https://leapsinbounds.org/data/constants.json (read 2026-12-24); exact value
