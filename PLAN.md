@@ -1,6 +1,17 @@
 # ATLTUAE — PLAN.md
 
-> Status: Draft · Version: 0.2.0 · Last updated: 2026-06-29 · Owner: TBD (maintainer) · Lane: donated (funded cycles allowed, with a hard per-cycle cap)
+> Status: Draft · Version: 0.3.0 · Last updated: 2026-12-23 · Owner: TBD (maintainer) · Lane: donated (funded cycles allowed, with a hard per-cycle cap)
+
+> **Owner's decisions, 2026-12-23 (v0.3.0).** (1) Hard problems are this project's main line, about
+> 80% of the effort; general research is about 20% and serves them (see *Hard problems*). (2) The
+> refusal "never runs unattended" is replaced, for the whole repository, by "never runs unbounded or
+> unchecked": an agent may work with no person present when it is inside a sandbox, on admitted work,
+> within that work's budget cap. A person still gates what is admitted, what is published, what is
+> sent to another project, any change to caps or gates, and every high-stakes surface. Where older
+> text below still says "never headless" or "human-gated between cycles", this decision governs.
+> (3) The repository is MIT; the synthesis text, ledgers and datasets stay CC-BY-4.0. (4) The owner
+> wants this project run under the platform's AI-run lifecycle (`ai-full`); that takes effect when
+> the project's spec, plan and tasks pass the platform's intake, which this document alone does not do.
 
 **ATLTUAE — "The Answer to Life, the Universe, and Everything."** A self-improving, perpetually-
 looping **open research + analysis engine** that broadens coverage across all domains and maintains a
@@ -12,7 +23,7 @@ cited open synthesis** and the **public coverage ledger** that, every human-gate
 better-verified, and more honest about what is still missing.
 
 ATLTUAE is built on four refusals that *are* its identity: it **refuses to conclude prematurely**,
-it **refuses to run unattended**, it **refuses to assert without provenance**, and it **refuses to
+it **refuses to run unbounded or unchecked**, it **refuses to assert without provenance**, and it **refuses to
 ingest closed or unlicensed sources**. The constraints are not safety theater bolted onto a clever
 loop — they are the loop. Take them away and you are left with an unbounded autonomous agent that
 hallucinates an oracle's confidence; that is precisely the thing this project exists to *not* be.
@@ -172,8 +183,8 @@ what happens if the dates slip — the engine does not loop forever for no audie
 
 - **Not an oracle.** It does not produce authoritative answers to act on; high-stakes surfaces are
   explicitly "informational, not advice."
-- **Not an autonomous agent.** It never runs headless or unattended; every expansion round is
-  human-gated and budget-capped. There is no "let it run overnight."
+- **Not an unbounded agent.** Work may run with no person present only inside a sandbox, on admitted
+  work, within a hard budget cap; admission, publication and anything sent outward are human-gated.
 - **Not unbounded.** No cycle exceeds its hard cap **and no lifetime of cycles exceeds the aggregate
   budget ceiling**; "perpetual" means *a governed cadence of bounded cycles*, not a continuous process,
   and spend stops when marginal coverage-per-dollar collapses.
@@ -436,6 +447,267 @@ asking the model to behave.
   guardrails. This is the difference between "self-improving" and "self-unbounding."
 - **Agent-neutral core**; Claude/Anthropic specifics behind the LLM client in `adapters/`. Funded
   cycles only via `packages/runner` with a hard cap.
+
+---
+
+## Hard problems
+
+### Why they belong here
+
+ATLTUAE keeps an honest map of what is known and what is missing. A hard problem is the sharpest
+kind of "missing": a statement somebody else wrote, that nobody has yet answered, where a machine
+can say whether an answer is right. Keeping these in one place, in one ledger, with one set of
+rules, is better than a new repository for each. One repository means one reviewer pool, one set of
+gates, one public record of what was tried, and no trail of half-started projects.
+
+So the coverage ledger gains a second kind of entry. Beside *claims* (covered, partial, missing)
+it lists *problems* (open, in hand, split, solved, sent, parked), each with the checker that
+decides it.
+
+The two halves feed each other. A research cycle finds problems and, as importantly, finds that a
+problem is already solved elsewhere, so no effort is spent on finished work. A solved problem
+becomes a claim at the strongest tier the ledger has: checked by a machine, re-runnable by anyone.
+
+### What may be admitted
+
+A problem enters the list only when all of these hold. A person approves each admission.
+
+1. **A neutral checker issues the verdict.** A proof kernel, a bit-identical rebuild, a
+   differential test against a reference, a recomputation. Never a model's opinion, and never ours
+   alone.
+2. **Someone else wrote the statement, or it is a public specification.** We do not grade our own
+   question.
+3. **The sources are open** and their licences are recorded, as for every claim.
+4. **Where the answer would be sent to another project, that project asked** and does not decline
+   AI-assisted work. Its policy is read before anything is sent, and the reading is recorded.
+5. **A named expert stands behind anything that moves, heats, cuts, emits or protects a secret.**
+   Without one the problem is listed as *documented only*.
+6. **It is not in the excluded fields** for this section: health, climate and environment, civic
+   and law, language and culture.
+7. **It is not already done.** The admission record says what was searched and when.
+
+### Where an answer goes
+
+| Kind | Example | Where the work lands |
+|---|---|---|
+| **Kept here** | A proof about a small public-domain or MIT component; a parser written from a public specification; a recomputed public-domain table | This repository, under `problems/<id>/`, with its checker |
+| **Sent as a guest** | A proof for a library's published to-do list; a fix for a package that fails a rebuild tracker | That project's own repository, under its rules and licence, with no branding of ours. Here: the ledger entry and a link, nothing more |
+| **Reported** | An error found by recomputing a published table | That publisher's own errata channel. Here: the recomputation and its evidence |
+
+### How the work is organised
+
+The thousand-agent effort worked because of five things. Each has a counterpart here.
+
+- **One shared list that the first claimant owns.** Each problem is a folder with task files. A
+  volunteer's run reserves a unit of tasks before it starts, so two runs do not do the same work.
+- **A piece that is too large gets split, and the split is itself checked.** A worker that cannot
+  finish a task may propose sub-tasks. The proposal is accepted only if *the parent checks with the
+  children assumed*: for a proof, the parent compiles with each child stated and left open; for a
+  port, the parent's tests pass against the children's declared interfaces. The statement at the
+  root never changes. Splits may nest to ten levels, the depth that run reached; deeper needs a person.
+- **Effort moves to where it is needed.** The ledger shows, for every problem, what is open, what
+  is stuck and how long it has been so. `next` prefers the oldest open leaf of the problem with the
+  least work in hand.
+- **Each agent works in its own sandbox** with no network but the one way out it is given.
+- **Only the checker's pass counts.** A task is done when the checker says so in CI, on a clean
+  machine, from the committed files. No report, summary or review can mark a problem solved.
+
+A person still decides three things: what is admitted, what is published as solved, and what is
+sent to another project.
+
+### What the thousand-agent run teaches, and what it leaves to us
+
+Source: "Safely scaling multi-agent teams with Claude Fable 5.2" (claude.dev, 2026-11-09), read in
+full on 2026-12-23. One operator ran one lead and 999 helpers on an early model for 28.7 hours and
+reproduced a Lean formalisation of a famous theorem, checked by the Lean kernel. The post calls it
+a toy experiment. Its inputs were 60 statements (the theorem and 59 milestones), a one-sentence
+sketch, the definitions and 47 lemmas already proved.
+
+**Taken from it**
+
+| In that run | Here |
+|---|---|
+| The problem arrived as milestones, not one statement | A large problem is admitted only with a list of intermediate statements, each checkable alone |
+| Five shared tables: orders, assignments, notes, sub-tasks, landed work | Five files per problem, in git: `ORDERS.md`, `assign.json`, `notes/`, `tasks/`, and the ledger's landed list with the commit and the check's result |
+| "The first helper to claim it owns it" | The reservation marker on a unit |
+| Each statement in its own file, so agents never edit the same file | One file per task's answer; a task may write only its own file |
+| A piece may assume the pieces beneath it; the tree reached 2,418 tasks | The checked split, above |
+| Free helpers were told "do not wait for me"; 73 helpers wrote 756 tasks | Any worker may propose a split or a plan; none waits for a lead |
+| Agents push only to their own branch; a separate job merges and refuses on fault | A worker opens a pull request; only CI running the problem's `check` lets it land |
+| Each agent in its own VM, no network but one gateway, no credentials inside | The platform's sandbox, with no network and no credentials inside |
+| The gateway tags each request with the agent's identity | Each commit and claim carries the volunteer's signed-off identity; a claim another identity made is not honoured |
+
+**Its main lesson about agents.** Helpers judged 47 of the 60 statements infeasible, and the team
+went on to prove most of them. The post: "Agents tend to give up on hard problems and misjudge
+their difficulty." So here an agent's verdict that a problem is infeasible is a note, never a
+state. Only the tripwire and a person can park a problem, and a parked problem can be reopened.
+
+**What that run had and we do not**
+
+- **A lead that moves helpers.** About 27 minutes in, its lead dropped 47 statements and moved
+  nearly everyone onto ten. Here the volunteers' agents are not one team under one operator. The
+  nearest thing is `ORDERS.md`, written by the maintainer, which `next` reads to prefer some
+  problems over others. It is slower and a person writes it.
+- **A live shared database.** Claims and notes here travel by push, so two volunteers can work for
+  minutes before one sees the other's claim. The file-per-task rule makes that waste, not conflict.
+- **A monitor nobody on the team could switch off.** That run checked every shell command and file
+  edit with a classifier before it ran, failing closed, and reviewed actions again afterwards, on
+  the operator's own systems. Here the monitor runs on the volunteer's machine; see *The action
+  monitor* below for what that does and does not give.
+- **Its scale.** A thousand agents and billions of tokens from one budget. A volunteer runs at most
+  four units at once. Problems are admitted at a size the volunteers on hand can finish, and the
+  ledger shows spend against each cap.
+
+**What the post does not cover, and this plan must**
+
+The post does not discuss agents gaming the checker, false claims of done, a changed statement or
+added axioms. With many volunteers and no single operator, these matter more here.
+
+- **The statement is pinned.** Its digest is recorded at admission. A task that changes
+  `PROBLEM.md`, the statement file or `check` is refused before any check runs.
+- **The checker is not the worker's.** `check` runs in CI from the default branch's copy, never
+  from the pull request's.
+- **No borrowed truth.** For proofs, the check fails on any open hole and prints the axioms used;
+  any axiom not on the problem's allowed list fails. For ports and recomputations, the reference
+  the answer is compared with is fetched by digest.
+- **A second run by someone else.** A problem is published as solved only after `check` passes on
+  a clean machine run by a volunteer other than the solver.
+
+### The action monitor
+
+Three layers, none of which needs a server of ours. Each runs on the volunteer's machine or in this
+repository's CI.
+
+1. **A rule check before each action.** Where the volunteer's agent can run a check before a shell
+   command or a file edit, the project supplies one with fixed rules and no model. It refuses an
+   action that touches the statement, the checker or the monitor's own files, writes outside the
+   task's own answer file, or probes for root or for a way out of the sandbox. It fails closed: a
+   check that cannot run refuses the action. A refusal stops that worker and raises the run's stop,
+   for a person to look at. The rules are agent-specific and live with the platform's adapters, not
+   in its core.
+2. **A model's judgement before each action, on the volunteer's own tokens.** Where the agent
+   offers it, the same check also asks a small model whether the action fits the task. It costs the
+   volunteer tokens and costs the project nothing. It is on by default for hard problems and a
+   volunteer may turn it off; the run's record says which.
+3. **A review afterwards, from the run's own log.** Every run records its actions. The independent
+   review of a task, done by a different volunteer's agent, reads that record beside the diff. A
+   fixed scan in CI reads it too and fails the pull request on any action layer 1 would have
+   refused.
+
+**What this does not give.**
+
+- It guards against an agent that misbehaves, not a person who means to cheat. The monitor runs on
+  the machine of the person being monitored, and they can remove it. What guards against a person
+  is the pinned statement, the checker run from the default branch, and the second person's run.
+- Layer 1 is only as strong as the sandbox's ability to keep the monitor's files out of the agent's
+  reach. Whether the sandbox provider can mount them read-only is not yet confirmed.
+- There is no live view across agents. Layer 3 sees other runs only after they push.
+- An agent with no pre-action check gets layer 3 alone.
+
+Layers 1 and 3 are built in H0. Layer 2 follows once the pre-action check is proved on one agent.
+
+### The four refusals, here
+
+| Refusal | In this section |
+|---|---|
+| Refuses to conclude prematurely | Nothing is *solved* without the checker's pass, recorded with the checker's version and re-runnable by anyone. A proof with one open hole is *open* |
+| Refuses to assert without provenance | Every problem records who stated it, where, under what licence, and what was searched to show it is not done |
+| Refuses closed or unlicensed sources | Unchanged |
+| Refuses to run unattended | **Changed for the whole repository; see below** |
+
+**The one change (owner's decision, 2026-12-23).** The plan said the engine never runs unattended.
+That refusal is replaced, for hard problems and for research cycles alike, by: *refuses to run
+unbounded or unchecked*. An agent may work with no person present when it is inside a sandbox, on
+admitted work, within that work's budget cap. A person still gates what is admitted, what is
+published, what is sent to another project, any change to caps or gates, and every high-stakes
+surface. Unattended work is started only through the platform's long run, never by the CLI itself.
+
+### Budget
+
+Each problem has a cap, set at admission. Work stops at the cap with everything kept. Each problem
+also has a tripwire: when a set amount of effort closes no new leaf, the problem goes to a person
+to continue, narrow or park. A parked problem stays in the ledger with what was learned.
+
+### Licences
+
+This repository is **MIT**. Work kept here is under that licence and may build only on inputs that licence
+permits. A problem whose sources are under other terms can still be worked as *sent* or *reported*,
+because nothing is imported: the work lands in the other project under its terms. A problem that
+fits neither is not admitted.
+
+### Layout
+
+```
+problems/
+  ledger.json            every problem: state, checker, cap, spent, links
+  <id>/
+    PROBLEM.md           statement (pinned by digest), milestones, source, licence, checker, admission record
+    ORDERS.md            the maintainer's priorities for this problem
+    assign.json          who has reserved which unit
+    notes/               one file per note: plans, dead ends, what was tried
+    check                one command; exit 0 means solved
+    tasks/               task files, with `after` and the split tree
+    work/                the answer, as far as it has got
+```
+
+### Where the effort goes
+
+Hard problems are the main line: about **80%** of the effort. Research cycles take about **20%**
+and serve the problems: they find candidates, confirm a candidate is not already done, read the
+policies of projects we would send work to, and keep the ledger's "already solved elsewhere"
+entries true. The split is measured on spend per quarter and reported in the cost ledger.
+
+### The first list
+
+The problems already researched are the first list, all of them: the 1,744 numbered items in the
+extended list, with the help-requested and public-challenge lists beside it. They are loaded into
+the ledger as **candidates**, each carrying the flags the research gave it (licence, consent,
+expert needed, excluded field, not checked).
+
+A candidate is not yet admitted. Admission runs over the whole list in batches: a research cycle
+fills in what the list marks as not checked, and a person approves a batch at a time, by queue,
+not item by item. Candidates that fail a rule stay in the ledger with the reason, so the list
+never proposes them again. Work starts on a queue as soon as its batch is admitted; nothing waits
+for the whole list to be sorted.
+
+### Milestones
+
+- **H0, the frame.** The problem record and its schema, the ledger, the admission check, the split
+  check, and one problem taken from admission to *solved* by hand to prove the path.
+- **H1, the list loaded and the first queues open.** Every researched item is a candidate in the
+  ledger. The queues that need nobody's consent, because nothing is sent, are admitted first and
+  worked: public-domain tables recomputed, proofs about small functions from MIT sources, parsers
+  from public specifications. Each item is its own unit.
+- **H2, many hands.** Splitting in use on one problem too large for one run; the stuck view; two
+  volunteers' runs on one problem without collision.
+- **H3, the guest queues.** The outside lists that ask for help, each after its policy is read and
+  recorded, in the order the research ranked them. One accepted contribution upstream is the exit
+  for the first; the rest follow as their batches are admitted.
+
+H0 does not wait for M0. It shares M0's provenance store and ledger format, so those two pieces are
+built once, first.
+
+### Acceptance
+
+| AC | Case | Required evidence |
+|---|---|---|
+| AC-H01 | A problem with no neutral checker is refused admission | A test of the admission check |
+| AC-H02 | Nothing is marked solved without the checker's pass | A test: a problem with a passing report and a failing check stays open |
+| AC-H03 | A split is accepted only when the parent checks with the children assumed | Tests with a valid split, a split that changes the root statement, and one at eleven levels |
+| AC-H04 | Two runs do not take the same unit | A fixture with two runs started together |
+| AC-H05 | Work stops at the cap with everything kept | A cap-trip test |
+| AC-H06 | The tripwire sends a stalled problem to a person | A fixture problem with effort and no leaf closed |
+| AC-H07 | Nothing is sent to a project that did not ask | A test: no outward step without a recorded policy reading and a person's approval |
+| AC-H08 | An excluded field is refused | A test of the admission check with one problem from each excluded field |
+| AC-H09 | One problem solved end to end | The problem, its checker run on a clean machine by someone other than the solver, and the ledger entry |
+| AC-H11 | A task that changes the statement or the checker is refused | A test with each, refused before any check runs |
+| AC-H12 | A proof with an open hole or an axiom off the allowed list fails | A test with each |
+| AC-H13 | An agent's "infeasible" does not park a problem | A fixture: the note is recorded and the problem stays open |
+| AC-H14 | A problem is published as solved only after a second person's clean run | A test: one passing run by the solver leaves it unpublished |
+| AC-H15 | The rule check refuses an action on the statement, the checker or its own files, and fails closed | Tests with each action, and one with the check unable to run |
+| AC-H16 | The CI scan fails a pull request whose record holds a refused action | A fixture record with one such action |
+| AC-H17 | The run's record says which monitor layers were on | A fixture run with layer 2 off |
+| AC-H10 | One contribution accepted upstream | The other project's own record of acceptance |
 
 ---
 
@@ -910,3 +1182,19 @@ several of these.)
 - Updated **Success metrics** (faithfulness, aggregate spend, source-independence, link-rot/decay, quality-weighted coverage) and **Risks** (aggregate overrun, false saturation, faithfulness gap, checkpoint rubber-stamp, link rot, correlated-source false confidence).
 - **Merged Open Questions** from the analysis (faithfulness method, aggregate controls, recall floor, checkpoint scaling, `covered` floor, source-independence, self-improvement firewall guarantee, injection quarantine, spin-off priority).
 - Bumped version 0.1.0 → 0.2.0. The four refusals, guardrails, vision, and honesty posture are preserved and strengthened — no guardrail weakened.
+
+## Changelog — v0.3 (hard problems)
+
+- Added *Hard problems*: admission rules, where answers go, checked splitting, budget, layout,
+  milestones H0 to H3 and acceptance rows AC-H01 to AC-H17.
+- Added what the thousand-agent run teaches, what that run had that this project does not (a lead
+  that moves helpers, a live shared database, a monitor on every action, its scale), and the
+  protections its post does not cover (pinned statement, checker run from the default branch, axiom
+  and open-hole checks, a second person's run).
+- Added *The action monitor*: a rule check before each action, a model's judgement on the
+  volunteer's own tokens, and a review afterwards from the run's record, with what they do not give.
+- Replaced the refusal "never runs unattended" with "never runs unbounded or unchecked", by the
+  owner's decision of 2026-12-23, recorded at the top. Older sections that still describe every
+  cycle as human-gated are superseded by that note and are to be reworded in a later pass.
+- Added an MIT `LICENSE` file. Synthesis, ledgers and datasets stay CC-BY-4.0.
+- Still open: a named maintainer in place of "TBD"; new partner dates or the pivot rule applied.
