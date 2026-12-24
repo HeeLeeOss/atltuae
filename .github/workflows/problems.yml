@@ -1,16 +1,21 @@
-# Judges the result files of a pull request with the BASE branch's checkers.
+# Judges the result files of a pull request with the DEFAULT branch's checkers.
 #
-# The pull request's own files are checked out into head/ and only read: the
-# base branch's problems/verify_all.py copies result files out of head/ and runs
-# the base branch's check.py on the copies. Nothing from head/ is imported or
-# executed. `pull_request` (not `pull_request_target`), read-only token, no
-# secrets, no credentials kept in either checkout.
+# The default branch is checked out into base/ and the pull request into head/.
+# base/problems/verify_all.py lists what the pull request changes, copies its
+# result files out of head/ and runs base/'s check.py on the copies. Nothing
+# from head/ is imported or executed. `pull_request` (not
+# `pull_request_target`), read-only token, no secrets, no credentials kept.
+#
+# On `pull_request`, GitHub runs the pull request's own copy of this file, so a
+# change to this file can switch the check off: a person reads any such change.
 name: Problems
 
 on:
   pull_request:
     paths:
       - "problems/**"
+      - "tasks/atltuae-batch-*"
+      - ".github/workflows/problems.yml"
 
 permissions:
   contents: read
@@ -20,10 +25,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - name: Check out the base branch (checkers come from here)
+      - name: Check out the default branch (checkers and records come from here)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: main
           path: base
           persist-credentials: false
       - name: Check out the pull request (read as data only)
@@ -31,13 +36,20 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           path: head
+          fetch-depth: 0 # to list what the pull request changes since it left main
           persist-credentials: false
-      # The pull request that first adds problems/ has no base checkers yet; it is judged by a person.
-      - name: Run each checker's own tests (base branch)
+      - name: Nothing can be judged yet (main has no checkers)
+        if: hashFiles('base/problems/verify_all.py') == ''
+        run: |
+          echo "::warning::NOTHING WAS JUDGED. main has no problems/verify_all.py, so this job tested no checker and no result. A green mark here means nothing: a person reviews this pull request."
+      - name: Test main's checkers, records, task files and verify_all.py (not the pull request's)
         if: hashFiles('base/problems/verify_all.py') != ''
         working-directory: ${{ runner.temp }}
-        run: python3 -I -B "$GITHUB_WORKSPACE/base/problems/verify_all.py" --self-test
-      - name: Judge the pull request's result files with the base branch's checkers
+        run: |
+          python3 -I -B "$GITHUB_WORKSPACE/base/problems/verify_all.py" --self-test
+          python3 -I -B "$GITHUB_WORKSPACE/base/problems/test_batch.py"
+          python3 -I -B "$GITHUB_WORKSPACE/base/problems/test_verify_all.py"
+      - name: Judge the pull request's result files with main's checkers
         if: hashFiles('base/problems/verify_all.py') != ''
         working-directory: ${{ runner.temp }}
-        run: python3 -I -B "$GITHUB_WORKSPACE/base/problems/verify_all.py" "$GITHUB_WORKSPACE/head" --allow-none
+        run: python3 -I -B "$GITHUB_WORKSPACE/base/problems/verify_all.py" "$GITHUB_WORKSPACE/head" --pull-request
