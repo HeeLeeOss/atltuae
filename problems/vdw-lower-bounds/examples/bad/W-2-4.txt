@@ -1,0 +1,6 @@
+problem: vdw-lower-bounds
+colours: 2
+ap-length: 4
+n: 35
+
+10100011101001000111010010001110100

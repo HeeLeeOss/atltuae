@@ -1,0 +1,254 @@
+"""Generate one task file per instance of every batch problem.
+
+Usage, from the repository root:
+    python -I -B problems/make_tasks.py --write   write tasks/atltuae-batch-*.json, remove stale ones
+    python -I -B problems/make_tasks.py --check   exit 1 if the files on disk differ from the output
+
+A row of kind `example` has a shipped file in examples/good/ and gets no task.
+A calibration or open row that has one is refused, because copying the example
+would meet the task.
+
+The instances, their kind (calibration or open) and the value to reach come from
+problems/<id>/instances.tsv, the same record the checkers read. Each task writes
+only to problems/<id>/work/<instance>/, has no `after`, and is risk tier medium.
+Standard library only.
+"""
+
+import json
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TASKS = os.path.join(ROOT, "tasks")
+PREFIX = "atltuae-batch-"
+LAUNCH = "about one hour"
+
+
+def vdw(instance, best, calibration, optimum):
+    r, k = instance.split("-")[1:]
+    n = int(best) - 1
+    if calibration:
+        return (
+            "Find from scratch a colouring of 1..%d with %s colours and no monochromatic %s-term arithmetic progression (W(%s,%s) = %s is the %s)"
+            % (n, r, k, r, k, best, optimum),
+            "MATCHES %s" % best,
+        )
+    return (
+        "Search for a colouring of 1..n with %s colours and no monochromatic %s-term arithmetic progression, for n = %d or more (the best published colouring has n = %d)"
+        % (r, k, n + 1, n),
+        "IMPROVES %s -> " % best,
+    )
+
+
+def sorting(instance, best, calibration, optimum):
+    measure, n = instance.split("-")
+    what = "comparators" if measure == "size" else "layers (depth)"
+    if calibration:
+        return (
+            "Find from scratch a sorting network on %s channels with %s %s, the %s" % (n, best, what, optimum),
+            "MATCHES %s" % best,
+        )
+    return (
+        "Search for a sorting network on %s channels with fewer than %s %s (the best published value)" % (n, best, what),
+        "IMPROVES %s -> " % best,
+    )
+
+
+def covering(instance, best, calibration, optimum):
+    t, k, v = (part[1:] for part in instance.split("-")[1:])
+    cell = "strength %s, %s columns and %s symbols" % (t, k, v)
+    if calibration:
+        return (
+            "Find from scratch a covering array with %s and %s rows, the %s" % (cell, best, optimum),
+            "MATCHES %s" % best,
+        )
+    return (
+        "Search for a covering array with %s and fewer than %s rows (the best published value)" % (cell, best),
+        "IMPROVES %s -> " % best,
+    )
+
+
+def matmul(instance, best, calibration, optimum):
+    shape, field = instance.split("-")
+    n, m, p = shape.split("x")
+    fields = {"Q": "the rationals", "Z": "the integers", "GF2": "GF(2)"}
+    what = "a bilinear scheme over %s for an %s x %s times %s x %s matrix product" % (fields[field], n, m, m, p)
+    if calibration:
+        return ("Find from scratch %s with %s products, the %s" % (what, best, optimum), "MATCHES %s" % best)
+    return (
+        "Search for %s with fewer than %s products (the best published value)" % (what, best),
+        "IMPROVES %s -> " % best,
+    )
+
+
+def ramsey(instance, best, calibration, optimum):
+    s, t = instance.split("-")[1:]
+    n = int(best) - 1
+    if calibration:
+        return (
+            "Find from scratch a graph on %d vertices with no clique of %s vertices and no independent set of %s (R(%s,%s) = %s is the %s)"
+            % (n, s, t, s, t, best, optimum),
+            "MATCHES %s" % best,
+        )
+    return (
+        "Search for a graph on %d vertices with no clique of %s vertices and no independent set of %s (the largest published has %d)"
+        % (n + 1, s, t, n),
+        "IMPROVES %s -> " % best,
+    )
+
+
+def overlap(instance, best, calibration, optimum):
+    if calibration:
+        return (
+            "Reproduce, by your own search, a step function h whose exact overlap value M(h), rounded up to the published precision, is at most the published %s. This is calibration: a new record is not expected from this machine"
+            % best,
+            "REACHES %s " % best,
+        )
+    return (
+        "Search for a step function h whose exact overlap value M(h) is below the best accepted %s. A record is very unlikely from pure Python; report honestly how close the search came"
+        % best,
+        "IMPROVES %s -> " % best,
+    )
+
+
+PROBLEMS = [
+    ("vdw-lower-bounds", "vdw", lambda i: i.split("-", 1)[1], vdw),
+    ("sorting-networks", "sort", lambda i: i, sorting),
+    ("covering-arrays", "ca", lambda i: i.split("-", 1)[1], covering),
+    ("matmul-rank", "mm", lambda i: i, matmul),
+    ("ramsey-witnesses", "ramsey", lambda i: i.split("-", 1)[1], ramsey),
+    ("min-overlap", "overlap", lambda i: i, overlap),
+]
+
+
+def read_record(problem):
+    with open(os.path.join(ROOT, "problems", problem, "instances.tsv"), encoding="ascii") as handle:
+        rows = [line.rstrip("\r\n").split("\t") for line in handle]
+    return [row for row in rows[1:] if row and row[0]]
+
+
+def task(problem, slug, instance, kind, status, best, describe):
+    calibration = kind == "calibration"
+    optimum = "reported optimum" if status == "reported-exact" else "known optimum"
+    goal, word = describe(instance, best, calibration, optimum)
+    folder = "problems/%s/work/%s/" % (problem, instance)
+    result = folder + "results/%s.txt" % instance
+    command = "python -I -B problems/%s/check.py %s" % (problem, result)
+    known = {
+        "exact": "the answer is known",
+        "reported-exact": "the answer is reported in a source that is not yet verified (see instances.tsv)",
+        "published": "the value is a published one that better values have since replaced",
+    }.get(status)
+    if calibration:
+        purpose = (
+            "This is a CALIBRATION task: %s. Its purpose is to show that a search method works before it is pointed at an open instance; reaching that value is the whole goal, and it is not a new result."
+            % known
+        )
+        how = "a line beginning" if word.startswith("REACHES") else "exactly"
+        met = "`%s` exits 0 and prints %s `PASS %s %s %s`" % (command, how, problem, instance, word)
+    else:
+        purpose = "This is an OPEN instance: the value to beat is the best published one in problems/%s/instances.tsv. Failing to improve on it is an acceptable outcome, as long as it is reported honestly." % problem
+        met = "`%s` exits 0 and prints a line beginning `PASS %s %s %s`" % (command, problem, instance, word)
+    return {
+        "project": "atltuae",
+        "lane": "donated",
+        "urgent": False,
+        "status": "open",
+        "requestor": "TO BE SECURED",
+        "verifiedNeed": False,
+        "id": PREFIX + slug + "-" + instance_slug(problem, instance),
+        "title": ("Calibration: " if calibration else "Open: ") + goal.split(" (")[0].split(". ")[0],
+        "type": "research",
+        "priority": "high" if calibration else "medium",
+        "domain": ["hard-problems", "mathematics", "verification"],
+        "riskTier": "medium",
+        "deliverable": "pr",
+        "tokenEstimate": "medium" if calibration else "large",
+        "context": (
+            "One instance of a batch problem (docs/problem-batch.md), worked by an unattended agent in the platform's sandbox: no network, Python 3 standard library and git only, %s per launch. "
+            "The problem record is problems/%s/PROBLEM.md; the checker problems/%s/check.py is the only judge, and a person re-runs it from the default branch before anything counts. %s "
+            "This task waits for no other task and writes only inside %s, so it cannot collide with any other task."
+            % (LAUNCH, problem, problem, purpose, folder)
+        ),
+        "objective": (
+            "%s. Write the certificate to %s in the format of PROBLEM.md and run `%s` on it. "
+            "Commit every passing result at once, before searching further, so that a launch cut off at any moment keeps it. "
+            "Keep %sNOTES.md current: first the resume point (the checkpoint in %sstate/ and the exact command that continues), then what was tried, for how long, and what it gave. "
+            "Never edit a problem record, a checker, its tests, examples or instances.tsv, and never touch another instance's folder."
+            % (goal, result, command, folder, folder)
+        ),
+        "acceptanceCriteria": [
+            met + "; the pull request quotes the line verbatim",
+            "`python -I -B problems/%s/test_check.py` passes on the pull request's head, and the pull request reports it" % problem,
+            "The diff changes nothing outside %s; search code is in %ssearch/ (standard library only), checkpoints in %sstate/ under 5 MB each, nothing else is in the folder, and no other path there contains `result`" % (folder, folder, folder),
+            "%sNOTES.md opens with a current resume point and lists every approach tried, how long it ran and what it gave" % folder,
+            "Nothing in the pull request or the notes calls a result new, a record, solved or open; nothing is sent outside this repository",
+            "The pull request says it was AI-assisted and that it is not to be merged until a person has run problems/verify_all.py from the default branch on it",
+            "If the first criterion is not met, the pull request says so plainly, keeps any weaker passing result with its checker line, and lists what was tried; a VALID-BELOW line (exit 3) is not a pass, and this task is then not done",
+        ],
+        "resources": [
+            "docs/problem-batch.md",
+            "problems/%s/PROBLEM.md" % problem,
+            "problems/%s/check.py" % problem,
+            "problems/%s/instances.tsv" % problem,
+        ],
+        "output": folder,
+        "outputLicense": "MIT",
+        "provenance": "generated",
+    }
+
+
+def instance_slug(problem, instance):
+    for name, _, slug, _ in PROBLEMS:
+        if name == problem:
+            return slug(instance).lower()
+    raise KeyError(problem)
+
+
+def generate():
+    files = {}
+    for problem, slug, _, describe in PROBLEMS:
+        for instance, kind, status, best, _ in read_record(problem):
+            shipped = os.path.exists(os.path.join(ROOT, "problems", problem, "examples", "good", instance + ".txt"))
+            if shipped != (kind == "example"):
+                raise SystemExit(
+                    "refused: %s %s is a row of kind %s and %s in examples/good/"
+                    % (problem, instance, kind, "has a file" if shipped else "has no file")
+                )
+            if kind == "example":
+                continue
+            data = task(problem, slug, instance, kind, status, best, describe)
+            files[data["id"] + ".json"] = json.dumps(data, indent=2, ensure_ascii=True) + "\n"
+    return files
+
+
+def on_disk():
+    found = {}
+    for name in sorted(os.listdir(TASKS)):
+        if name.startswith(PREFIX) and name.endswith(".json"):
+            with open(os.path.join(TASKS, name), encoding="utf-8", newline="") as handle:
+                found[name] = handle.read().replace("\r\n", "\n")
+    return found
+
+
+def main(argv):
+    wanted = generate()
+    if argv[1:] == ["--write"]:
+        for name in on_disk():
+            if name not in wanted:
+                os.remove(os.path.join(TASKS, name))
+        for name, text in wanted.items():
+            with open(os.path.join(TASKS, name), "w", encoding="utf-8", newline="\n") as handle:
+                handle.write(text)
+        print("wrote %d task files" % len(wanted))
+        return 0
+    if argv[1:] == ["--check"]:
+        same = on_disk() == wanted
+        print("task files match the generator" if same else "task files differ from the generator: run --write")
+        return 0 if same else 1
+    print(__doc__.strip().split("\n\n")[1])
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

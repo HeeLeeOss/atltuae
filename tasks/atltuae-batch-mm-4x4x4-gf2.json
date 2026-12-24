@@ -1,0 +1,40 @@
+{
+  "project": "atltuae",
+  "lane": "donated",
+  "urgent": false,
+  "status": "open",
+  "requestor": "TO BE SECURED",
+  "verifiedNeed": false,
+  "id": "atltuae-batch-mm-4x4x4-gf2",
+  "title": "Open: Search for a bilinear scheme over GF(2) for an 4 x 4 times 4 x 4 matrix product with fewer than 47 products",
+  "type": "research",
+  "priority": "medium",
+  "domain": [
+    "hard-problems",
+    "mathematics",
+    "verification"
+  ],
+  "riskTier": "medium",
+  "deliverable": "pr",
+  "tokenEstimate": "large",
+  "context": "One instance of a batch problem (docs/problem-batch.md), worked by an unattended agent in the platform's sandbox: no network, Python 3 standard library and git only, about one hour per launch. The problem record is problems/matmul-rank/PROBLEM.md; the checker problems/matmul-rank/check.py is the only judge, and a person re-runs it from the default branch before anything counts. This is an OPEN instance: the value to beat is the best published one in problems/matmul-rank/instances.tsv. Failing to improve on it is an acceptable outcome, as long as it is reported honestly. This task waits for no other task and writes only inside problems/matmul-rank/work/4x4x4-GF2/, so it cannot collide with any other task.",
+  "objective": "Search for a bilinear scheme over GF(2) for an 4 x 4 times 4 x 4 matrix product with fewer than 47 products (the best published value). Write the certificate to problems/matmul-rank/work/4x4x4-GF2/results/4x4x4-GF2.txt in the format of PROBLEM.md and run `python -I -B problems/matmul-rank/check.py problems/matmul-rank/work/4x4x4-GF2/results/4x4x4-GF2.txt` on it. Commit every passing result at once, before searching further, so that a launch cut off at any moment keeps it. Keep problems/matmul-rank/work/4x4x4-GF2/NOTES.md current: first the resume point (the checkpoint in problems/matmul-rank/work/4x4x4-GF2/state/ and the exact command that continues), then what was tried, for how long, and what it gave. Never edit a problem record, a checker, its tests, examples or instances.tsv, and never touch another instance's folder.",
+  "acceptanceCriteria": [
+    "`python -I -B problems/matmul-rank/check.py problems/matmul-rank/work/4x4x4-GF2/results/4x4x4-GF2.txt` exits 0 and prints a line beginning `PASS matmul-rank 4x4x4-GF2 IMPROVES 47 -> `; the pull request quotes the line verbatim",
+    "`python -I -B problems/matmul-rank/test_check.py` passes on the pull request's head, and the pull request reports it",
+    "The diff changes nothing outside problems/matmul-rank/work/4x4x4-GF2/; search code is in problems/matmul-rank/work/4x4x4-GF2/search/ (standard library only), checkpoints in problems/matmul-rank/work/4x4x4-GF2/state/ under 5 MB each, nothing else is in the folder, and no other path there contains `result`",
+    "problems/matmul-rank/work/4x4x4-GF2/NOTES.md opens with a current resume point and lists every approach tried, how long it ran and what it gave",
+    "Nothing in the pull request or the notes calls a result new, a record, solved or open; nothing is sent outside this repository",
+    "The pull request says it was AI-assisted and that it is not to be merged until a person has run problems/verify_all.py from the default branch on it",
+    "If the first criterion is not met, the pull request says so plainly, keeps any weaker passing result with its checker line, and lists what was tried; a VALID-BELOW line (exit 3) is not a pass, and this task is then not done"
+  ],
+  "resources": [
+    "docs/problem-batch.md",
+    "problems/matmul-rank/PROBLEM.md",
+    "problems/matmul-rank/check.py",
+    "problems/matmul-rank/instances.tsv"
+  ],
+  "output": "problems/matmul-rank/work/4x4x4-GF2/",
+  "outputLicense": "MIT",
+  "provenance": "generated"
+}

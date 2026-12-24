@@ -1,0 +1,40 @@
+{
+  "project": "atltuae",
+  "lane": "donated",
+  "urgent": false,
+  "status": "open",
+  "requestor": "TO BE SECURED",
+  "verifiedNeed": false,
+  "id": "atltuae-batch-ramsey-3-7",
+  "title": "Calibration: Find from scratch a graph on 22 vertices with no clique of 3 vertices and no independent set of 7",
+  "type": "research",
+  "priority": "high",
+  "domain": [
+    "hard-problems",
+    "mathematics",
+    "verification"
+  ],
+  "riskTier": "medium",
+  "deliverable": "pr",
+  "tokenEstimate": "medium",
+  "context": "One instance of a batch problem (docs/problem-batch.md), worked by an unattended agent in the platform's sandbox: no network, Python 3 standard library and git only, about one hour per launch. The problem record is problems/ramsey-witnesses/PROBLEM.md; the checker problems/ramsey-witnesses/check.py is the only judge, and a person re-runs it from the default branch before anything counts. This is a CALIBRATION task: the answer is known. Its purpose is to show that a search method works before it is pointed at an open instance; reaching that value is the whole goal, and it is not a new result. This task waits for no other task and writes only inside problems/ramsey-witnesses/work/R-3-7/, so it cannot collide with any other task.",
+  "objective": "Find from scratch a graph on 22 vertices with no clique of 3 vertices and no independent set of 7 (R(3,7) = 23 is the known optimum). Write the certificate to problems/ramsey-witnesses/work/R-3-7/results/R-3-7.txt in the format of PROBLEM.md and run `python -I -B problems/ramsey-witnesses/check.py problems/ramsey-witnesses/work/R-3-7/results/R-3-7.txt` on it. Commit every passing result at once, before searching further, so that a launch cut off at any moment keeps it. Keep problems/ramsey-witnesses/work/R-3-7/NOTES.md current: first the resume point (the checkpoint in problems/ramsey-witnesses/work/R-3-7/state/ and the exact command that continues), then what was tried, for how long, and what it gave. Never edit a problem record, a checker, its tests, examples or instances.tsv, and never touch another instance's folder.",
+  "acceptanceCriteria": [
+    "`python -I -B problems/ramsey-witnesses/check.py problems/ramsey-witnesses/work/R-3-7/results/R-3-7.txt` exits 0 and prints exactly `PASS ramsey-witnesses R-3-7 MATCHES 23`; the pull request quotes the line verbatim",
+    "`python -I -B problems/ramsey-witnesses/test_check.py` passes on the pull request's head, and the pull request reports it",
+    "The diff changes nothing outside problems/ramsey-witnesses/work/R-3-7/; search code is in problems/ramsey-witnesses/work/R-3-7/search/ (standard library only), checkpoints in problems/ramsey-witnesses/work/R-3-7/state/ under 5 MB each, nothing else is in the folder, and no other path there contains `result`",
+    "problems/ramsey-witnesses/work/R-3-7/NOTES.md opens with a current resume point and lists every approach tried, how long it ran and what it gave",
+    "Nothing in the pull request or the notes calls a result new, a record, solved or open; nothing is sent outside this repository",
+    "The pull request says it was AI-assisted and that it is not to be merged until a person has run problems/verify_all.py from the default branch on it",
+    "If the first criterion is not met, the pull request says so plainly, keeps any weaker passing result with its checker line, and lists what was tried; a VALID-BELOW line (exit 3) is not a pass, and this task is then not done"
+  ],
+  "resources": [
+    "docs/problem-batch.md",
+    "problems/ramsey-witnesses/PROBLEM.md",
+    "problems/ramsey-witnesses/check.py",
+    "problems/ramsey-witnesses/instances.tsv"
+  ],
+  "output": "problems/ramsey-witnesses/work/R-3-7/",
+  "outputLicense": "MIT",
+  "provenance": "generated"
+}

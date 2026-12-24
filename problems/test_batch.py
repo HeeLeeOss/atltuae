@@ -1,0 +1,166 @@
+"""Tests for the batch as a whole: records, statements and task files.
+
+Run: python -I -B problems/test_batch.py
+"""
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+TASKS = os.path.join(ROOT, "tasks")
+NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,63}")
+SERVED = {"open", "in-progress"}
+
+
+def problem_ids():
+    return sorted(
+        name
+        for name in os.listdir(HERE)
+        if os.path.isfile(os.path.join(HERE, name, "check.py"))
+    )
+
+
+def batch_tasks():
+    tasks = []
+    for name in sorted(os.listdir(TASKS)):
+        if name.startswith("atltuae-batch-") and name.endswith(".json"):
+            with open(os.path.join(TASKS, name), encoding="utf-8") as handle:
+                tasks.append((name, json.load(handle)))
+    return tasks
+
+
+def record(problem):
+    with open(os.path.join(HERE, problem, "instances.tsv"), encoding="ascii") as handle:
+        lines = handle.read().split("\n")
+    return lines[0], [line.split("\t") for line in lines[1:] if line]
+
+
+class BatchTest(unittest.TestCase):
+    def test_task_files_equal_the_generator_output(self):
+        done = subprocess.run(
+            [sys.executable, "-I", "-B", os.path.join(HERE, "make_tasks.py"), "--check"],
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+        self.assertEqual(done.returncode, 0, done.stdout)
+
+    def test_the_generator_refuses_an_instance_with_a_shipped_example(self):
+        with tempfile.TemporaryDirectory() as root:
+            copy = os.path.join(root, "problems")
+            shutil.copytree(HERE, copy, ignore=shutil.ignore_patterns("work", "__pycache__"))
+            os.mkdir(os.path.join(root, "tasks"))
+            path = os.path.join(copy, "vdw-lower-bounds", "instances.tsv")
+            with open(path, encoding="ascii") as handle:
+                text = handle.read()
+            for kind in ("example", "calibration", "open"):
+                with self.subTest(kind):
+                    with open(path, "w", encoding="ascii", newline="\n") as handle:
+                        handle.write(text.replace("W-2-4\texample\t", "W-2-4\t%s\t" % kind))
+                    done = subprocess.run(
+                        [sys.executable, "-I", "-B", os.path.join(copy, "make_tasks.py"), "--write"],
+                        capture_output=True,
+                        text=True,
+                        timeout=120,
+                    )
+                    self.assertEqual(done.returncode == 0, kind == "example", done.stdout + done.stderr)
+                    if kind != "example":
+                        self.assertIn("refused: vdw-lower-bounds W-2-4", done.stderr)
+
+    def test_no_shipped_example_meets_a_task(self):
+        for name, task in batch_tasks():
+            _, problem, _, instance, _ = task["output"].split("/")
+            with self.subTest(name):
+                self.assertFalse(os.path.exists(os.path.join(HERE, problem, "examples", "good", instance + ".txt")))
+
+    def test_reported_values_are_not_called_known(self):
+        status = {(p, row[0]): row[2] for p in problem_ids() for row in record(p)[1]}
+        for name, task in batch_tasks():
+            _, problem, _, instance, _ = task["output"].split("/")
+            text = task["title"] + task["context"] + task["objective"]
+            with self.subTest(name):
+                if status[(problem, instance)] == "reported-exact":
+                    self.assertIn("reported optimum", text)
+                    self.assertNotIn("known", text)
+
+    def test_every_task_is_a_valid_independent_batch_task(self):
+        tasks = batch_tasks()
+        self.assertGreaterEqual(len(tasks), 80)
+        self.assertLessEqual(len(tasks), 150)
+        outputs = set()
+        for name, task in tasks:
+            with self.subTest(name):
+                self.assertEqual(name, task["id"] + ".json")
+                for key in ("id", "title", "project", "type", "lane", "priority", "domain", "riskTier",
+                            "urgent", "deliverable", "tokenEstimate", "status", "context", "objective",
+                            "acceptanceCriteria", "resources", "output", "outputLicense", "requestor",
+                            "verifiedNeed"):
+                    self.assertIn(key, task)
+                self.assertNotIn("after", task)
+                self.assertNotIn("performedBy", task)
+                self.assertNotIn("lifecycle", task)
+                self.assertEqual(task["riskTier"], "medium")
+                self.assertEqual(task["lane"], "donated")
+                self.assertIn(task["priority"], {"high", "medium"})
+                self.assertIn(task["tokenEstimate"], {"medium", "large"})
+                match = re.fullmatch(r"problems/([a-z-]+)/work/([A-Za-z0-9-]+)/", task["output"])
+                self.assertIsNotNone(match)
+                problem, instance = match.groups()
+                self.assertIn(problem, problem_ids())
+                self.assertIn(instance, [row[0] for row in record(problem)[1]])
+                self.assertNotIn(task["output"], outputs, "two tasks write the same folder")
+                outputs.add(task["output"])
+                text = task["context"] + task["objective"]
+                for phrase in ("one hour", "Commit every passing result at once", "resume point",
+                               "never touch another instance's folder", "Never edit a problem record, a checker"):
+                    self.assertIn(phrase, text)
+                self.assertTrue(any("check.py" in c and "PASS" in c for c in task["acceptanceCriteria"]))
+
+    def test_calibration_comes_first(self):
+        for name, task in batch_tasks():
+            with self.subTest(name):
+                calibration = task["title"].startswith("Calibration:")
+                self.assertEqual(task["priority"], "high" if calibration else "medium")
+
+    def test_records_are_well_formed(self):
+        for problem in problem_ids():
+            with self.subTest(problem):
+                header, rows = record(problem)
+                self.assertEqual(header, "instance\tkind\tstatus\tbest\tsource")
+                names = [row[0] for row in rows]
+                self.assertEqual(len(names), len(set(names)))
+                for row in rows:
+                    self.assertEqual(len(row), 5, row)
+                    self.assertTrue(NAME.fullmatch(row[0]), row)
+                    self.assertIn(row[1], {"calibration", "open", "example"}, row)
+                    self.assertIn(row[2], {"exact", "reported-exact", "best-known", "published"}, row)
+                    if row[1] == "open":
+                        self.assertEqual(row[2], "best-known", row)
+                    self.assertIn("2026", row[4], row)
+                    self.assertTrue(re.fullmatch(r"[0-9]+|0\.[0-9]+", row[3]), row)
+                shipped = {row[0] + ".txt" for row in rows if row[1] == "example"}
+                self.assertEqual(shipped, set(os.listdir(os.path.join(HERE, problem, "examples", "good"))))
+                good = os.listdir(os.path.join(HERE, problem, "examples", "good"))
+                self.assertTrue(all(name[:-4] in names for name in good))
+
+    def test_no_served_problem_has_a_pending_statement(self):
+        served = {task["output"].split("/")[1] for _, task in batch_tasks() if task["status"] in SERVED}
+        for problem in problem_ids():
+            with self.subTest(problem):
+                with open(os.path.join(HERE, problem, "PROBLEM.md"), encoding="utf-8") as handle:
+                    text = handle.read()
+                if problem in served:
+                    self.assertNotIn("PENDING", text)
+                    self.assertIn("Retrieved", text)
+                    self.assertRegex(text, r"Retrieved \| 20[0-9]{2}-[0-9]{2}-[0-9]{2}")
+
+
+if __name__ == "__main__":
+    unittest.main()

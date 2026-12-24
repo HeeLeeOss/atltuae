@@ -1,0 +1,31 @@
+instance	kind	status	best	source
+size-8	example	exact	19	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24); proved optimal
+size-9	calibration	exact	25	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24); proved optimal
+size-10	calibration	exact	29	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24); proved optimal
+size-11	calibration	exact	35	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24); proved optimal
+size-12	calibration	exact	39	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24); proved optimal
+size-13	calibration	reported-exact	45	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24); reported exact in a 2026 preprint, https://doi.org/10.5281/zenodo.24803196, not verified and not yet adopted by the list
+size-16	calibration	reported-exact	60	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24); reported exact in a 2026 preprint, https://doi.org/10.5281/zenodo.24803196, not verified and not yet adopted by the list
+depth-8	calibration	exact	6	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24); proved optimal
+depth-9	calibration	exact	7	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24); proved optimal
+depth-11	calibration	exact	8	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24); proved optimal
+depth-13	calibration	exact	9	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24); proved optimal
+depth-16	calibration	exact	9	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24); proved optimal
+depth-17	calibration	exact	10	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24); proved optimal
+size-14	open	best-known	51	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24)
+size-15	open	best-known	56	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24)
+size-17	open	best-known	71	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24)
+size-18	open	best-known	77	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24)
+size-19	open	best-known	85	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24)
+size-20	open	best-known	91	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24)
+size-21	open	best-known	99	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24)
+size-22	open	best-known	106	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24)
+size-23	open	best-known	114	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24)
+size-24	open	best-known	120	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24)
+depth-18	open	best-known	11	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24)
+depth-19	open	best-known	11	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24)
+depth-20	open	best-known	11	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24)
+depth-21	open	best-known	12	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24)
+depth-22	open	best-known	12	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24)
+depth-23	open	best-known	12	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24)
+depth-24	open	best-known	12	https://bertdobbelaere.github.io/sorting_networks.html (changed 2026-12-24, read 2026-12-24)

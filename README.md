@@ -12,6 +12,7 @@ This is a **Hee-Lee Oss** good-deed project. Contributors pull a task, do it wit
 - [PLAN.md](./PLAN.md) — robust enterprise plan (vision, architecture, roadmap, risks; includes an applied-improvements appendix + review sign-off)
 - [TASKS.md](./TASKS.md) — schema-mapped task backlog
 - [tasks/](./tasks/) — ready-to-pull task JSON(s)
+- [docs/problem-batch.md](./docs/problem-batch.md) — draft: a batch of independent problems for unattended work, for the owner's approval
 
 ## Contribute
 ```bash
