@@ -1,0 +1,40 @@
+{
+  "project": "atltuae",
+  "lane": "donated",
+  "urgent": false,
+  "status": "open",
+  "requestor": "TO BE SECURED",
+  "verifiedNeed": false,
+  "id": "atltuae-statement-guard-029",
+  "title": "Statement guard: refuse a task that changes the pinned statement or the checker, before any check runs",
+  "type": "code",
+  "priority": "high",
+  "domain": [
+    "software",
+    "hard-problems",
+    "verification"
+  ],
+  "riskTier": "high",
+  "deliverable": "pr",
+  "tokenEstimate": "small",
+  "context": "Hard problems are ATLTUAE's main line (PLAN.md, 'Hard problems'), and milestone H0 builds the frame that every problem goes through. The thousand-agent post does not cover a changed statement or a changed checker; with many volunteers and no single operator these matter more here. The statement's digest is recorded at admission, and a task that changes PROBLEM.md, the statement file or `check` is refused.",
+  "objective": "Implement a guard that compares a pull request with the default branch and refuses it when it changes an admitted problem's statement or checker, as the first step of the problem checks in CI.",
+  "acceptanceCriteria": [
+    "AC-H11: A task that changes the statement or the checker is refused. Evidence: a test with each (PROBLEM.md, the statement file, `check`), refused before any check runs",
+    "The recorded digest is read from the default branch, never from the pull request; a deleted, renamed or replaced file counts as changed, and a digest that cannot be read refuses",
+    "A task's pull request may write only that task's own answer file in work/; a test covers a write to another task's file. The guard also allows the places the record of work goes (notes/, the run record), and the list it allows is stated in one place",
+    "Adding a problem that is not yet admitted is not refused by this guard",
+    "Tests pass in CI; commits are DCO signed-off"
+  ],
+  "resources": [
+    "PLAN.md",
+    "packages/core/problems/record",
+    "docs/problem-record.md"
+  ],
+  "output": "packages/core/problems/guard + CI step",
+  "outputLicense": "MIT",
+  "provenance": "generated",
+  "after": [
+    "atltuae-problem-record-026"
+  ]
+}

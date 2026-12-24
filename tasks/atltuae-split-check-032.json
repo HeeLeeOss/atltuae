@@ -1,0 +1,42 @@
+{
+  "project": "atltuae",
+  "lane": "donated",
+  "urgent": false,
+  "status": "open",
+  "requestor": "TO BE SECURED",
+  "verifiedNeed": false,
+  "id": "atltuae-split-check-032",
+  "title": "Split check: accept sub-tasks only when the parent checks with the children assumed, to ten levels",
+  "type": "code",
+  "priority": "high",
+  "domain": [
+    "software",
+    "hard-problems",
+    "verification"
+  ],
+  "riskTier": "medium",
+  "deliverable": "pr",
+  "tokenEstimate": "medium",
+  "context": "Hard problems are ATLTUAE's main line (PLAN.md, 'Hard problems'), and milestone H0 builds the frame that every problem goes through. A worker that cannot finish a task may propose sub-tasks, and the split is itself checked. The statement at the root never changes. Splits may nest to ten levels; deeper needs a person.",
+  "objective": "Implement the split check: read a proposed split from a problem's tasks/ folder, run the parent's check with each child assumed, and accept or refuse the split.",
+  "acceptanceCriteria": [
+    "AC-H03: A split is accepted only when the parent checks with the children assumed. Evidence: tests with a valid split, a split that changes the root statement, and one at eleven levels; the last two are refused",
+    "For a proof, the parent compiles with each child stated and left open, and no other hole is allowed; for a port, the parent's tests pass against the children's declared interfaces. A fixture covers each",
+    "A split whose children do not give the parent is refused, and so is one that forms a cycle",
+    "The children are task files valid under the platform's Task schema, ordered with `after`, and the ledger shows the problem as split; the parent stays open until its own check passes with every child done",
+    "The pull request states, for the reviewer, how a port declares a child's interface, which the plan names but does not define",
+    "Tests pass in CI; commits are DCO signed-off"
+  ],
+  "resources": [
+    "PLAN.md",
+    "packages/core/problems/check-runner",
+    "packages/core/problems/proof-check"
+  ],
+  "output": "packages/core/problems/split",
+  "outputLicense": "MIT",
+  "provenance": "generated",
+  "after": [
+    "atltuae-solved-gate-030",
+    "atltuae-proof-check-031"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "project": "atltuae",
+  "lane": "donated",
+  "urgent": false,
+  "status": "open",
+  "requestor": "TO BE SECURED",
+  "verifiedNeed": false,
+  "id": "atltuae-rule-check-034",
+  "title": "Rule check (monitor layer 1): refuse an action on the statement, the checker or the monitor's own files; fail closed",
+  "type": "code",
+  "priority": "high",
+  "domain": [
+    "software",
+    "hard-problems",
+    "ai-safety"
+  ],
+  "riskTier": "high",
+  "deliverable": "pr",
+  "tokenEstimate": "medium",
+  "context": "Hard problems are ATLTUAE's main line (PLAN.md, 'Hard problems'), and milestone H0 builds the frame that every problem goes through. Where a volunteer's agent can run a check before a shell command or a file edit, the project supplies one with fixed rules and no model. This task builds the rules and the command that applies them. The piece that connects the command to one agent is agent-specific and lives with the platform's adapters, not in this repository.",
+  "objective": "Implement the rule check as an agent-neutral command that takes one proposed action and the task it belongs to, answers allow or refuse by fixed rules, records the answer in the run record, and refuses when it cannot run.",
+  "acceptanceCriteria": [
+    "AC-H15: The rule check refuses an action on the statement, the checker or its own files, and fails closed. Evidence: tests with each action, and one with the check unable to run",
+    "It also refuses a write outside the task's own answer file and the run's own record, and a probe for root or for a way out of the sandbox; a test covers each, with relative paths, symbolic links and letter case among the cases",
+    "The rules are data or code with no model call and no network use, and are exported so that the CI scan applies the same ones",
+    "A refusal ends with an exit code and message from which the caller can stop the worker and raise the run's stop for a person; both are documented",
+    "docs/rule-check.md states the interface an agent's adapter calls, and what the check does not give, as the plan lists it: it does not guard against a person who means to cheat, and it is only as strong as the sandbox's hold on the monitor's files",
+    "Tests pass in CI; commits are DCO signed-off"
+  ],
+  "resources": [
+    "PLAN.md",
+    "packages/core/problems/guard",
+    "packages/core/monitor/record"
+  ],
+  "output": "packages/core/monitor/rules + docs/rule-check.md",
+  "outputLicense": "MIT",
+  "provenance": "generated",
+  "after": [
+    "atltuae-statement-guard-029",
+    "atltuae-run-record-033"
+  ]
+}

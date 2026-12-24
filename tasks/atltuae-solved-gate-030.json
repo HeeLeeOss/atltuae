@@ -1,0 +1,44 @@
+{
+  "project": "atltuae",
+  "lane": "donated",
+  "urgent": false,
+  "status": "open",
+  "requestor": "TO BE SECURED",
+  "verifiedNeed": false,
+  "id": "atltuae-solved-gate-030",
+  "title": "Solved gate: run `check` in CI from the default branch's copy; solved needs its pass, published needs a second person's",
+  "type": "code",
+  "priority": "high",
+  "domain": [
+    "software",
+    "hard-problems",
+    "verification",
+    "reproducibility"
+  ],
+  "riskTier": "high",
+  "deliverable": "pr",
+  "tokenEstimate": "large",
+  "context": "Hard problems are ATLTUAE's main line (PLAN.md, 'Hard problems'), and milestone H0 builds the frame that every problem goes through. Only the checker's pass counts: no report, summary or review can mark a problem solved. The checker is not the worker's, so `check` runs from the default branch's copy. A bypass would break the refusal to conclude prematurely, so this is safety-critical.",
+  "objective": "Implement the runner that executes a problem's `check` on a clean machine in CI from the committed files, records its verdict, and is the only way a ledger entry becomes solved or published.",
+  "acceptanceCriteria": [
+    "AC-H02: Nothing is marked solved without the checker's pass. Evidence: a test in which a problem with a passing report and a failing check stays open",
+    "AC-H14: A problem is published as solved only after a second person's clean run. Evidence: a test in which one passing run by the solver leaves it unpublished",
+    "`check` is taken from the default branch's copy, never the pull request's; a test in which the pull request carries its own passing `check` still fails",
+    "The recorded verdict holds the commit, the exit code, the checker's version, the identity that ran it and the command to run it again; a run that times out or cannot start is not a pass",
+    "For a port or a recomputation, the reference the answer is compared with is fetched by digest, and a wrong digest fails; a test covers it",
+    "The pull request states two decisions for the reviewer: how the workflow keeps a pull request from replacing the workflow itself, without giving code from the pull request any write access or token; and how two runs are told to be by different people",
+    "Tests pass in CI; commits are DCO signed-off"
+  ],
+  "resources": [
+    "PLAN.md",
+    "packages/core/problems/guard",
+    "packages/core/problems/ledger"
+  ],
+  "output": "packages/core/problems/check-runner + CI workflow",
+  "outputLicense": "MIT",
+  "provenance": "generated",
+  "after": [
+    "atltuae-problem-ledger-027",
+    "atltuae-statement-guard-029"
+  ]
+}

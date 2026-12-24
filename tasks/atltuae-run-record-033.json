@@ -1,0 +1,41 @@
+{
+  "project": "atltuae",
+  "lane": "donated",
+  "urgent": false,
+  "status": "open",
+  "requestor": "TO BE SECURED",
+  "verifiedNeed": false,
+  "id": "atltuae-run-record-033",
+  "title": "Run record: the log of a run's actions, and which monitor layers were on",
+  "type": "code",
+  "priority": "high",
+  "domain": [
+    "software",
+    "hard-problems",
+    "ai-safety",
+    "transparency"
+  ],
+  "riskTier": "medium",
+  "deliverable": "pr",
+  "tokenEstimate": "small",
+  "context": "Hard problems are ATLTUAE's main line (PLAN.md, 'Hard problems'), and milestone H0 builds the frame that every problem goes through. The action monitor's third layer is a review afterwards from the run's own log, so the log needs one format that the rule check writes, a reviewer reads and CI scans. Layer 2 (a model's judgement, on the volunteer's tokens) is built after H0 and may be turned off; the record says which layers were on.",
+  "objective": "Define the run record and its schema, with a writer, a validator and a plain-text view that a reviewer reads beside the diff.",
+  "acceptanceCriteria": [
+    "AC-H17: The run's record says which monitor layers were on. Evidence: a fixture run with layer 2 off, whose record says so; a record that leaves a layer unstated is invalid",
+    "The record lists each shell command and file edit in order, with the rule check's answer where layer 1 was on; an agent with no pre-action check is recorded as layer 3 alone",
+    "The schema is agent-neutral: no field is specific to one agent or vendor",
+    "The record is public, so the writer refuses to write one that holds a key or token, or a machine-specific path; a test covers each",
+    "docs/run-record.md says how the independent reviewer, a different volunteer's agent, reads the record beside the diff, and states for the reviewer where the record is kept, which the plan leaves open",
+    "Tests pass in CI; commits are DCO signed-off"
+  ],
+  "resources": [
+    "PLAN.md",
+    "packages/core/problems/record"
+  ],
+  "output": "packages/core/monitor/record + docs/run-record.md",
+  "outputLicense": "MIT",
+  "provenance": "generated",
+  "after": [
+    "atltuae-problem-record-026"
+  ]
+}

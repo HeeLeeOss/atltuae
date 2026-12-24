@@ -1,0 +1,40 @@
+{
+  "project": "atltuae",
+  "lane": "donated",
+  "urgent": false,
+  "status": "open",
+  "requestor": "TO BE SECURED",
+  "verifiedNeed": false,
+  "id": "atltuae-second-run-039",
+  "title": "First problem: a second person runs the checker on a clean machine, and the result is published",
+  "type": "maintenance",
+  "priority": "high",
+  "domain": [
+    "hard-problems",
+    "reproducibility",
+    "verification"
+  ],
+  "riskTier": "medium",
+  "deliverable": "pr",
+  "tokenEstimate": "small",
+  "context": "Hard problems are ATLTUAE's main line (PLAN.md, 'Hard problems'), and milestone H0 builds the frame that every problem goes through. A problem is published as solved only after `check` passes on a clean machine run by a volunteer other than the solver, and a person decides what is published. Only a person may do this task, and not the one who solved the problem.",
+  "objective": "Run the first problem's checker on a clean machine as someone other than the solver, record the run, and publish the problem as solved if it passes.",
+  "acceptanceCriteria": [
+    "AC-H09: One problem solved end to end. Evidence: the problem, its checker run on a clean machine by someone other than the solver, and the ledger entry",
+    "The run starts from a fresh clone of the default branch on a machine that did not produce the answer, and its record holds the commit, the checker's version, the exit code and the runner's GitHub username, with no other personal detail",
+    "The maintainer approves the publication; the ledger then shows the problem as published, with both runs linked",
+    "If the check fails, the problem goes back to open with the failure in notes/, and nothing is published"
+  ],
+  "resources": [
+    "PLAN.md",
+    "problems/ledger.json",
+    "packages/core/problems/check-runner"
+  ],
+  "output": "problems/ledger.json (the published entry) + the second run's record",
+  "outputLicense": "MIT",
+  "provenance": "generated",
+  "after": [
+    "atltuae-first-solution-038"
+  ],
+  "performedBy": "person"
+}
