@@ -34,5 +34,9 @@
     "packages/core/verify"
   ],
   "output": "packages/core/risk-router",
-  "outputLicense": "MIT"
+  "outputLicense": "MIT",
+  "after": [
+    "atltuae-gates-007",
+    "atltuae-verify-008"
+  ]
 }

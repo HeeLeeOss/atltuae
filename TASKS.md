@@ -61,7 +61,7 @@ domain reviewer for HIGH-tier surfaces (**TO BE SECURED**).
 | atltuae-provenance-003 | Provenance store + "no source, no claim" + sampled faithfulness/entailment gate (content-addressed archived snapshot; license + verify status; Citations spans) | code | large | high | pr | 002 | Maintainer + Gate reviewer |
 | atltuae-budget-004 | Budget governor: hard per-cycle caps (tokens/USD/sources/wall-clock) + aggregate/lifetime ceiling + marginal-coverage-per-dollar tripwire, fail-closed stop | code | medium | high | pr | 002 | Gate reviewer |
 | atltuae-ledger-005 | Coverage ledger schema + public renderer (taxonomy; covered/partial/missing with quality floor; non-empty frontier) | code | medium | medium | pr | 002 | Maintainer |
-| atltuae-loop-006 | Minimal cycle orchestrator (one bounded cycle on seed domain) + mandatory human checkpoint; never headless | code | large | high | pr | 003, 004, 005 | Maintainer + Gate reviewer |
+| atltuae-loop-006 | Minimal cycle orchestrator (one bounded cycle on seed domain) + mandatory human checkpoint; never unbounded or unchecked | code | large | high | pr | 001, 003, 004, 005 | Maintainer + Gate reviewer |
 
 **Acceptance criteria — key tasks**
 

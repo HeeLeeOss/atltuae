@@ -30,5 +30,9 @@
     "docs/synthesis/"
   ],
   "output": "docs/partner-and-outcome.md",
-  "outputLicense": "CC-BY-4.0"
+  "outputLicense": "CC-BY-4.0",
+  "after": [
+    "atltuae-synthesis-018"
+  ],
+  "performedBy": "person"
 }

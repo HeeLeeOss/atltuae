@@ -31,5 +31,10 @@
     "packages/core/privacy-filter"
   ],
   "output": "datasets/atltuae-claim-provenance-graph/",
-  "outputLicense": "CC-BY-4.0"
+  "outputLicense": "CC-BY-4.0",
+  "after": [
+    "atltuae-provenance-003",
+    "atltuae-license-014",
+    "atltuae-privacy-015"
+  ]
 }

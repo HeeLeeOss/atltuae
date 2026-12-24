@@ -32,5 +32,9 @@
     "packages/core/provenance"
   ],
   "output": "packages/core/verify",
-  "outputLicense": "MIT"
+  "outputLicense": "MIT",
+  "after": [
+    "atltuae-provenance-003",
+    "atltuae-gates-007"
+  ]
 }

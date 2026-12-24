@@ -32,5 +32,9 @@
     "packages/core/verify"
   ],
   "output": "packages/core/redteam",
-  "outputLicense": "MIT"
+  "outputLicense": "MIT",
+  "after": [
+    "atltuae-gates-007",
+    "atltuae-verify-008"
+  ]
 }

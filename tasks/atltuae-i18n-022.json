@@ -30,5 +30,9 @@
     "docs/synthesis/"
   ],
   "output": "docs/synthesis/i18n/<lang>/synthesis.md",
-  "outputLicense": "CC-BY-4.0"
+  "outputLicense": "CC-BY-4.0",
+  "after": [
+    "atltuae-synthesis-018",
+    "atltuae-partner-019"
+  ]
 }
