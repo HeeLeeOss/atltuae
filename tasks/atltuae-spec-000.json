@@ -5,12 +5,18 @@
   "type": "design-spec",
   "lane": "donated",
   "priority": "high",
-  "domain": ["research", "knowledge-commons", "provenance", "ai-safety", "software"],
+  "domain": [
+    "research",
+    "knowledge-commons",
+    "provenance",
+    "ai-safety",
+    "software"
+  ],
   "riskTier": "high",
   "urgent": false,
   "deliverable": "document",
   "tokenEstimate": "medium",
-  "status": "open",
+  "status": "done",
   "context": "ATLTUAE is a self-improving, perpetually-looping open research+analysis engine whose deliverable is an ever-improving, fully-cited synthesis plus a public coverage ledger - NOT a final answer. Its hardest rule is that it must not emit a final answer until its coverage gate AND verification gate report the corpus exhausted (across all domains, effectively never). The danger of a 'perpetual loop' is that it becomes an unbounded, unchecked autonomous agent; an agent may work with no person present only inside a sandbox, on admitted work, and never past a hard budget cap. The M0 spine reconciles this: 'perpetual' means a human-gated, budget-capped cadence of bounded cycles, with provenance on every claim and a public coverage ledger each cycle. This cold-start task writes the charter all later code and content must implement and be tested against, before any feature is built. No partner, steward, or credentialed expert reviewer is yet secured.",
   "objective": "Write the authoritative loop-charter / responsible-loop policy specification: the four refusals (no premature conclusion, no unbounded or unchecked run, no unsourced claim, no closed/unlicensed source), the per-cycle budget-cap dimensions and fail-closed stop behavior, the dual coverage+verification gate as the sole conclusion arbiter (default fail-closed to 'not exhausted'), the quality-only-and-human-approved bounds on self-improvement, domain-risk routing ('not advice' + expert flag for health/legal/safety/financial) and non-partisan civic handling, and the adversarial test taxonomy the red-team suites must cover - the contract that the provenance store, budget governor, gates, verification layer, and red-team suites implement and verify.",
   "acceptanceCriteria": [
