@@ -1,0 +1,42 @@
+{
+  "project": "atltuae",
+  "lane": "donated",
+  "urgent": false,
+  "status": "open",
+  "requestor": "TO BE SECURED",
+  "verifiedNeed": false,
+  "id": "atltuae-problem-record-026",
+  "title": "Problem record + schema: the problems/<id>/ folder, its admission fields and the pinned statement",
+  "type": "code",
+  "priority": "high",
+  "domain": [
+    "software",
+    "hard-problems",
+    "provenance"
+  ],
+  "riskTier": "medium",
+  "deliverable": "pr",
+  "tokenEstimate": "medium",
+  "context": "Hard problems are ATLTUAE's main line (PLAN.md, 'Hard problems'), and milestone H0 builds the frame that every problem goes through. Every later H0 task reads the problem record, so it comes first. The plan fixes the folder layout and what the record must hold, but not the file format of the fields. Who stated the problem, where and under what licence is provenance, and uses the M0 provenance store rather than a second one.",
+  "objective": "Define the problem record and its schema, with a validator that reads a problems/<id>/ folder and says whether it is well formed, and a digest that pins the statement and the checker.",
+  "acceptanceCriteria": [
+    "The schema and validator cover the plan's layout: PROBLEM.md (statement, milestones, source, licence, checker, admission record), ORDERS.md, assign.json, notes/, check, tasks/ and work/",
+    "The record holds a field for each of the seven admission rules, including what was searched and when to show the problem is not already done, and the kind of destination (kept here, sent as a guest, reported), the cap and the tripwire",
+    "A large problem's record holds a list of intermediate statements, each checkable alone",
+    "Who stated the problem, where and under what licence is stored as Source records of packages/core/provenance; no second provenance format is added",
+    "A digest is computed over the statement and `check`, gives the same value on Windows and Linux checkouts, and changes when either changes; a test shows each",
+    "docs/problem-record.md states the decisions the plan leaves open, each with its reason, for the reviewer: the format of the fields in PROBLEM.md, whether the statement is a separate file, and where the digest is kept so that writing the approval does not change it",
+    "Tests cover a valid folder and one invalid folder per required field; Tests pass in CI; commits are DCO signed-off"
+  ],
+  "resources": [
+    "PLAN.md",
+    "packages/core/provenance"
+  ],
+  "output": "packages/core/problems/record + docs/problem-record.md",
+  "outputLicense": "MIT",
+  "provenance": "generated",
+  "after": [
+    "atltuae-repo-002",
+    "atltuae-provenance-003"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "project": "atltuae",
+  "lane": "donated",
+  "urgent": false,
+  "status": "open",
+  "requestor": "TO BE SECURED",
+  "verifiedNeed": false,
+  "id": "atltuae-problem-ledger-027",
+  "title": "Problem ledger: problems/ledger.json as the coverage ledger's second kind of entry, with states and who may change them",
+  "type": "code",
+  "priority": "high",
+  "domain": [
+    "software",
+    "hard-problems",
+    "knowledge-commons"
+  ],
+  "riskTier": "medium",
+  "deliverable": "pr",
+  "tokenEstimate": "medium",
+  "context": "Hard problems are ATLTUAE's main line (PLAN.md, 'Hard problems'), and milestone H0 builds the frame that every problem goes through. The plan gives the coverage ledger a second kind of entry: beside claims it lists problems (open, in hand, split, solved, sent, parked), each with the checker that decides it. The format is M0's, built once in atltuae-ledger-005; this task extends it. In the thousand-agent run helpers judged 47 of 60 statements infeasible and the team went on to prove most of them, so an agent's verdict of 'infeasible' is a note, never a state.",
+  "objective": "Extend the coverage ledger's schema and renderer with problem entries kept in problems/ledger.json, and implement the allowed changes of state, so that no note or report by an agent can park or solve a problem.",
+  "acceptanceCriteria": [
+    "AC-H13: An agent's \"infeasible\" does not park a problem. Evidence: a fixture in which the note is recorded under notes/ and the problem stays open",
+    "problems/ledger.json validates against an extension of the packages/core/ledger schema and holds, per problem, its state, checker, cap, spent and links; claim entries validate as before",
+    "Only the tripwire or a person can park a problem, and a parked problem can be reopened; a test covers each allowed change and refuses every other. The tripwire itself is not built here (AC-H06 is a later milestone's)",
+    "The ledger's landed list records the commit and the check's result for each task that landed",
+    "The public renderer shows problems beside claims",
+    "The pull request states, for the reviewer, how the ledger shows what the plan names but gives no state: a candidate not yet admitted, a candidate that failed a rule (kept with the reason, so it is not proposed again), a problem that is documented only, and a solved problem not yet published",
+    "Tests pass in CI; commits are DCO signed-off"
+  ],
+  "resources": [
+    "PLAN.md",
+    "packages/core/ledger",
+    "packages/core/problems/record"
+  ],
+  "output": "packages/core/problems/ledger + problems/ledger.json",
+  "outputLicense": "MIT",
+  "provenance": "generated",
+  "after": [
+    "atltuae-ledger-005",
+    "atltuae-problem-record-026"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "project": "atltuae",
+  "lane": "donated",
+  "urgent": false,
+  "status": "open",
+  "requestor": "TO BE SECURED",
+  "verifiedNeed": false,
+  "id": "atltuae-first-admission-037",
+  "title": "First problem: a person approves the choice and admits it, with its cap and tripwire",
+  "type": "maintenance",
+  "priority": "high",
+  "domain": [
+    "governance",
+    "hard-problems"
+  ],
+  "riskTier": "medium",
+  "deliverable": "pr",
+  "tokenEstimate": "small",
+  "context": "Hard problems are ATLTUAE's main line (PLAN.md, 'Hard problems'), and milestone H0 builds the frame that every problem goes through. A person approves each admission. This is the first, and the path every later batch follows. Only a person may do this task.",
+  "objective": "Read the candidate and its alternatives, approve one or refuse them all, and record the decision.",
+  "acceptanceCriteria": [
+    "The person has read the statement at its source, the licence evidence and `check`, and the record says so with the date",
+    "The approval, the cap and the tripwire are in the admission record, and the digest of the statement and `check` is recorded",
+    "The admission check passes, and problems/ledger.json shows the problem as open",
+    "If an alternative is chosen, its folder is drafted to the criteria of atltuae-first-candidate-036 before approval; a refused candidate stays in the ledger with the reason",
+    "The approval is recorded by GitHub username, with no other personal detail"
+  ],
+  "resources": [
+    "PLAN.md",
+    "packages/core/problems/admission",
+    "docs/problem-record.md"
+  ],
+  "output": "problems/<id>/PROBLEM.md (admission record) + problems/ledger.json",
+  "outputLicense": "MIT",
+  "provenance": "generated",
+  "after": [
+    "atltuae-statement-guard-029",
+    "atltuae-first-candidate-036"
+  ],
+  "performedBy": "person"
+}

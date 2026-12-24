@@ -1,0 +1,43 @@
+{
+  "project": "atltuae",
+  "lane": "donated",
+  "urgent": false,
+  "status": "open",
+  "requestor": "TO BE SECURED",
+  "verifiedNeed": false,
+  "id": "atltuae-first-candidate-036",
+  "title": "First problem: draft one candidate that needs nobody's consent, with its checker, for a person to approve",
+  "type": "research",
+  "priority": "high",
+  "domain": [
+    "research",
+    "hard-problems",
+    "provenance"
+  ],
+  "riskTier": "medium",
+  "deliverable": "pr",
+  "tokenEstimate": "medium",
+  "context": "Hard problems are ATLTUAE's main line (PLAN.md, 'Hard problems'), and milestone H0 builds the frame that every problem goes through. H0 ends with one problem taken from admission to solved to prove the path. The plan names the queues that need nobody's consent, because nothing is sent: public-domain tables recomputed, proofs about small functions from MIT sources, and parsers from public specifications. This task prepares the choice; a person makes it in atltuae-first-admission-037.",
+  "objective": "Take a candidate from those three queues, write its full problem folder without solving it, and list at least two alternatives, so that a person can approve one.",
+  "acceptanceCriteria": [
+    "The candidate comes from one of the three queues, and its statement is quoted from the public table, source code or specification it comes from, with a link, the licence evidence and the retrieval date; the statement is not our own",
+    "problems/<id>/ holds the record, the milestones if any, and a `check` that fails now because there is no answer, and whose verdict comes from recomputation, a proof kernel or a comparison with a reference fetched by digest",
+    "The record says what was searched, where and when, to show the problem is not already done",
+    "The admission check reports the folder as ready for approval, with only the person's approval missing; its output is in the pull request",
+    "At least two alternatives are listed in the pull request, each with source, licence, checker and size, and one line on why the candidate was preferred",
+    "The candidate is small enough for one agent session, with a proposed cap and tripwire for the person to set",
+    "No part of the answer is included, and nothing is sent to another project"
+  ],
+  "resources": [
+    "PLAN.md",
+    "docs/problem-record.md",
+    "packages/core/problems/admission"
+  ],
+  "output": "problems/<id>/ (a candidate, not admitted)",
+  "outputLicense": "MIT",
+  "provenance": "generated",
+  "after": [
+    "atltuae-admission-028",
+    "atltuae-proof-check-031"
+  ]
+}

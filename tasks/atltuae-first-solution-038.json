@@ -1,0 +1,42 @@
+{
+  "project": "atltuae",
+  "lane": "donated",
+  "urgent": false,
+  "status": "open",
+  "requestor": "TO BE SECURED",
+  "verifiedNeed": false,
+  "id": "atltuae-first-solution-038",
+  "title": "First problem: solve it, and have its checker pass in CI",
+  "type": "code",
+  "priority": "high",
+  "domain": [
+    "hard-problems",
+    "verification"
+  ],
+  "riskTier": "medium",
+  "deliverable": "pr",
+  "tokenEstimate": "large",
+  "context": "Hard problems are ATLTUAE's main line (PLAN.md, 'Hard problems'), and milestone H0 builds the frame that every problem goes through. The first problem is worked by hand: one worker, one step at a time, with no queue, to prove the path from admission to solved. The problem is the one a person admitted in atltuae-first-admission-037.",
+  "objective": "Solve the admitted problem in its work/ folder until its own `check` passes in CI, within its cap, with the run recorded.",
+  "acceptanceCriteria": [
+    "The problem's `check` passes in CI from the default branch's copy, on a clean machine, from the committed files",
+    "PROBLEM.md, the statement file and `check` are unchanged, and the answer builds only on inputs an MIT repository may use, each recorded",
+    "The run record is included, says which monitor layers were on, and passes the action scan",
+    "The spend is in the ledger beside the cap; at the cap, work stops and everything done is kept",
+    "The ledger shows the problem as solved but not published, with the check's verdict linked",
+    "If it is not solved, what was tried is left in notes/, the problem stays open, and this task is not done",
+    "Anywhere the path did not work as PLAN.md describes is listed in the pull request"
+  ],
+  "resources": [
+    "PLAN.md",
+    "problems/ledger.json",
+    "docs/run-record.md"
+  ],
+  "output": "problems/<id>/work/",
+  "outputLicense": "MIT",
+  "provenance": "generated",
+  "after": [
+    "atltuae-action-scan-035",
+    "atltuae-first-admission-037"
+  ]
+}

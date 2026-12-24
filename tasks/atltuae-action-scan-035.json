@@ -1,0 +1,41 @@
+{
+  "project": "atltuae",
+  "lane": "donated",
+  "urgent": false,
+  "status": "open",
+  "requestor": "TO BE SECURED",
+  "verifiedNeed": false,
+  "id": "atltuae-action-scan-035",
+  "title": "Action scan (monitor layer 3): CI reads the run's record and fails on any action layer 1 would refuse",
+  "type": "code",
+  "priority": "high",
+  "domain": [
+    "software",
+    "hard-problems",
+    "ai-safety",
+    "verification"
+  ],
+  "riskTier": "high",
+  "deliverable": "pr",
+  "tokenEstimate": "small",
+  "context": "Hard problems are ATLTUAE's main line (PLAN.md, 'Hard problems'), and milestone H0 builds the frame that every problem goes through. Every run records its actions, and a fixed scan in CI reads the record. It is the only layer an agent with no pre-action check gets.",
+  "objective": "Add a CI step that reads the run record of a problem task's pull request, applies the rule check's own rules to each recorded action, and fails the pull request on any action they would refuse.",
+  "acceptanceCriteria": [
+    "AC-H16: The CI scan fails a pull request whose record holds a refused action. Evidence: a fixture record with one such action; a fixture record with none passes",
+    "The scan uses the rules of packages/core/monitor/rules from the default branch's copy, never the pull request's and never a second list",
+    "The scan judges each action itself: a record that marks a refused action as allowed still fails",
+    "A malformed record fails. The pull request states, for the reviewer, what the scan does when a problem task's pull request has no record at all, which the plan leaves open",
+    "Tests pass in CI; commits are DCO signed-off"
+  ],
+  "resources": [
+    "PLAN.md",
+    "packages/core/monitor/rules",
+    "docs/run-record.md"
+  ],
+  "output": "packages/core/monitor/scan + CI step",
+  "outputLicense": "MIT",
+  "provenance": "generated",
+  "after": [
+    "atltuae-rule-check-034"
+  ]
+}

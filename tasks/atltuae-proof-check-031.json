@@ -1,0 +1,41 @@
+{
+  "project": "atltuae",
+  "lane": "donated",
+  "urgent": false,
+  "status": "open",
+  "requestor": "TO BE SECURED",
+  "verifiedNeed": false,
+  "id": "atltuae-proof-check-031",
+  "title": "Proof check: fail on any open hole and on any axiom off the problem's allowed list",
+  "type": "code",
+  "priority": "high",
+  "domain": [
+    "software",
+    "hard-problems",
+    "formal-methods",
+    "verification"
+  ],
+  "riskTier": "high",
+  "deliverable": "pr",
+  "tokenEstimate": "medium",
+  "context": "Hard problems are ATLTUAE's main line (PLAN.md, 'Hard problems'), and milestone H0 builds the frame that every problem goes through. For proofs the plan allows no borrowed truth: a proof with one open hole is open, and the axioms used are printed and compared with the problem's allowed list. A proof kernel gives the verdict.",
+  "objective": "Implement the proof checker that a proof problem's `check` calls: it has the kernel check the proof, fails on any open hole, prints the axioms used and fails on any axiom not on the problem's allowed list.",
+  "acceptanceCriteria": [
+    "AC-H12: A proof with an open hole or an axiom off the allowed list fails. Evidence: a test with each, and a passing proof beside them",
+    "The verdict comes from the proof kernel's own output, not from a text search of the source; a fixture hides a hole behind another definition and still fails",
+    "The axioms used are printed in the check's output and kept with its verdict; a problem with no allowed list fails",
+    "The proof tool is pinned by version, and its licence is recorded",
+    "The pull request states, for the reviewer, which proof assistant is supported first and why; the plan does not name one for this repository",
+    "Tests pass in CI; commits are DCO signed-off"
+  ],
+  "resources": [
+    "PLAN.md",
+    "packages/core/problems/check-runner"
+  ],
+  "output": "packages/core/problems/proof-check",
+  "outputLicense": "MIT",
+  "provenance": "generated",
+  "after": [
+    "atltuae-solved-gate-030"
+  ]
+}

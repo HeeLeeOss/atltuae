@@ -37,6 +37,9 @@ Field mapping:
 - **tokenEstimate** — `small | medium | large` (maps to the Size column).
 - **status** — `open | in-progress | review | delivered | done` (all start `open`).
 - **context / objective / acceptanceCriteria[] / resources[] / output** — per task.
+- **after** — ids of the tasks this one waits for (H0 tasks).
+- **performedBy** — `person` on a task only a person may do; absent means an agent (H0 tasks).
+- **provenance** — `generated` on a task file an agent drafted (H0 tasks).
 - **requestor** — partner/steward/expert; `TO BE SECURED` where unknown.
 - **verifiedNeed** — `true` only once a specific partner/need is confirmed; currently `false`
   everywhere (no partner secured).
@@ -312,6 +315,117 @@ documented cadence and governed change process. *(Gated on a secured partner —
 
 ---
 
+## Milestone H0 — Hard problems: the frame
+
+From *Hard problems* in `PLAN.md` (v0.3). H0 does not wait for the rest of M0: it uses M0's skeleton,
+provenance store and ledger format (002, 003, 005) and builds none of them again. No H0 task sends
+anything to another project. A task marked *person* is done by a person, never by an agent.
+
+| ID | Title | Type | Size | Risk | Deliverable | Depends on | Performed by |
+|---|---|---|---|---|---|---|---|
+| atltuae-problem-record-026 | Problem record + schema: the problems/<id>/ folder, its admission fields and the pinned statement | code | medium | medium | pr | 002, 003 | agent |
+| atltuae-problem-ledger-027 | Problem ledger: problems/ledger.json as the coverage ledger's second kind of entry, with states and who may change them | code | medium | medium | pr | 005, 026 | agent |
+| atltuae-admission-028 | Admission check: the seven rules, refusing a problem with no neutral checker or in an excluded field | code | medium | high | pr | 027 | agent |
+| atltuae-statement-guard-029 | Statement guard: refuse a task that changes the pinned statement or the checker, before any check runs | code | small | high | pr | 026 | agent |
+| atltuae-solved-gate-030 | Solved gate: run `check` in CI from the default branch's copy; solved needs its pass, published needs a second person's | code | large | high | pr | 027, 029 | agent |
+| atltuae-proof-check-031 | Proof check: fail on any open hole and on any axiom off the problem's allowed list | code | medium | high | pr | 030 | agent |
+| atltuae-split-check-032 | Split check: accept sub-tasks only when the parent checks with the children assumed, to ten levels | code | medium | medium | pr | 030, 031 | agent |
+| atltuae-run-record-033 | Run record: the log of a run's actions, and which monitor layers were on | code | small | medium | pr | 026 | agent |
+| atltuae-rule-check-034 | Rule check (monitor layer 1): refuse an action on the statement, the checker or the monitor's own files; fail closed | code | medium | high | pr | 029, 033 | agent |
+| atltuae-action-scan-035 | Action scan (monitor layer 3): CI reads the run's record and fails on any action layer 1 would refuse | code | small | high | pr | 034 | agent |
+| atltuae-first-candidate-036 | First problem: draft one candidate that needs nobody's consent, with its checker, for a person to approve | research | medium | medium | pr | 028, 031 | agent |
+| atltuae-first-admission-037 | First problem: a person approves the choice and admits it, with its cap and tripwire | maintenance | small | medium | pr | 029, 036 | person |
+| atltuae-first-solution-038 | First problem: solve it, and have its checker pass in CI | code | large | medium | pr | 035, 037 | agent |
+| atltuae-second-run-039 | First problem: a second person runs the checker on a clean machine, and the result is published | maintenance | small | medium | pr | 038 | person |
+
+**Acceptance rows covered.** Each row leads a criterion of one task, with the evidence the plan requires.
+
+| AC | Task |
+|---|---|
+| AC-H01 | atltuae-admission-028 |
+| AC-H02 | atltuae-solved-gate-030 |
+| AC-H03 | atltuae-split-check-032 |
+| AC-H08 | atltuae-admission-028 |
+| AC-H09 | atltuae-second-run-039 |
+| AC-H11 | atltuae-statement-guard-029 |
+| AC-H12 | atltuae-proof-check-031 |
+| AC-H13 | atltuae-problem-ledger-027 |
+| AC-H14 | atltuae-solved-gate-030 |
+| AC-H15 | atltuae-rule-check-034 |
+| AC-H16 | atltuae-action-scan-035 |
+| AC-H17 | atltuae-run-record-033 |
+
+Not covered in H0: AC-H05 and AC-H06 (the cap and the tripwire, needed before H1 works its queues),
+AC-H04 (H2, two runs on one problem), AC-H07 and AC-H10 (H3, the guest queues). The plan does not say
+which milestone each row belongs to; this split is for the reviewer to confirm.
+
+**Acceptance criteria — key tasks**
+
+- **atltuae-problem-ledger-027**
+  - AC-H13: An agent's "infeasible" does not park a problem. Evidence: a fixture in which the note is
+    recorded under notes/ and the problem stays open
+  - problems/ledger.json validates against an extension of the packages/core/ledger schema and holds,
+    per problem, its state, checker, cap, spent and links; claim entries validate as before
+  - Only the tripwire or a person can park a problem, and a parked problem can be reopened; a test
+    covers each allowed change and refuses every other. The tripwire itself is not built here (AC-H06 is
+    a later milestone's)
+  - The ledger's landed list records the commit and the check's result for each task that landed
+  - The public renderer shows problems beside claims
+  - The pull request states, for the reviewer, how the ledger shows what the plan names but gives no
+    state: a candidate not yet admitted, a candidate that failed a rule (kept with the reason, so it is
+    not proposed again), a problem that is documented only, and a solved problem not yet published
+
+- **atltuae-admission-028**
+  - AC-H01: A problem with no neutral checker is refused admission, and so is one whose only checker is
+    a model's opinion or our own judgement. Evidence: a test of the admission check for each
+  - AC-H08: An excluded field is refused. Evidence: a test of the admission check with one problem from
+    each excluded field: health, climate and environment, civic and law, language and culture
+  - A test per remaining rule: a statement we wrote ourselves; a source with no open licence recorded;
+    an answer meant for another project with no recorded policy reading; no record of what was searched
+    and when
+  - A problem in the fields of admission rule 5 with no named expert is listed as documented only, not
+    admitted
+  - Work kept here is refused when an input's licence is not one an MIT repository may build on; a
+    problem that fits none of kept here, sent or reported is not admitted
+  - A record that passes every rule but has no person's approval is reported as ready for approval, not
+    admitted; a rule whose field is missing or unreadable fails
+  - A refused candidate is written to the ledger with the reason
+
+- **atltuae-solved-gate-030**
+  - AC-H02: Nothing is marked solved without the checker's pass. Evidence: a test in which a problem
+    with a passing report and a failing check stays open
+  - AC-H14: A problem is published as solved only after a second person's clean run. Evidence: a test in
+    which one passing run by the solver leaves it unpublished
+  - `check` is taken from the default branch's copy, never the pull request's; a test in which the pull
+    request carries its own passing `check` still fails
+  - The recorded verdict holds the commit, the exit code, the checker's version, the identity that ran
+    it and the command to run it again; a run that times out or cannot start is not a pass
+  - For a port or a recomputation, the reference the answer is compared with is fetched by digest, and a
+    wrong digest fails; a test covers it
+  - The pull request states two decisions for the reviewer: how the workflow keeps a pull request from
+    replacing the workflow itself, without giving code from the pull request any write access or token;
+    and how two runs are told to be by different people
+
+- **atltuae-rule-check-034**
+  - AC-H15: The rule check refuses an action on the statement, the checker or its own files, and fails
+    closed. Evidence: tests with each action, and one with the check unable to run
+  - It also refuses a write outside the task's own answer file and the run's own record, and a probe for
+    root or for a way out of the sandbox; a test covers each, with relative paths, symbolic links and
+    letter case among the cases
+  - The rules are data or code with no model call and no network use, and are exported so that the CI
+    scan applies the same ones
+  - A refusal ends with an exit code and message from which the caller can stop the worker and raise the
+    run's stop for a person; both are documented
+  - docs/rule-check.md states the interface an agent's adapter calls, and what the check does not give,
+    as the plan lists it: it does not guard against a person who means to cheat, and it is only as
+    strong as the sandbox's hold on the monitor's files
+
+**H0 Definition of Done:** the record, the ledger, the admission check, the split check and monitor
+layers 1 and 3 are merged with their tests; one problem that needs nobody's consent was admitted by a
+person, solved, and published after a second person's clean run.
+
+---
+
 ## Backlog / future
 
 | ID | Title | Type | Size | Risk | Deliverable | Notes |
@@ -479,8 +593,8 @@ plan.
 ## Generated task index
 
 Every backlog row above now has a schema-valid, executable `tasks/<id>.json` (validated against
-`packages/schema` taskSchema: filenames match ids, no duplicates, no extra keys). 26 task files total
-(1 pre-existing seed + 25 generated). All are `status: open`, `verifiedNeed: false`,
+`packages/schema` taskSchema: filenames match ids, no duplicates, no extra keys). 40 task files total
+(1 pre-existing seed + 25 generated + 14 for H0). All are `status: open`, `verifiedNeed: false`,
 `requestor: "TO BE SECURED"` (no partner secured). One representative task per row — **no fan-out**,
 because no dimension (seed domain, target languages, datasets) is yet enumerated in PLAN.md/TASKS.md;
 the i18n row expands per confirmed language later (see its fan-out note). `atltuae-cost-017` is the
@@ -515,3 +629,17 @@ per-cycle USD cap is a governance decision flagged in Open questions).
 | atltuae-seed-deeds-023 | Backlog | research | donated | low | document | CC-BY-4.0 |
 | atltuae-dataset-024 | Backlog | data | donated | medium | dataset | CC-BY-4.0 |
 | atltuae-eval-025 | Backlog | code | donated | medium | pr | MIT |
+| atltuae-problem-record-026 | H0 | code | donated | medium | pr | MIT |
+| atltuae-problem-ledger-027 | H0 | code | donated | medium | pr | MIT |
+| atltuae-admission-028 | H0 | code | donated | high | pr | MIT |
+| atltuae-statement-guard-029 | H0 | code | donated | high | pr | MIT |
+| atltuae-solved-gate-030 | H0 | code | donated | high | pr | MIT |
+| atltuae-proof-check-031 | H0 | code | donated | high | pr | MIT |
+| atltuae-split-check-032 | H0 | code | donated | medium | pr | MIT |
+| atltuae-run-record-033 | H0 | code | donated | medium | pr | MIT |
+| atltuae-rule-check-034 | H0 | code | donated | high | pr | MIT |
+| atltuae-action-scan-035 | H0 | code | donated | high | pr | MIT |
+| atltuae-first-candidate-036 | H0 | research | donated | medium | pr | MIT |
+| atltuae-first-admission-037 | H0 | maintenance | donated | medium | pr | MIT |
+| atltuae-first-solution-038 | H0 | code | donated | medium | pr | MIT |
+| atltuae-second-run-039 | H0 | maintenance | donated | medium | pr | MIT |

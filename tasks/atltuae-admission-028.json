@@ -1,0 +1,44 @@
+{
+  "project": "atltuae",
+  "lane": "donated",
+  "urgent": false,
+  "status": "open",
+  "requestor": "TO BE SECURED",
+  "verifiedNeed": false,
+  "id": "atltuae-admission-028",
+  "title": "Admission check: the seven rules, refusing a problem with no neutral checker or in an excluded field",
+  "type": "code",
+  "priority": "high",
+  "domain": [
+    "software",
+    "hard-problems",
+    "verification",
+    "licensing"
+  ],
+  "riskTier": "high",
+  "deliverable": "pr",
+  "tokenEstimate": "medium",
+  "context": "Hard problems are ATLTUAE's main line (PLAN.md, 'Hard problems'), and milestone H0 builds the frame that every problem goes through. A problem enters the list only when all seven admission rules of the plan hold and a person approves. A bypass here would let in a problem that only a model's opinion decides, or one built on closed sources, so this is safety-critical.",
+  "objective": "Implement the admission check as one command over a problem folder: it tests each of the plan's seven rules against the record, names every rule that fails, and never admits a problem without a person's recorded approval.",
+  "acceptanceCriteria": [
+    "AC-H01: A problem with no neutral checker is refused admission, and so is one whose only checker is a model's opinion or our own judgement. Evidence: a test of the admission check for each",
+    "AC-H08: An excluded field is refused. Evidence: a test of the admission check with one problem from each excluded field: health, climate and environment, civic and law, language and culture",
+    "A test per remaining rule: a statement we wrote ourselves; a source with no open licence recorded; an answer meant for another project with no recorded policy reading; no record of what was searched and when",
+    "A problem in the fields of admission rule 5 with no named expert is listed as documented only, not admitted",
+    "Work kept here is refused when an input's licence is not one an MIT repository may build on; a problem that fits none of kept here, sent or reported is not admitted",
+    "A record that passes every rule but has no person's approval is reported as ready for approval, not admitted; a rule whose field is missing or unreadable fails",
+    "A refused candidate is written to the ledger with the reason",
+    "Tests pass in CI; commits are DCO signed-off"
+  ],
+  "resources": [
+    "PLAN.md",
+    "packages/core/problems/record",
+    "packages/core/problems/ledger"
+  ],
+  "output": "packages/core/problems/admission",
+  "outputLicense": "MIT",
+  "provenance": "generated",
+  "after": [
+    "atltuae-problem-ledger-027"
+  ]
+}
