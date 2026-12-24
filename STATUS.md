@@ -6,15 +6,15 @@ Generated from this repository's task files and the deed receipts on the host th
 
 | State | Tasks |
 | --- | --- |
-| open | 180 |
+| open | 179 |
 | in progress | 0 |
 | review | 0 |
-| done | 5 |
+| done | 6 |
 | delivered | 0 |
 
 This project is done when: synthesis with a public coverage ledger** that an **independent party can re-derive** and that a **real audience or partner uses or builds on** — produced by a loop that demonstrably never concluded prematurely, never exceeded budget, and never ingested a closed source. \(Adoption
 
-receipts: 7 on this host
+receipts: 9 on this host
 
 ## Blockers
 
@@ -26,11 +26,13 @@ PLAN.md could not be read: milestones not shown
 
 ## Last sync
 
-2026-12-24T20:24:04Z (UTC), by hee-lee-oss complete
+2026-12-24T20:37:28Z (UTC), by hee-lee-oss complete
 
 ## Links
 
 - atltuae-batch-ca-t2-k10-v3: PR https://github.com/HeeLeeOss/atltuae/pull/15
+- atltuae-batch-ca-t2-k20-v3: PR https://github.com/HeeLeeOss/atltuae/pull/17
+- atltuae-batch-ca-t2-k6-v4: PR https://github.com/HeeLeeOss/atltuae/pull/18
 - atltuae-ledger-005: PR https://github.com/HeeLeeOss/atltuae/pull/12
 - atltuae-repo-002: PR https://github.com/HeeLeeOss/atltuae/pull/4
 - atltuae-seed-001: PR https://github.com/HeeLeeOss/atltuae/pull/8
