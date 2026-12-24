@@ -1,0 +1,6 @@
+problem: ramsey-witnesses
+s: 4
+t: 4
+vertices: 18
+
+QzlXWmJpZDeJEJbDgp\EJsWk???

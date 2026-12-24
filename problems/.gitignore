@@ -1,0 +1,3 @@
+# Bytecode from running the checkers and their tests is never committed.
+__pycache__/
+*.pyc

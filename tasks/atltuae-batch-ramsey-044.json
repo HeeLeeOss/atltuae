@@ -1,0 +1,40 @@
+{
+  "project": "atltuae",
+  "lane": "donated",
+  "urgent": false,
+  "status": "open",
+  "requestor": "TO BE SECURED",
+  "verifiedNeed": false,
+  "id": "atltuae-batch-ramsey-044",
+  "title": "Batch problem: witness graphs for lower bounds on two-colour Ramsey numbers",
+  "type": "research",
+  "priority": "medium",
+  "domain": [
+    "hard-problems",
+    "mathematics",
+    "verification"
+  ],
+  "riskTier": "medium",
+  "deliverable": "pr",
+  "tokenEstimate": "large",
+  "context": "One of the independent problems of the batch in docs/problem-batch.md, worked by an unattended agent in the platform's sandbox (no network; Python 3 and git) while nobody can merge. The problem record is problems/ramsey-witnesses/PROBLEM.md: the statement, its source and licence, what the checker decides and what counts as progress. The checker problems/ramsey-witnesses/check.py is the only judge; it is pinned on the default branch, and a person re-runs it there before anything is called a result. This task waits for no other task and writes only inside problems/ramsey-witnesses/work/, so it cannot collide with the other batch problems. It runs before milestone H0 exists, under the proposed amendment in docs/problem-batch.md.",
+  "objective": "Search for graphs with no clique of size s and no independent set of size t, one result file per pair (s, t), each larger graph proving a larger lower bound for R(s, t). Keep searching until the run's cap: after every new passing result, commit it and continue. Leave every result as a file the checker can judge, and leave work/NOTES.md so that a later run can resume.",
+  "acceptanceCriteria": [
+    "Every file in problems/ramsey-witnesses/work/results/ makes `python -I -B problems/ramsey-witnesses/check.py <file>` exit 0 with one line beginning `PASS ramsey-witnesses `, and the pull request quotes each such line verbatim",
+    "`python -I -B -m unittest discover -s problems/ramsey-witnesses` passes, run on the pull request's head and reported in the pull request",
+    "The diff changes nothing outside problems/ramsey-witnesses/work/; PROBLEM.md, check.py, test_check.py and examples/ are byte-identical to the default branch",
+    "work/NOTES.md opens with a current resume point (instance, checkpoint file in work/state/, the command that continues) and lists what was tried, for how long, and what it gave; each passing result was committed when it was found, so a run cut off at any time keeps it",
+    "Search code is in work/search/ and uses the Python standard library only; checkpoints in work/state/ are under 5 MB each; no __pycache__ or other generated files are committed",
+    "Neither the pull request nor the notes call any result new, a record, solved or open; comparison with published values is left to a person, and nothing is sent outside this repository",
+    "The pull request says it was AI-assisted and that it is not to be merged until a person has re-run the checker from the default branch's copy (docs/problem-batch.md, How a person verifies)",
+    "If no result passes, what was tried is left in work/NOTES.md and this task is not done"
+  ],
+  "resources": [
+    "docs/problem-batch.md",
+    "problems/ramsey-witnesses/PROBLEM.md",
+    "problems/ramsey-witnesses/check.py"
+  ],
+  "output": "problems/ramsey-witnesses/work/",
+  "outputLicense": "MIT",
+  "provenance": "generated"
+}
