@@ -3,18 +3,24 @@
 Run this file from an up-to-date, clean checkout of the DEFAULT branch. Never
 run the copy in a pull request, and never run anything else from one.
 
+    python -I -B problems/verify_all.py --pull-request <n> --expect <full commit> [--timeout S]
+        Judges the result files that pull request <n> changes since it left
+        the default branch. --expect is its head commit in full, as its page
+        shows it. The remote is asked now for the head of pull request <n>;
+        any other commit, a shortened one or an unknown number is refused.
+        Fetch it first: git fetch origin pull/<n>/head.
+
     python -I -B problems/verify_all.py <commit or ref> --expect <full commit> [--timeout S]
-        Judges the result files that commit changes since it left the default
-        branch. <commit or ref> is what was fetched, usually FETCH_HEAD, and
-        --expect is the pull request's head commit in full, as its page shows
-        it; a mismatch or a shortened commit is refused.
+        The same for a fetched commit or ref, such as FETCH_HEAD, without
+        checking which pull request it belongs to. A mismatch is refused.
 
     python -I -B problems/verify_all.py --self-test
         Runs each checker's own tests, by naming each test file (no discovery).
 
 The results are read from git's objects for that one commit, never from files
 in any folder, so an uncommitted file or a folder left from another pull
-request cannot be judged. The commit is named on the first and the last line.
+request cannot be judged. The commit, and the pull request when a number was
+given, are named on the first and the last line.
 
 It asks the remote `origin` now which commit its default branch is at, and
 refuses (exit 2) when it cannot ask, when this checkout is not at exactly that
@@ -116,6 +122,19 @@ def remote_default_branch(top):
     if not branch or not commit:
         raise Refused("cannot ask the remote %s where its default branch is; offline is not a pass" % shown)
     return branch, commit, shown
+
+
+def remote_pull_request(top, number):
+    """The head commit of a pull request, asked of the remote now."""
+    ref = "refs/pull/%s/head" % number
+    out = git(top, "ls-remote", "origin", ref)
+    if out is None:
+        raise Refused("cannot ask the remote for pull request %s; offline is not a pass" % number)
+    for line in text(out).split("\n"):
+        value, _, name = line.partition("\t")
+        if name == ref and COMMIT.fullmatch(value):
+            return value
+    raise Refused("the remote has no pull request %s" % number)
 
 
 def is_work(parts):
@@ -222,7 +241,7 @@ def classify(parts, known):
     return "other"
 
 
-def collect(base, commit, known, unexpected):
+def collect(base, commit, judged, known, unexpected):
     """(problem, instance, object) of each result file the commit changes since it left `base`.
 
     Returns (exit code, []) after saying why when the run ends without judging any.
@@ -256,16 +275,16 @@ def collect(base, commit, known, unexpected):
         print("FAILED: a results pull request may change only problems/<id>/work/<instance>/, but this one also changes:")
         for path in other:
             print("  " + safe(path))
-        print("commit %s: NOTHING WAS JUDGED" % commit)
+        print("%s: NOTHING WAS JUDGED" % judged)
         return 1, []
     if not work:
         print("not a results pull request: it changes nothing under problems/<id>/work/. It changes:")
         for path in other:
             print("  " + safe(path))
-        print("commit %s: NOTHING WAS JUDGED, and the changed files were not tested: a person reviews them" % commit)
+        print("%s: NOTHING WAS JUDGED, and the changed files were not tested: a person reviews them" % judged)
         return 0, []
     if not collected and not unexpected:
-        print("commit %s: NOTHING WAS JUDGED. It changes notes, search code or state, and no result file" % commit)
+        print("%s: NOTHING WAS JUDGED. It changes notes, search code or state, and no result file" % judged)
         return 0, []
     return None, sorted(collected)
 
@@ -355,22 +374,32 @@ def main(argv):
         del args[at : at + 2]
     if args == ["--self-test"]:
         return self_test(max(timeout, 600.0))
+    number = args.pop(1) if len(args) == 4 and args[0] == "--pull-request" else None
     if len(args) != 3 or args[1] != "--expect":
-        print("\n\n".join(__doc__.strip().split("\n\n")[1:4]))
+        print("\n\n".join(__doc__.strip().split("\n\n")[1:5]))
         return 2
     revision, _, commit = args
+    judged = "commit " + commit if number is None else "pull request %s, commit %s" % (safe(number), commit)
+    top = os.path.dirname(ROOT)
     unexpected = []
     try:
         if not COMMIT.fullmatch(commit):
             raise Refused("--expect needs the pull request's full commit, 40 (or 64) lowercase hexadecimal digits")
-        print("judging commit %s" % commit)
+        if number is not None and not re.fullmatch(r"[1-9][0-9]{0,8}", number):
+            raise Refused("--pull-request needs a number")
+        print("judging " + judged)
         base = require_default_branch()
-        found = None if revision.startswith("-") else commit_of(os.path.dirname(ROOT), revision)
+        if number is not None:
+            head = remote_pull_request(top, number)
+            if head != commit:
+                raise Refused("pull request %s is at commit %s, not the expected one" % (number, head))
+            revision = commit
+        found = None if revision.startswith("-") else commit_of(top, revision)
         if found is None:
             raise Refused("no such commit here: %s. Fetch the pull request first" % safe(revision))
         if found != commit:
             raise Refused("%s is commit %s, not the expected one. Fetch the pull request again" % (safe(revision), found))
-        status, collected = collect(base, commit, problems(), unexpected)
+        status, collected = collect(base, commit, judged, problems(), unexpected)
         for path in unexpected:
             print("UNEXPECTED %s: not judged; see the allowed paths in problems/verify_all.py" % safe(path))
         if status is not None:
@@ -382,10 +411,10 @@ def main(argv):
     if counts["VALID-BELOW"]:
         print("VALID-BELOW is not a pass: the file is valid but does not reach the recorded value")
     print(
-        "commit %s: judged %d of %d: %d PASS (%d IMPROVES, %d MATCHES, %d REACHES), %d VALID-BELOW, %d FAIL, "
+        "%s: judged %d of %d: %d PASS (%d IMPROVES, %d MATCHES, %d REACHES), %d VALID-BELOW, %d FAIL, "
         "%d ERROR, %d NOT JUDGED, %d UNEXPECTED"
         % (
-            commit,
+            judged,
             len(collected) - counts["NOT JUDGED"],
             len(collected),
             counts["PASS"],
