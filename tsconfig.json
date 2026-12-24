@@ -1,4 +1,8 @@
 {
   "files": [],
-  "references": [{ "path": "packages/core" }, { "path": "adapters/anthropic" }]
+  "references": [
+    { "path": "packages/core" },
+    { "path": "packages/core/ledger" },
+    { "path": "adapters/anthropic" }
+  ]
 }
