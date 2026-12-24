@@ -1,0 +1,4 @@
+settings: order=5 twist=0 steps=300000 hot=0.7 cold=0.12
+next seed: 20
+seconds: 8.3
+cost x runs: 0x2 3x11 4x5 5x2
