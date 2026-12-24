@@ -1,10 +1,11 @@
 # Judges the result files of a pull request with the DEFAULT branch's checkers.
 #
-# The default branch is checked out into base/ and the pull request into head/.
-# base/problems/verify_all.py lists what the pull request changes, copies its
-# result files out of head/ and runs base/'s check.py on the copies. Nothing
-# from head/ is imported or executed. `pull_request` (not
-# `pull_request_target`), read-only token, no secrets, no credentials kept.
+# Only the default branch is checked out. The pull request's head commit is
+# fetched as git objects and never written to disk as files:
+# problems/verify_all.py reads the result files out of that commit and runs the
+# default branch's check.py on them. Nothing from the pull request is imported
+# or executed. `pull_request` (not `pull_request_target`), read-only token, no
+# secrets, no credentials kept.
 #
 # On `pull_request`, GitHub runs the pull request's own copy of this file, so a
 # change to this file can switch the check off: a person reads any such change.
@@ -30,26 +31,25 @@ jobs:
         with:
           ref: main
           path: base
-          persist-credentials: false
-      - name: Check out the pull request (read as data only)
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          path: head
           fetch-depth: 0 # to list what the pull request changes since it left main
           persist-credentials: false
       - name: Nothing can be judged yet (main has no checkers)
         if: hashFiles('base/problems/verify_all.py') == ''
         run: |
           echo "::warning::NOTHING WAS JUDGED. main has no problems/verify_all.py, so this job tested no checker and no result. A green mark here means nothing: a person reviews this pull request."
-      - name: Test main's checkers, records, task files and verify_all.py (not the pull request's)
+      # First, so that main has little time to move on; if it does, this refuses: run the job again.
+      - name: Judge the pull request's head commit with main's checkers
         if: hashFiles('base/problems/verify_all.py') != ''
+        working-directory: ${{ runner.temp }}
+        env:
+          HEAD_COMMIT: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git -C "$GITHUB_WORKSPACE/base" fetch --no-tags origin "$HEAD_COMMIT"
+          python3 -I -B "$GITHUB_WORKSPACE/base/problems/verify_all.py" FETCH_HEAD --expect "$HEAD_COMMIT"
+      - name: Test main's checkers, records, task files and verify_all.py (not the pull request's)
+        if: ${{ !cancelled() && hashFiles('base/problems/verify_all.py') != '' }}
         working-directory: ${{ runner.temp }}
         run: |
           python3 -I -B "$GITHUB_WORKSPACE/base/problems/verify_all.py" --self-test
           python3 -I -B "$GITHUB_WORKSPACE/base/problems/test_batch.py"
           python3 -I -B "$GITHUB_WORKSPACE/base/problems/test_verify_all.py"
-      - name: Judge the pull request's result files with main's checkers
-        if: hashFiles('base/problems/verify_all.py') != ''
-        working-directory: ${{ runner.temp }}
-        run: python3 -I -B "$GITHUB_WORKSPACE/base/problems/verify_all.py" "$GITHUB_WORKSPACE/head" --pull-request

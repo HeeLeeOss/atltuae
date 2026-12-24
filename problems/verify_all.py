@@ -1,49 +1,46 @@
-"""Judge a result branch with the default branch's checkers, without running anything from it.
+"""Judge a pull request's results with the default branch's checkers, reading them from git.
 
-Run this file from a checkout of the DEFAULT branch. Never run the copy in a
-result branch, and never run anything else from a result branch.
+Run this file from an up-to-date, clean checkout of the DEFAULT branch. Never
+run the copy in a pull request, and never run anything else from one.
+
+    python -I -B problems/verify_all.py <commit or ref> --expect <full commit> [--timeout S]
+        Judges the result files that commit changes since it left the default
+        branch. <commit or ref> is what was fetched, usually FETCH_HEAD, and
+        --expect is the pull request's head commit in full, as its page shows
+        it; a mismatch or a shortened commit is refused.
 
     python -I -B problems/verify_all.py --self-test
         Runs each checker's own tests, by naming each test file (no discovery).
 
-    python -I -B problems/verify_all.py <result-branch-checkout> [--timeout S]
-        Judges every result file in the other checkout.
+The results are read from git's objects for that one commit, never from files
+in any folder, so an uncommitted file or a folder left from another pull
+request cannot be judged. The commit is named on the first and the last line.
 
-    python -I -B problems/verify_all.py --files <file> [<file> ...] [--timeout S]
-        Judges the named files; each path must end in
-        problems/<id>/work/<instance>/results/<instance>.txt.
+It asks the remote `origin` now which commit its default branch is at, and
+refuses (exit 2) when it cannot ask, when this checkout is not at exactly that
+commit, when the checkout is not clean, or when the bytes of any file of
+problems/ outside <id>/work/ differ from that commit's. The local name
+origin/main is not used, since it can be stale or rewritten.
 
-    python -I -B problems/verify_all.py <result-branch-checkout> --pull-request [--timeout S]
-        For CI: judges the result files that the checkout's HEAD changes since
-        it left origin/main. Fails when files under problems/<id>/work/ are
-        changed together with any other path. A pull request that changes no
-        work file is reported as not a results pull request.
-
-It prints first which checkout and commit supply the checkers and records, and
-which supply the results. It refuses (exit 2) unless every file of its own
-problems/ folder, apart from <id>/work/, is identical to origin/main's: the
-bytes on disk are hashed and compared with git's tree, so neither a local edit
-nor a commit on another branch can change a checker or a value to beat. It
-refuses to judge its own checkout. Run `git fetch origin` before it.
-
-Only files whose path is exactly problems/<id>/work/<instance>/results/<instance>.txt,
+Only paths that are exactly problems/<id>/work/<instance>/results/<instance>.txt,
 with <id> and <instance> named in this checkout's records, are judged. Each is
-copied into a fresh temporary folder and judged by this checkout's check.py in
+written into a fresh temporary folder and judged by this checkout's check.py in
 its own `python -I -B` process, by absolute path, from an empty working folder.
-Nothing from the other checkout is imported or executed; its files are only
-read as bytes. Under work/<instance>/ only NOTES.md, search/, state/ and that
-result file belong; anything else there, any result-like file elsewhere under
-problems/, and any link is UNEXPECTED and fails the run. A checker that runs
-past the timeout is NOT JUDGED. Every byte outside printable ASCII is escaped.
+Nothing from the commit is checked out, imported or executed. Under
+work/<instance>/ only NOTES.md, search/, state/ and that result file belong;
+anything else there, any result-like file elsewhere under problems/, any link
+and any deleted result is UNEXPECTED and fails the run. So does changing any
+other path together with files under work/. A checker that runs past the
+timeout is NOT JUDGED. Every byte outside printable ASCII is escaped.
 
-Exit 0: at least one result was judged and all passed (with --pull-request,
-also when there was no result to judge, which is said). Exit 3: nothing worse
-than VALID-BELOW, which is not a pass. Exit 1: anything else. Exit 2: refused.
-Standard library and git only.
+Exit 0: every changed result passed, or there was none, which is said. Exit 3:
+nothing worse than VALID-BELOW, which is not a pass. Exit 1: anything else.
+Exit 2: refused. Standard library and git only.
 """
 
 import hashlib
 import os
+import re
 import stat
 import subprocess
 import sys
@@ -52,7 +49,7 @@ import tempfile
 ROOT = os.path.dirname(os.path.abspath(__file__))
 MAX_BYTES = 8 * 1024 * 1024
 DEFAULT_TIMEOUT = 300.0
-MAIN = "refs/remotes/origin/main"
+COMMIT = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 
 
 class Refused(Exception):
@@ -85,6 +82,7 @@ def git(where, *args):
     if program is None:
         return None
     env = {key: value for key, value in os.environ.items() if not key.upper().startswith("GIT_")}
+    env["GIT_TERMINAL_PROMPT"] = "0"
     command = [program, "--no-replace-objects", "-c", "core.fsmonitor=false", "-c", "safe.bareRepository=explicit"]
     try:
         done = subprocess.run(command + ["-C", where] + list(args), capture_output=True, env=env, timeout=120)
@@ -98,9 +96,26 @@ def commit_of(where, name="HEAD"):
     return out.decode("ascii", "replace").strip() if out else None
 
 
-def described(where):
-    commit = commit_of(where)
-    return "%s at %s" % (safe(where), "commit " + commit if commit else "no commit (not a git checkout)")
+def text(raw):
+    return raw.decode("utf-8", "surrogateescape").strip()
+
+
+def remote_default_branch(top):
+    """(branch name, commit) of origin's default branch, asked of the remote now."""
+    url = git(top, "remote", "get-url", "origin")
+    if url is None:
+        raise Refused("no git, not a git checkout, or no remote named origin")
+    shown = safe(re.sub(r"//[^/@]*@", "//", text(url)))
+    branch = commit = None
+    for line in text(git(top, "ls-remote", "--symref", "origin", "HEAD") or b"").split("\n"):
+        value, _, name = line.partition("\t")
+        if name == "HEAD" and value.startswith("ref: refs/heads/"):
+            branch = safe(value[len("ref: refs/heads/") :])
+        elif name == "HEAD" and COMMIT.fullmatch(value):
+            commit = value
+    if not branch or not commit:
+        raise Refused("cannot ask the remote %s where its default branch is; offline is not a pass" % shown)
+    return branch, commit, shown
 
 
 def is_work(parts):
@@ -108,19 +123,29 @@ def is_work(parts):
     return len(parts) > 2 and parts[1] == "work"
 
 
+def same_path(a, b):
+    a, b = (os.path.normcase(os.path.realpath(path)) for path in (a, b))
+    return a == b
+
+
 def require_default_branch():
-    """Refuse unless this problems/ folder is origin/main's; return that commit."""
-    commit = commit_of(ROOT, MAIN)
-    if commit is None:
-        raise Refused("cannot tell whether these checkers are origin/main's: no git, or no origin/main here")
-    top = git(ROOT, "rev-parse", "--show-toplevel")
-    if top is None or os.path.normcase(os.path.realpath(top.decode("utf-8", "replace").strip())) != os.path.normcase(
-        os.path.realpath(os.path.dirname(ROOT))
-    ):
+    """Refuse unless this checkout is the remote's default branch as it is now; return its commit."""
+    top = os.path.dirname(ROOT)
+    branch, commit, url = remote_default_branch(top)
+    here = commit_of(top)
+    if here != commit:
+        raise Refused(
+            "this checkout is at commit %s, but the remote's %s is at commit %s (%s). Update it" % (here, branch, commit, url)
+        )
+    shown = git(top, "rev-parse", "--show-toplevel")
+    if shown is None or not same_path(text(shown), top):
         raise Refused("this file is not in the problems/ folder at the top of a git checkout")
-    listing = git(os.path.dirname(ROOT), "ls-tree", "-r", "-z", commit, "problems/")
+    status = git(top, "status", "--porcelain", "--untracked-files=all")
+    if status is None or status.strip():
+        raise Refused("this checkout is not clean (see git status)")
+    listing = git(top, "ls-tree", "-r", "-z", commit, "problems/")
     if not listing:
-        raise Refused("origin/main at commit %s has no problems/ folder" % commit)
+        raise Refused("the default branch at commit %s has no problems/ folder" % commit)
     wanted = {}
     for entry in listing.split(b"\0"):
         if entry:
@@ -152,9 +177,10 @@ def require_default_branch():
     if different:
         shown = ", ".join("problems/" + safe(name) for name in sorted(different)[:5])
         raise Refused(
-            "%d file(s) of this checkout's problems/ differ from origin/main at commit %s: %s. "
-            "Judge from a clean checkout of the default branch" % (len(different), commit, shown)
+            "%d file(s) of this checkout's problems/ differ from commit %s: %s" % (len(different), commit, shown)
         )
+    print("checkers and records from: %s, commit %s" % (safe(top), commit))
+    print("  which is the remote's %s, asked now: %s" % (branch, url))
     return commit
 
 
@@ -196,107 +222,79 @@ def classify(parts, known):
     return "other"
 
 
-def has_link(top, parts):
-    path = top
-    for part in parts:
-        path = os.path.join(path, part)
-        if is_link(path):
-            return True
-    return False
+def collect(base, commit, known, unexpected):
+    """(problem, instance, object) of each result file the commit changes since it left `base`.
 
-
-def collect_from_checkout(checkout, known, unexpected):
-    base = os.path.join(checkout, "problems")
-    if is_link(base):
-        raise Refused("the result checkout's problems/ is a link")
-    collected = []
-    for where, dirs, files in os.walk(base, followlinks=False):
-        for name in list(dirs):
-            path = os.path.join(where, name)
-            if is_link(path):
-                unexpected.append(os.path.relpath(path, checkout))
-                dirs.remove(name)
-        for name in files:
-            path = os.path.join(where, name)
-            parts = os.path.relpath(path, base).replace("\\", "/").split("/")
-            kind = classify(parts, known)
-            if kind == "unexpected" or is_link(path):
-                unexpected.append(os.path.relpath(path, checkout))
-            elif kind == "result":
-                collected.append((parts[0], parts[2], path))
-    return sorted(collected)
-
-
-def collect_from_files(paths, known, unexpected):
-    collected = []
-    for path in paths:
-        parts = path.replace("\\", "/").split("/")
-        top = os.path.dirname(path)
-        for _ in range(5):
-            top = os.path.dirname(top)
-        good = len(parts) > 6 and parts[-6] == "problems" and classify(parts[-5:], known) == "result"
-        if not good or has_link(top, parts[-6:]) or not os.path.isfile(path):
-            unexpected.append(path)
-        else:
-            collected.append((parts[-5], parts[-3], path))
-    return sorted(set(collected))
-
-
-def collect_from_pull_request(checkout, known, unexpected):
-    """The changed result files, or None (after saying why) when the run ends without judging any."""
-    if is_link(os.path.join(checkout, "problems")):
-        raise Refused("the result checkout's problems/ is a link")
-    base = commit_of(checkout, MAIN)
-    out = base and git(checkout, "diff", "--name-only", "--no-renames", "--no-ext-diff", "-z", base + "...HEAD")
+    Returns (exit code, []) after saying why when the run ends without judging any.
+    """
+    top = os.path.dirname(ROOT)
+    start = git(top, "merge-base", base, commit)
+    out = start and git(top, "diff-tree", "-r", "-z", "--raw", "--no-abbrev", "--no-renames", text(start), commit)
     if out is None:
-        raise Refused("cannot list what the pull request changes (needs git, origin/main and their shared history)")
-    changed = [name.decode("utf-8", "surrogateescape") for name in out.split(b"\0") if name]
-    print("the pull request changes %d file(s) since it left origin/main at commit %s" % (len(changed), base))
+        raise Refused("commit %s and the default branch share no history here (is this a shallow clone?)" % commit)
+    fields = out.split(b"\0")
+    changed = [(fields[i].decode("ascii").split(" "), fields[i + 1]) for i in range(0, len(fields) - 1, 2)]
+    if not changed:
+        raise Refused("commit %s changes nothing that the default branch does not have" % commit)
+    print("it changes %d file(s) since it left the default branch at commit %s" % (len(changed), text(start)))
     collected, work, other = [], [], []
-    for name in changed:
-        parts = name.split("/")
+    for (_, mode, _, name, _), raw in changed:
+        path = raw.decode("utf-8", "surrogateescape")
+        parts = path.split("/")
         kind = classify(parts[1:], known) if len(parts) > 1 and parts[0].lower() == "problems" else "other"
-        path = os.path.join(checkout, *parts)
         if kind == "other":
-            other.append(name)
+            other.append(path)
             continue
-        work.append(name)
-        if kind == "unexpected" or parts[0] != "problems" or has_link(checkout, parts):
-            unexpected.append(name)
+        work.append(path)
+        if kind == "result" and mode == "000000":
+            unexpected.append(path + " (deleted)")
+        elif kind == "unexpected" or parts[0] != "problems" or mode not in ("100644", "100755", "000000"):
+            unexpected.append(path)
         elif kind == "result":
-            if os.path.isfile(path):
-                collected.append((parts[1], parts[3], path))
-            else:
-                unexpected.append(name + " (deleted)")
+            collected.append((parts[1], parts[3], name))
     if work and other:
         print("FAILED: a results pull request may change only problems/<id>/work/<instance>/, but this one also changes:")
-        for name in other:
-            print("  " + safe(name))
+        for path in other:
+            print("  " + safe(path))
+        print("commit %s: NOTHING WAS JUDGED" % commit)
         return 1, []
     if not work:
         print("not a results pull request: it changes nothing under problems/<id>/work/. It changes:")
-        for name in other:
-            print("  " + safe(name))
-        print("NOTHING WAS JUDGED, and the changed files themselves were not tested here: a person reviews them")
+        for path in other:
+            print("  " + safe(path))
+        print("commit %s: NOTHING WAS JUDGED, and the changed files were not tested: a person reviews them" % commit)
         return 0, []
     if not collected and not unexpected:
-        print("NOTHING WAS JUDGED: the pull request changes notes, search code or state, and no result file")
+        print("commit %s: NOTHING WAS JUDGED. It changes notes, search code or state, and no result file" % commit)
         return 0, []
     return None, sorted(collected)
 
 
+def read_object(name):
+    """The bytes of a git object, checked against its name; None when larger than the limit."""
+    top = os.path.dirname(ROOT)
+    size = git(top, "cat-file", "-s", name)
+    if size is None:
+        raise Refused("git object %s cannot be read" % name)
+    if int(size) > MAX_BYTES:
+        return None
+    data = git(top, "cat-file", "blob", name)
+    if data is None or blob(data, name) != name:
+        raise Refused("git object %s cannot be read, or is not what its name says" % name)
+    return data
+
+
 def judge(collected, timeout):
-    """Copy each result into a fresh folder and run this checkout's checker on the copy."""
+    """Write each result into a fresh folder and run this checkout's checker on it."""
     counts = dict.fromkeys(("PASS", "VALID-BELOW", "FAIL", "ERROR", "NOT JUDGED"), 0)
     kinds = dict.fromkeys(("IMPROVES", "MATCHES", "REACHES"), 0)
     with tempfile.TemporaryDirectory() as scratch:
         neutral = os.path.join(scratch, "cwd")
         os.mkdir(neutral)
-        for number, (problem, instance, path) in enumerate(collected):
+        for number, (problem, instance, name) in enumerate(collected):
             label = "%s %s" % (problem, instance)
-            with open(path, "rb") as handle:
-                data = handle.read(MAX_BYTES + 1)
-            if len(data) > MAX_BYTES:
+            data = read_object(name)
+            if data is None:
                 print("NOT JUDGED %s: larger than 8 MiB" % label)
                 counts["NOT JUDGED"] += 1
                 continue
@@ -331,7 +329,7 @@ def judge(collected, timeout):
 
 def self_test(timeout):
     failures = 0
-    print("self-test of the checkers from: %s (nothing is judged)" % described(os.path.dirname(ROOT)))
+    print("self-test of the checkers in %s (nothing is judged)" % safe(ROOT))
     with tempfile.TemporaryDirectory() as neutral:
         for problem in problems():
             test = os.path.join(ROOT, problem, "test_check.py")
@@ -348,12 +346,6 @@ def self_test(timeout):
     return 0 if failures == 0 else 1
 
 
-def refuse_own_checkout(own, other):
-    a, b = (os.path.normcase(os.path.realpath(path)) for path in (own, other))
-    if a == b or a.startswith(b.rstrip(os.sep) + os.sep) or b.startswith(a.rstrip(os.sep) + os.sep):
-        raise Refused("the results are in the checkout this file runs from; check the branch out in a separate folder")
-
-
 def main(argv):
     args = list(argv[1:])
     timeout = DEFAULT_TIMEOUT
@@ -361,48 +353,39 @@ def main(argv):
         at = args.index("--timeout")
         timeout = float(args[at + 1])
         del args[at : at + 2]
-    pull_request = "--pull-request" in args
-    if pull_request:
-        args.remove("--pull-request")
-    if args == ["--self-test"] and not pull_request:
+    if args == ["--self-test"]:
         return self_test(max(timeout, 600.0))
-    files = [os.path.abspath(path) for path in args[1:]] if args[:1] == ["--files"] and not pull_request else []
-    if not files and not (len(args) == 1 and os.path.isdir(args[0])):
-        print("\n\n".join(__doc__.strip().split("\n\n")[1:6]))
+    if len(args) != 3 or args[1] != "--expect":
+        print("\n\n".join(__doc__.strip().split("\n\n")[1:4]))
         return 2
-    own = os.path.dirname(ROOT)
-    print("checkers and records from: %s" % described(own))
+    revision, _, commit = args
     unexpected = []
-    status = None
     try:
-        if files:
-            for folder in sorted({os.path.dirname(path) for path in files}):
-                print("results from: %s" % described(folder))
-        else:
-            checkout = os.path.realpath(args[0])
-            print("results from: %s" % described(checkout))
-        for path in files or [checkout]:
-            refuse_own_checkout(own, path)
-        print("problems/ here (apart from work/) is identical to origin/main at commit %s" % require_default_branch())
-        known = problems()
-        if files:
-            collected = collect_from_files(files, known, unexpected)
-        elif pull_request:
-            status, collected = collect_from_pull_request(checkout, known, unexpected)
-        else:
-            collected = collect_from_checkout(checkout, known, unexpected)
+        if not COMMIT.fullmatch(commit):
+            raise Refused("--expect needs the pull request's full commit, 40 (or 64) lowercase hexadecimal digits")
+        print("judging commit %s" % commit)
+        base = require_default_branch()
+        found = None if revision.startswith("-") else commit_of(os.path.dirname(ROOT), revision)
+        if found is None:
+            raise Refused("no such commit here: %s. Fetch the pull request first" % safe(revision))
+        if found != commit:
+            raise Refused("%s is commit %s, not the expected one. Fetch the pull request again" % (safe(revision), found))
+        status, collected = collect(base, commit, problems(), unexpected)
+        for path in unexpected:
+            print("UNEXPECTED %s: not judged; see the allowed paths in problems/verify_all.py" % safe(path))
+        if status is not None:
+            return status
+        counts, kinds = judge(collected, timeout)
     except Refused as reason:
-        print("REFUSED: %s. Nothing was judged" % reason)
+        print("REFUSED: %s. Nothing is certified" % reason)
         return 2
-    for path in unexpected:
-        print("UNEXPECTED %s: not judged; see the allowed paths in problems/verify_all.py" % safe(path))
-    if status is not None:
-        return status
-    counts, kinds = judge(collected, timeout)
+    if counts["VALID-BELOW"]:
+        print("VALID-BELOW is not a pass: the file is valid but does not reach the recorded value")
     print(
-        "judged %d of %d: %d PASS (%d IMPROVES, %d MATCHES, %d REACHES), %d VALID-BELOW, %d FAIL, %d ERROR, "
-        "%d NOT JUDGED, %d UNEXPECTED"
+        "commit %s: judged %d of %d: %d PASS (%d IMPROVES, %d MATCHES, %d REACHES), %d VALID-BELOW, %d FAIL, "
+        "%d ERROR, %d NOT JUDGED, %d UNEXPECTED"
         % (
+            commit,
             len(collected) - counts["NOT JUDGED"],
             len(collected),
             counts["PASS"],
@@ -416,15 +399,9 @@ def main(argv):
             len(unexpected),
         )
     )
-    if not collected:
-        print("nothing was judged")
+    if not collected or unexpected or counts["FAIL"] or counts["ERROR"] or counts["NOT JUDGED"]:
         return 1
-    if unexpected or counts["FAIL"] or counts["ERROR"] or counts["NOT JUDGED"]:
-        return 1
-    if counts["VALID-BELOW"]:
-        print("VALID-BELOW is not a pass: the file is valid but does not reach the recorded value")
-        return 3
-    return 0
+    return 3 if counts["VALID-BELOW"] else 0
 
 
 if __name__ == "__main__":

@@ -50,7 +50,7 @@ are in each problem's `instances.tsv`. The statements, sources and licences are 
 ```
 problems/
   .gitignore          keeps __pycache__ and *.pyc out of commits
-  verify_all.py       judges a result branch with this checkout's checkers (for the person, and CI)
+  verify_all.py       judges a pull request's commit with the default branch's checkers (for the person, and CI)
   test_verify_all.py  shows verify_all.py runs nothing from the branch and refuses changed checkers
   make_tasks.py       writes one task file per instance from the records
   test_batch.py       records well formed, no statement left unfilled, tasks equal the generator's
@@ -168,10 +168,10 @@ Every checker:
 both run the **default branch's** `problems/verify_all.py`, which reads the result branch only as
 bytes.
 
-**CI** (`.github/workflows/problems.yml`, on `pull_request`): checks out `main` into `base/` and the
-pull request into `head/`, without credentials; tests `main`'s own checkers, records, task files and
-`verify_all.py`; then runs `base/problems/verify_all.py head --pull-request`, which lists what the
-pull request changes and:
+**CI** (`.github/workflows/problems.yml`, on `pull_request`): checks out `main` only, without
+credentials, and fetches the pull request's head commit as git objects, never as files. It runs
+`problems/verify_all.py FETCH_HEAD --expect <head commit>`, then the tests of `main`'s own checkers,
+records, task files and `verify_all.py`. By what the pull request changes:
 
 | The pull request changes | CI |
 |---|---|
@@ -189,42 +189,54 @@ warns that nothing was judged and that its green mark means nothing.
 GitHub runs the pull request's own copy of the workflow, so a pull request that edits it can make
 the check do nothing and still show green. CI cannot guard against that.
 
-**The person**, for each batch pull request, from a clean checkout of the default branch:
+**The person**, for each batch pull request, in a clean checkout of the default branch. Copy the
+full head commit from the pull request's page (its last commit):
 
-1. `git diff --stat origin/main...<branch>` lists only `problems/<id>/work/<instance>/` paths.
-2. `git fetch origin`, then check the branch out into a **separate** folder (for example
-   `git worktree add ../judge <branch>`); do not run anything in it.
-3. From the default branch's checkout: `python -I -B problems/verify_all.py --self-test`, then
-   `python -I -B problems/verify_all.py ../judge --pull-request`. Its first lines name the checkout
-   and commit that supplied the checkers and records, and those of the results: read them. Then
-   comes one line per result, any `UNEXPECTED` file, and `judged N of M: ...`. Exit 0 means every
-   judged result passed, or that it says nothing was judged; 3 means nothing worse than
-   VALID-BELOW; 1 means a FAIL, ERROR, NOT JUDGED or UNEXPECTED file, or a mixed pull request; 2
-   means it refused. Without `--pull-request` it judges every result in the folder, and judging
-   none is exit 1.
-4. For `IMPROVES`, compare with the current published value (it may have moved since the record
-   was written). A result is published as improved only after a second person repeats step 3 on a
-   clean machine, and anything sent to a table's maintainer follows the guest rules (consent first,
-   their policy read and recorded, nothing to destinations that ban AI-generated contributions).
-5. Merge, or close with the reason. Merging records the result; it does not publish it.
+```
+git switch main
+git pull --ff-only origin main
+git fetch origin pull/<number>/head
+python -I -B problems/verify_all.py FETCH_HEAD --expect <full head commit>
+```
 
-`verify_all.py` **refuses** (exit 2) unless every file in its own `problems/`, apart from `work/`, is
-identical to `origin/main`'s at the commit it names. It hashes the bytes on disk and compares them
-with git's tree, so a lowered value in `instances.tsv` or an edited checker is refused whether or
-not it is committed; it also refuses when it cannot tell (no git, no `origin/main`), and when the
-results are inside its own checkout. Changes elsewhere in the checkout do not matter to it. It
-cannot protect against running a result branch's own *edited copy of `verify_all.py`*, which could
+That is the whole check: the pull request is never checked out. The first line and the last name the
+commit that was judged. Exit 0 means every changed result passed, or that the output says
+`NOTHING WAS JUDGED`; 3 means nothing worse than VALID-BELOW; 1 means a FAIL, ERROR, NOT JUDGED or
+UNEXPECTED file, or work files changed together with anything else; 2 means it refused. Then:
+
+- For `IMPROVES`, compare with the current published value (it may have moved since the record was
+  written). A result is published as improved only after a second person repeats the check on a
+  clean machine, and anything sent to a table's maintainer follows the guest rules (consent first,
+  their policy read and recorded, nothing to destinations that ban AI-generated contributions).
+- Merge, or close with the reason. Merge only while the pull request's last commit is still the one
+  judged (`gh pr merge --match-head-commit <full head commit>` enforces it). Merging records the
+  result; it does not publish it.
+
+`verify_all.py` reads results **from git's objects for that one commit**, never from files in a
+folder, so an uncommitted file, or what an earlier pull request left behind, cannot be judged. It
+**refuses** (exit 2) when:
+
+- `--expect` is not a full commit, or is not the commit that was fetched;
+- it cannot ask the remote `origin` now where its default branch is (offline is a refusal);
+- this checkout is not at exactly that commit, or is not clean;
+- the bytes of any file in its `problems/`, apart from `work/`, differ from that commit's, even if
+  git was told to ignore the change.
+
+The local name `origin/main` is not used, because it can be stale or rewritten. The output shows the
+remote's address: read it, since a changed `origin` setting is the one thing it takes on trust. It
+cannot protect against running a pull request's own *edited copy of `verify_all.py`*, which could
 print anything: always start it from the default branch.
 
 It copies only files at exactly `problems/<id>/work/<instance>/results/<instance>.txt`
-with a known id and instance into a fresh temporary folder, runs each checker as `python -I -B
+with a known id and instance, as plain files in that commit, into a fresh temporary folder, runs each checker as `python -I -B
 <absolute path to the default branch's check.py> <copy>` from an empty working folder with a
 timeout (300 s; past it the result is NOT JUDGED), and escapes every byte outside printable ASCII
 in what it prints. `problems/test_verify_all.py` plants `sitecustomize.py`, `usercustomize.py`,
 `work/__init__.py`, `work/conftest.py`, `work/check.py`, `results/check.py`, `results/re.py`,
 `results/os.py` and branch copies of `check.py`, `test_check.py` and `verify_all.py`, each of which
-would leave a marker if run, and shows that none runs. It also replays a lowered value to beat,
-with `--files` and with the two folders swapped, and shows that both are refused.
+would leave a marker if run, and shows that none runs. It also replays a
+good file left uncommitted over a false committed result, a lowered value to beat behind a rewritten
+local `origin/main`, a stale checkout, a forgotten second fetch, and a wrong or shortened `--expect`.
 
 ## Proposed amendment to PLAN.md (for the owner to accept or refuse, line by line)
 
@@ -284,10 +296,11 @@ with `--files` and with the two folders swapped, and shows that both are refused
 | AC-B04 | Deleting any verdict check would be caught | The same suites: one disabled-check case per `# verdict` line |
 | AC-B05 | Each checker agrees with a separate naive method on random inputs | The same suites |
 | AC-B06 | Judging a branch never runs or imports anything from it | `python -I -B problems/test_verify_all.py`: no marker from 14 planted files |
-| AC-B06a | Checkers or values that differ from `origin/main`'s are never used | The same file: the lowered-value tests in both modes, and the changed, extra, missing and hidden file cases |
-| AC-B07 | Results in unexpected places, mismatched names, timeouts and empty branches do not pass | The same file's tests |
+| AC-B06a | Only checkers and values identical to the remote's default branch, asked at that moment, are used | The same file: the rewritten `origin/main`, stale checkout and unreachable remote tests, and the changed, extra, missing, hidden and ignored file cases |
+| AC-B06b | The verdict is about exactly the commit the person named, read from git | The same file: the uncommitted-file, `--expect`, forgotten-fetch and no-folder-mode tests |
+| AC-B07 | Results in unexpected places, mismatched names, timeouts, links and deletions do not pass | The same file's tests |
 | AC-B08 | Task files are one per instance, independent, `medium`, with calibration first, and equal the generator's output | `python -I -B problems/test_batch.py`; the platform's `validateTask` on all 145 files |
 | AC-B09 | No served problem has an unfilled statement; each records sources, licences and the retrieval date | `test_batch.py` (`test_no_served_problem_has_a_pending_statement`) |
 | AC-B10 | Each source's licence permits the use made of it here | **Not met by this draft**: the owner confirms CC BY 4.0 quotations and cited pages without a licence |
-| AC-B11 | CI judges a pull request's results with `main`'s checkers without running head code, fails mixed pull requests, and says when nothing was judged | The logic: the pull-request tests in `test_verify_all.py`. The workflow `.github/workflows/problems.yml` itself: **not yet run** on GitHub |
+| AC-B11 | CI judges a pull request's results with `main`'s checkers without running head code, fails mixed pull requests, and says when nothing was judged | The logic: `test_verify_all.py`. The workflow `.github/workflows/problems.yml` itself: **not yet run** on GitHub |
 | AC-B12 | An unattended launch works a batch task and leaves a judged result or an honest report | **Not shown**: no batch task has been run |
