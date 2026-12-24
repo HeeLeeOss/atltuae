@@ -15,7 +15,8 @@ impact record and its dating, and mare (basalt plain) volcanism.
 - **Sources:** 15 candidates with an open licence or public-domain basis were found, against a planning
   size of 12. **The licence evidence comes from web search results, not from opening each page**,
   because this environment blocked direct access. Each licence must be read at the source before
-  ingestion, as the licence gate already requires.
+  ingestion, as the licence gate already requires. The listed pages were checked afterwards: see
+  *Licence check of the listed sources* below, which **does not pass** the sufficiency test.
 
 `PLAN.md` set 2026-09-30 as the deadline for this choice, so it is late. No partner has asked for this
 domain (`verifiedNeed: false`).
@@ -158,6 +159,7 @@ planning figure. It is not a budget cap, which governance still has to set.
 **Conclusion.** Fourteen of the 15 serve the three first-cycle branches, and each branch has at least
 four. That is enough for one 12-source cycle, **provided at least 12 of the 14 pass the licence gate**.
 If fewer pass, stop and find replacements or cut nodes; do not relax the gate.
+The result of that check is in *Licence check of the listed sources* below.
 
 **Not counted: licence unconfirmed.** These look useful and may be open:
 [Chang'e-5 volcanism, *Nature*, 2021](https://www.nature.com/articles/s41586-021-04100-2),
@@ -177,6 +179,53 @@ and [calcium and magnesium isotopes, 2023](https://www.nature.com/articles/s4324
 - LROC website images outside the PDS archive are copyrighted.
 - MDPI articles may include borrowed figures that MDPI cannot license [7].
 - Confirm that each site's terms and robots.txt allow automated fetching.
+
+## Licence check of the listed sources (2026-12-24)
+
+Each source's page was requested directly with a web fetch tool, with its licence or terms page where
+one was needed. The tool converts a page to text and reports from it; the quotes are as it returned
+them. No refused page was worked around.
+
+**Rule applied.** `PLAN.md` (*Data, licensing & compliance*) allows public-domain works, government
+works, CC0, CC BY and CC BY-SA (share-alike honoured), open-access scholarly corpora and openly
+licensed datasets. It rejects unknown, closed, paywalled and controlled-access sources, and terms that
+forbid automated reuse. It does not mention NC or ND variants; this memo rejects them (section 6).
+
+Every row was read on 2026-12-24. **Open** means confirmed-open; **Conditions** means
+open-with-conditions. Numbers are those of the table in section 6.
+
+| # | Source | Page stating the licence | Basis, as the page states it | Covers | Verdict |
+|---|---|---|---|---|---|
+| 1 | Unified Geologic Map of the Moon | [source page](https://astrogeology.usgs.gov/search/map/unified_geologic_map_of_the_moon_1_5m_2020) | Not read | Unknown | **Could not confirm:** page refused (HTTP 403) |
+| 2 | Lunar 5M Geologic Map Renovation | [source page](https://webgis.wr.usgs.gov/search/map/Moon/Geology/Lunar_Geologic_GIS_Renovation_March2013) | Not read | Unknown | **Could not confirm:** host name did not resolve |
+| 3 | Wilhelms, USGS PP 1348 | [USGS FAQ](https://www.usgs.gov/faqs/are-usgs-reportspublications-copyrighted); [source page](https://pubs.usgs.gov/publication/pp1348) not read | General only: "USGS-authored or produced data and information are considered to be in the U.S. public domain" | The FAQ says not all material on USGS sites is | **Could not confirm:** source page refused (HTTP 403), so nothing read ties the policy to this report or its figures |
+| 4 | LOLA spot observations | [source page](https://stac.astrogeology.usgs.gov/docs/data/moon/lola/) | "These data are released under the CC0-1.0 license" | The data; citation is requested | **Open** |
+| 5 | LROC products | [terms](https://lroc.im-ldi.com/about/terms) | "Data products available through the LROC Data Node of the PDS or through NASA PDS interfaces are in the public domain" | **Part:** website images, curated products and non-PDS downloads are copyrighted | **Conditions:** PDS products only |
+| 6 | Ranger photographs, NTRS 19730018112 | [record](https://ntrs.nasa.gov/citations/19730018112); [NASA STI disclaimers](https://sti.nasa.gov/disclaimers/) | "Work of the US Gov. Public Use Permitted." | The report (listed as a contractor report; author affiliation is the Geological Survey) | **Conditions:** check third-party figures; US public domain may not apply abroad |
+| 7 | Marius Hills plan, NTRS 19690017800 | [record](https://ntrs.nasa.gov/citations/19690017800); same disclaimers | "Work of the US Gov. Public Use Permitted." | As for 6 | **Conditions:** as for 6 |
+| 8 | *Keystone*, NTRS 20020074676 | [record](https://ntrs.nasa.gov/citations/20020074676); same disclaimers | "Work of the US Gov. Public Use Permitted." | **An abstract only**, with no download and no author or organisation listed | **Conditions:** as for 6; only the abstract can be used |
+| 9 | Lunar Timescale Part 1 | [article](https://iopscience.iop.org/article/10.3847/PSJ/acdc15) | "Original content from this work may be used under the terms of the Creative Commons Attribution 4.0 licence." | Original content, not borrowed material | **Open** |
+| 10 | Lunar Timescale Part 2 | [article](https://iopscience.iop.org/article/10.3847/PSJ/acdc16) | The same sentence as for 9 | As for 9 | **Open** |
+| 11 | *Impact Flux on the Moon* | [article](https://spj.science.org/doi/full/10.34133/space.0148) | Not read | Unknown | **Could not confirm:** page refused (HTTP 403) |
+| 12 | Chang'e-5 and Chang'e-6 crater densities | [article](https://www.aanda.org/10.1051/0004-6361/202558759) | Not read | Unknown | **Could not confirm:** page refused (HTTP 403) |
+| 13 | Chang'E-5 mare basalt chronology | [article](https://mdpi.com/2072-4292/13/8/1515); [MDPI policy](https://www.mdpi.com/about/openaccess) | "open access article distributed under the terms and conditions of the Creative Commons Attribution (CC BY) license" | The article; the policy warns that borrowed figures may not be covered | **Open** |
+| 14 | Chang'e-5 region geological history | [article](https://mdpi.com/2072-4292/13/22/4679/htm); same policy | The same statement as for 13 | As for 13 | **Open** |
+| 15 | Photometry of lunar swirls | [article](https://iopscience.iop.org/article/10.3847/PSJ/adafa6/meta) | The same sentence as for 9 | As for 9 | **Open** |
+
+| Verdict | All 15 | The 14 for branches 1 to 3 |
+|---|---|---|
+| Confirmed open | 6 (4, 9, 10, 13, 14, 15) | 5 |
+| Open with conditions | 4 (5, 6, 7, 8) | 4 |
+| Not open | 0 | 0 |
+| Could not confirm | 5 (1, 2, 3, 11, 12) | 5 |
+
+**Conclusion.** The sufficiency test in section 6 **fails**: it needs at least 12 of the 14 to pass, the
+confirmed-open sources number only 5, and even with every conditional source counted only 9 pass.
+
+"Could not confirm" does not mean closed: a person opening those five pages may confirm them. Even all
+five would give 14, but until at least three are confirmed or replaced, source availability for one
+cycle is not established, and the reopening condition in section 7 is met. This check did not read
+robots.txt or automated-access terms, check individual figures or record snapshot hashes.
 
 ## 7. Before the first cycle
 
