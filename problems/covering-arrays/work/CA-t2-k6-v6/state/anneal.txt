@@ -1,0 +1,4 @@
+settings: symbols=123405 columns=012345 steps=300000 hot=0.7 cold=0.12
+next seed: 24
+seconds: 1.0
+cost x runs: 0x24
