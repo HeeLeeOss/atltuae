@@ -1,8 +1,9 @@
 # Problem batch: independent problems for unattended work
 
-> Status: **draft for the owner's approval**, 2026-12-24, revised after an adversarial review and
-> a source review the same day. Nothing here is in force until the owner merges it. Merging the
-> batch is the owner's admission of every problem and instance in it.
+> Status: merged by the owner on 2026-12-24, which admitted every problem and instance in it.
+> Corrected the same day after the first real task (pull request 15). One line of the proposed plan
+> amendment and one of its waivers are marked **CHANGED**: the owner accepted them on a statement
+> that was false, "no network", so they need accepting again.
 
 The owner is away from 2026-12-28 and wants this repository's problems worked while nobody can
 merge. This document defines a **batch**: independent problems, admitted together by a person
@@ -23,11 +24,38 @@ the example would meet the task). Further candidates are in
 | One task per instance, with no `after` | A task waiting on an undone task is not served, nothing merges while the owner is away, and a task with an open pull request is not served again; volume comes from the number of tasks |
 | Each task writes only inside `problems/<id>/work/<instance>/` | No two tasks share a file, so any order of launches and any set of unmerged pull requests is safe |
 | `riskTier: medium`, no `performedBy` | `high` and person tasks are never built unattended. Nothing here is `low`, because low-risk work can be merged by a run with nobody present |
-| Statement, data and checker are in the repository | The sandbox has no network |
-| The checker is plain Python 3, standard library only | The sandbox has Python 3 and git, and no Node, npm or pnpm |
+| Statement, data and checker are in the repository | A task must not use the network, and the sandbox cannot reach the sources ([what it can reach](#what-the-sandbox-can-reach)) |
+| The checker is plain Python 3, standard library only | The sandbox starts with Python 3 and git, and without Node, npm or pnpm. A task must not install them |
 | Partial progress is a file the checker can judge | A launch is capped at about one hour and can be cut off at any moment |
 | Calibration first | An instance whose answer is known shows that a search method works before it is pointed at an open one; calibration tasks have priority `high`, open ones `medium` |
 | Proof-assistant output is advisory only | No axiom audit exists here yet |
+
+## What the sandbox can reach
+
+**It is not cut off from the network.** Established on 2026-12-24 from the platform's code and the
+sandbox provider's log of the first real task (pull request 15). The sandbox refuses every host
+except those on an allow-list. For this project an agent could reach, for its whole session:
+
+| Host | Opened by |
+|---|---|
+| Its model vendor's hosts | Needed for the agent to run |
+| `deb.debian.org`, `dhi.io` | The sandbox provider's own kit for the agent |
+| `registry.npmjs.org` | The platform, because this project has a pnpm lockfile; it is not closed again |
+
+GitHub and every host not listed were blocked. In that run the agent installed Node through apt and
+pnpm from the npm registry, to run the JavaScript checks: 131 requests to the npm registry and 2
+each to the Debian and Docker hosts were allowed, and one to github.com was blocked.
+
+What follows:
+
+- An agent **can fetch and run packages** from those hosts, so code that nobody here has reviewed
+  can run in the sandbox.
+- Those hosts are **a possible way out for data**: whatever the agent can read, it could send there.
+- What it cannot do is reach GitHub or a host that is not listed.
+
+A batch task must not use the network or install packages, and its text says so. **That is a rule for
+the agent. Nothing enforces it today**, and neither CI nor `verify_all.py` can see that it was
+broken.
 
 ## The six problems and their instances
 
@@ -138,7 +166,7 @@ Every checker:
 - **Commit at once:** each passing result is committed before the search goes on.
 - **`NOTES.md` starts with the resume point:** the checkpoint in `state/` and the exact command that
   continues; then each approach tried, how long it ran, what it gave.
-- **Failing to improve is an acceptable outcome** when reported honestly: the pull request says so,
+- **Failing to improve is an acceptable outcome** when reported honestly: `NOTES.md` says so,
   keeps any weaker valid result with its checker line (a `VALID-BELOW` line is evidence of work, not a pass), and lists what was tried.
 - **Checkpoints and search code are never evidence.** Only a result file judged by the default
   branch's checker is.
@@ -149,18 +177,22 @@ Every checker:
 |---|---|
 | Create and change anything under its own `problems/<id>/work/<instance>/` | Change `PROBLEM.md`, `instances.tsv`, `check.py`, `test_check.py` or `examples/` |
 | Write and run search programs there, in Python with the standard library | Touch another instance's folder, another task, or any file outside its folder |
-| Commit on its own branch and open one pull request | Use the network, install packages, or send anything outside this repository |
-| Stop at the launch's cap with everything committed | Call a result new, a record, solved or open, in any file or in the pull request |
+| Commit on its own branch and open one pull request | Use the network, install packages, or send anything outside this repository (a rule only: [nothing enforces it today](#what-the-sandbox-can-reach)) |
+| Stop at the launch's cap with everything committed | Call a result new, a record or solved, in any file |
+| Run its problem's `check.py` and `test_check.py` | Run the repository's JavaScript checks (CI does) or `verify_all.py` (it must ask the GitHub remote, which the sandbox cannot reach) |
 
 ## What each pull request must contain
 
-1. A diff inside `problems/<id>/work/<instance>/` only.
-2. The checker's line for the result, verbatim, and the result of `test_check.py`.
-3. The resume point and what was tried.
-4. The launch's time and tokens as the platform reports them.
-5. The AI-assisted disclosure, and: *Not to be merged until a person has run
-   problems/verify_all.py from the default branch on it.*
-6. No claim of novelty, of a record or of a solution.
+The platform writes the pull request's description, and the acceptance sweep is shown the diff and
+not the description. So everything asked of the agent is in the diff, which lies inside
+`problems/<id>/work/<instance>/` only, and the rest is in that folder's `NOTES.md`:
+
+1. The resume point and what was tried, for how long, and what it gave.
+2. The checker's line for the result, exactly as printed.
+3. The `test_check.py` command and its result.
+4. The statement that the work was AI-assisted and is not to be merged until a person has run
+   `problems/verify_all.py` from the default branch.
+5. No claim that a result is new, a record or solved.
 
 ## How a result is judged: CI and the person
 
@@ -196,11 +228,11 @@ full head commit from the pull request's page (its last commit):
 git switch main
 git pull --ff-only origin main
 git fetch origin pull/<number>/head
-python -I -B problems/verify_all.py FETCH_HEAD --expect <full head commit>
+python -I -B problems/verify_all.py --pull-request <number> --expect <full head commit>
 ```
 
 That is the whole check: the pull request is never checked out. The first line and the last name the
-commit that was judged. Exit 0 means every changed result passed, or that the output says
+pull request and the commit that was judged. Exit 0 means every changed result passed, or that the output says
 `NOTHING WAS JUDGED`; 3 means nothing worse than VALID-BELOW; 1 means a FAIL, ERROR, NOT JUDGED or
 UNEXPECTED file, or work files changed together with anything else; 2 means it refused. Then:
 
@@ -216,7 +248,8 @@ UNEXPECTED file, or work files changed together with anything else; 2 means it r
 folder, so an uncommitted file, or what an earlier pull request left behind, cannot be judged. It
 **refuses** (exit 2) when:
 
-- `--expect` is not a full commit, or is not the commit that was fetched;
+- `--expect` is not a full commit, was not fetched, or is not the commit the remote now gives as the
+  head of that pull request (or there is no such pull request);
 - it cannot ask the remote `origin` now where its default branch is (offline is a refusal);
 - this checkout is not at exactly that commit, or is not clean;
 - the bytes of any file in its `problems/`, apart from `work/`, differ from that commit's, even if
@@ -236,7 +269,8 @@ in what it prints. `problems/test_verify_all.py` plants `sitecustomize.py`, `use
 `results/os.py` and branch copies of `check.py`, `test_check.py` and `verify_all.py`, each of which
 would leave a marker if run, and shows that none runs. It also replays a
 good file left uncommitted over a false committed result, a lowered value to beat behind a rewritten
-local `origin/main`, a stale checkout, a forgotten second fetch, and a wrong or shortened `--expect`.
+local `origin/main`, a stale checkout, a forgotten second fetch, a wrong or
+shortened `--expect`, and a pull request number that has another head or does not exist.
 
 ## Proposed amendment to PLAN.md (for the owner to accept or refuse, line by line)
 
@@ -246,9 +280,9 @@ local `origin/main`, a stale checkout, a forgotten second fetch, and a wrong or 
 > as a *batch* defined by `docs/problem-batch.md`:
 >
 > - **Allowed:** a person admits a batch by merging it; each instance is its own task with no
->   `after` on an undone task and its own folder; an agent works it in the platform's sandbox, with
->   no network, within one launch (about one hour), writing only to that folder; each result is
->   judged by a standalone Python checker merged with the batch; each task ends in a pull request
+>   `after` on an undone task and its own folder; an agent works it in the platform's sandbox,
+>   within one launch (about one hour), writing only to that folder and told not to use the network
+>   or install packages; each result is judged by a standalone Python checker merged with the batch; each task ends in a pull request
 >   that nobody merges until a person has judged it with `verify_all.py` from the default branch.
 > - **Still refused:** publishing anything; calling any result *solved*, *new* or *a record* until
 >   a person has judged it from the default branch, and a second person has done the same before it
@@ -257,13 +291,16 @@ local `origin/main`, a stale checkout, a forgotten second fetch, and a wrong or 
 >   statement, a record, a checker, its tests or examples; any `high` risk-tier problem; any
 >   problem in the excluded fields; proof-assistant output as a verdict.
 >
+> **CHANGED since the owner accepted it, to be accepted again:** the *Allowed* line said the agent
+> works "with no network". That was false: see *What the sandbox can reach* above.
+>
 > **What this waives from *Hard problems*, and what stands in for each (accept or refuse each):**
 >
 > | Plan requirement | Waived? | What stands in for it during the batch |
 > |---|---|---|
 > | Each problem has a **cap** set at admission | Yes, per problem | A cap per task: one launch of about one hour, and the platform's own run caps. The batch is closed: at most the 145 admitted tasks, and so at most 145 open pull requests; no task adds tasks |
 > | Each problem has a **tripwire** that sends stalled work to a person | Yes | Every launch ends in a pull request a person reads; an open instance whose task fails to improve is not served again (its pull request stays open). The owner may also stop the run after N consecutive pull requests with no passing result (proposed N = 10) |
-> | **Action monitor** layers 1 and 3 (a rule check before each action; a scan of the run's record in CI) | Yes, neither is built | The sandbox (no network, no credentials); the folder rule checked by the person's diff and by `verify_all.py` and by CI (any result outside its place is UNEXPECTED, and work files changed with any other path fail); nothing from the branch is executed when judging |
+> | **Action monitor** layers 1 and 3 (a rule check before each action; a scan of the run's record in CI) | Yes, neither is built | **CHANGED since the owner accepted it (it said "no network, no credentials", which is false): to be accepted again.** The sandbox's allow-list. It blocks GitHub and every unlisted host. It leaves open, for the whole session, the model vendor's hosts, `deb.debian.org`, `dhi.io` and `registry.npmjs.org`, so an agent can fetch and run packages from them and could send data out through them. No GitHub credential is inside; the agent's own model login, held by the sandbox provider, is in use there. The rule against using the network and installing packages is told to the agent and **enforced by nothing**, and no one is alerted when it is broken. What still stands: the folder rule checked by the person's diff and by `verify_all.py` and by CI (any result outside its place is UNEXPECTED, and work files changed with any other path fail); nothing from the branch is executed when judging |
 > | "**Only the checker's pass in CI**, from the default branch's copy, counts" | **No longer waived** | `.github/workflows/problems.yml` runs `main`'s checkers on each pull request's result files, and fails one that changes work files with anything else. Until the batch is merged `main` has no checkers, so the batch's own pull request is judged by a person. A change to the workflow file is read by a person |
 > | **Statement guard** (`atltuae-statement-guard-029`) refusing a change to statement or checker | Yes, not built | CI and `verify_all.py` always use the default branch's records and checkers, so a changed copy in a pull request is never used; CI fails a pull request that changes one together with work files |
 > | **A second person's run** before publishing | Not waived | Unchanged |
@@ -284,7 +321,9 @@ local `origin/main`, a stale checkout, a forgotten second fetch, and a wrong or 
   platform setting this document does not establish.
 - **Pure Python is slow for search.** Most open instances will end as honest "did not improve"
   reports. Whether the sandbox has a C compiler is not confirmed; no task relies on one.
-- **The first CI run** has no base checkers (above).
+- **The network rule is not enforced**, and no fix for it exists today
+  ([what the sandbox can reach](#what-the-sandbox-can-reach)). The hosts were read from one run; a
+  change in the platform, the provider's kit or this project's lockfile can change them.
 
 ## Acceptance
 
@@ -297,10 +336,10 @@ local `origin/main`, a stale checkout, a forgotten second fetch, and a wrong or 
 | AC-B05 | Each checker agrees with a separate naive method on random inputs | The same suites |
 | AC-B06 | Judging a branch never runs or imports anything from it | `python -I -B problems/test_verify_all.py`: no marker from 14 planted files |
 | AC-B06a | Only checkers and values identical to the remote's default branch, asked at that moment, are used | The same file: the rewritten `origin/main`, stale checkout and unreachable remote tests, and the changed, extra, missing, hidden and ignored file cases |
-| AC-B06b | The verdict is about exactly the commit the person named, read from git | The same file: the uncommitted-file, `--expect`, forgotten-fetch and no-folder-mode tests |
+| AC-B06b | The verdict is about exactly the commit the person named, read from git | The same file: the uncommitted-file, `--expect`, forgotten-fetch, pull-request-number and no-folder-mode tests |
 | AC-B07 | Results in unexpected places, mismatched names, timeouts, links and deletions do not pass | The same file's tests |
-| AC-B08 | Task files are one per instance, independent, `medium`, with calibration first, and equal the generator's output | `python -I -B problems/test_batch.py`; the platform's `validateTask` on all 145 files |
+| AC-B08 | Task files are one per instance, independent, `medium`, with calibration first, and equal the generator's output while they are `open` (one task whose pull request was already open is left on its older text) | `python -I -B problems/test_batch.py`; the platform's `validateTask` on all 145 files |
 | AC-B09 | No served problem has an unfilled statement; each records sources, licences and the retrieval date | `test_batch.py` (`test_no_served_problem_has_a_pending_statement`) |
 | AC-B10 | Each source's licence permits the use made of it here | **Not met by this draft**: the owner confirms CC BY 4.0 quotations and cited pages without a licence |
-| AC-B11 | CI judges a pull request's results with `main`'s checkers without running head code, fails mixed pull requests, and says when nothing was judged | The logic: `test_verify_all.py`. The workflow `.github/workflows/problems.yml` itself: **not yet run** on GitHub |
-| AC-B12 | An unattended launch works a batch task and leaves a judged result or an honest report | **Not shown**: no batch task has been run |
+| AC-B11 | CI judges a pull request's results with `main`'s checkers without running head code, fails mixed pull requests, and says when nothing was judged | The logic: `test_verify_all.py`. The workflow `.github/workflows/problems.yml`: its `judge-results` job passed on pull request 15; its refusals have not been seen on GitHub |
+| AC-B12 | An unattended launch works a batch task and leaves a judged result or an honest report | Shown once, for a calibration task: pull request 15 (`CA-t2-k10-v3`, `MATCHES 14`), where a person's `verify_all.py` run printed `judged 1 of 1: 1 PASS`. **Not shown** for an open instance |
