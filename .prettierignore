@@ -1,0 +1,5 @@
+# Documents and task records are written by hand; Prettier covers code and config.
+*.md
+tasks/
+.hee-lee-oss/
+pnpm-lock.yaml
