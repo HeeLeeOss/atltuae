@@ -1,0 +1,3 @@
+settings: cycles=8,8,1 seed=0
+next branch: 4
+seconds: 0.2
