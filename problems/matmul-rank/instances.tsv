@@ -1,0 +1,40 @@
+instance	kind	status	best	source
+2x2x2-Z	calibration	exact	7	https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md (updated 2026-12-23, read 2026-12-24); exact over every field
+2x2x3-Z	calibration	exact	11	https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md (updated 2026-12-23, read 2026-12-24); exact over every field
+2x3x3-Z	calibration	exact	15	https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md (updated 2026-12-23, read 2026-12-24); exact over every field
+2x2x4-Z	calibration	exact	14	https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md (updated 2026-12-23, read 2026-12-24); exact over every field
+2x3x4-Z	calibration	reported-exact	20	https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md (updated 2026-12-23, read 2026-12-24); reported exact Sept 2026, arXiv 2609.14393 over every field
+2x4x4-Z	calibration	reported-exact	26	https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md (updated 2026-12-23, read 2026-12-24); reported exact Nov 2026 (registry, Lean proof), not verified over every field
+2x2x5-Z	calibration	exact	18	https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md (updated 2026-12-23, read 2026-12-24); exact over every field
+2x3x5-Z	calibration	reported-exact	25	https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md (updated 2026-12-23, read 2026-12-24); reported exact Sept 2026 over every field
+2x3x6-Z	calibration	exact	30	https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md (updated 2026-12-23, read 2026-12-24); exact over every field
+2x4x5-Q	calibration	reported-exact	32	https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md (updated 2026-12-23, read 2026-12-24); Q exact Dec 2026 per Leaps in Bounds, not verified
+3x3x3-Z	calibration	reported-exact	23	https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md (updated 2026-12-23, read 2026-12-24); Z exact per arXiv 2610.11823 Corollary 1.2, preprint, not verified
+3x3x3-GF2	calibration	reported-exact	23	https://solven.eu/matmulcatalog (provisional by its own account, read 2026-12-24); GF2 exact per arXiv 2610.11823 Theorem 1.1, preprint, not verified
+3x3x3-Q	open	best-known	23	https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md (updated 2026-12-23, read 2026-12-24)
+3x3x4-Q	open	best-known	29	https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md (updated 2026-12-23, read 2026-12-24)
+3x3x4-GF2	open	best-known	29	https://solven.eu/matmulcatalog (provisional by its own account, read 2026-12-24)
+3x4x4-Q	open	best-known	38	https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md (updated 2026-12-23, read 2026-12-24)
+3x4x4-GF2	open	best-known	38	https://solven.eu/matmulcatalog (provisional by its own account, read 2026-12-24)
+4x4x4-Q	open	best-known	48	arXiv 2506.13242 (rational 48-product scheme) and https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md (updated 2026-12-23, read 2026-12-24)
+4x4x4-Z	open	best-known	49	https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md (updated 2026-12-23, read 2026-12-24)
+4x4x4-GF2	open	best-known	47	arXiv 2506.13242 abstract, revised 27 Jul 2026 (47 in characteristic 2; read 2026-12-24)
+2x4x5-Z	open	best-known	33	https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md (updated 2026-12-23, read 2026-12-24)
+2x4x5-GF2	open	best-known	33	https://solven.eu/matmulcatalog (provisional by its own account, read 2026-12-24)
+2x5x5-Q	open	best-known	40	https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md (updated 2026-12-23, read 2026-12-24)
+2x5x5-GF2	open	best-known	40	https://solven.eu/matmulcatalog (provisional by its own account, read 2026-12-24)
+3x3x5-Q	open	best-known	36	https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md (updated 2026-12-23, read 2026-12-24)
+3x3x5-GF2	open	best-known	36	https://solven.eu/matmulcatalog (provisional by its own account, read 2026-12-24)
+3x4x5-Q	open	best-known	47	https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md (updated 2026-12-23, read 2026-12-24)
+3x4x5-GF2	open	best-known	47	https://solven.eu/matmulcatalog (provisional by its own account, read 2026-12-24)
+3x5x5-Q	open	best-known	58	https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md (updated 2026-12-23, read 2026-12-24)
+3x5x5-GF2	open	best-known	58	https://solven.eu/matmulcatalog (provisional by its own account, read 2026-12-24)
+4x4x5-Q	open	best-known	61	https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md (updated 2026-12-23, read 2026-12-24)
+4x4x5-GF2	open	best-known	60	https://solven.eu/matmulcatalog (provisional by its own account, read 2026-12-24)
+4x5x5-Q	open	best-known	76	https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md (updated 2026-12-23, read 2026-12-24)
+4x5x5-GF2	open	best-known	73	arXiv 2312.16960 and arXiv 2606.02480 (catalogue still lists 76; sources disagree; read 2026-12-24)
+5x5x5-Q	open	best-known	93	https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md (updated 2026-12-23, read 2026-12-24)
+5x5x5-GF2	open	best-known	93	https://solven.eu/matmulcatalog (provisional by its own account, read 2026-12-24)
+3x3x6-Q	open	best-known	40	https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md (updated 2026-12-23, read 2026-12-24)
+3x3x6-Z	open	best-known	42	https://github.com/dronperminov/FastMatrixMultiplication/blob/master/docs/ranks.md (updated 2026-12-23, read 2026-12-24)
+3x3x6-GF2	open	best-known	42	https://solven.eu/matmulcatalog (provisional by its own account, read 2026-12-24)

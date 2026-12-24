@@ -1,0 +1,40 @@
+instance	kind	status	best	source
+CA-t2-k4-v3	calibration	exact	9	https://covering-arrays.org/ca/uniform/2/3 (read 2026-12-24); settled per arXiv 1901.03594 Table 2 and arXiv 2510.17596
+CA-t2-k7-v3	calibration	exact	12	https://covering-arrays.org/ca/uniform/2/3 (read 2026-12-24); settled per arXiv 1901.03594 Table 2 and arXiv 2510.17596
+CA-t2-k10-v3	calibration	exact	14	https://covering-arrays.org/ca/uniform/2/3 (read 2026-12-24); settled per arXiv 1901.03594 Table 2 and arXiv 2510.17596
+CA-t2-k20-v3	calibration	exact	15	https://covering-arrays.org/ca/uniform/2/3 (read 2026-12-24); settled per arXiv 1901.03594 Table 2 and arXiv 2510.17596
+CA-t2-k6-v4	calibration	exact	19	https://covering-arrays.org/ca/uniform/2/4 (read 2026-12-24); settled per arXiv 1901.03594 Table 2 and arXiv 2510.17596
+CA-t2-k7-v4	calibration	exact	21	https://covering-arrays.org/ca/uniform/2/4 (read 2026-12-24); settled per arXiv 1901.03594 Table 2 and arXiv 2510.17596
+CA-t2-k7-v5	calibration	exact	29	https://covering-arrays.org/ca/uniform/2/5 (read 2026-12-24); settled per arXiv 1901.03594 Table 2 and arXiv 2510.17596
+CA-t2-k6-v6	calibration	exact	41	https://covering-arrays.org/ca/uniform/2/6 (read 2026-12-24); settled per arXiv 1901.03594 Table 2 and arXiv 2510.17596
+CA-t3-k16-v2	calibration	exact	17	https://covering-arrays.org/ca/uniform/3/2 (read 2026-12-24); settled per arXiv 1901.03594 Table 2 and arXiv 2510.17596
+CA-t3-k20-v2	calibration	exact	18	https://covering-arrays.org/ca/uniform/3/2 (read 2026-12-24); settled per arXiv 1901.03594 Table 2 and arXiv 2510.17596
+CA-t3-k6-v3	calibration	exact	33	https://covering-arrays.org/ca/uniform/3/3 (read 2026-12-24); settled per arXiv 1901.03594 Table 2 and arXiv 2510.17596
+CA-t3-k14-v3	calibration	exact	45	https://covering-arrays.org/ca/uniform/3/3 (read 2026-12-24); settled per arXiv 1901.03594 Table 2 and arXiv 2510.17596
+CA-t4-k13-v2	calibration	exact	32	https://covering-arrays.org/ca/uniform/4/2 (read 2026-12-24); settled per arXiv 1901.03594 Table 2 and arXiv 2510.17596
+CA-t4-k18-v2	calibration	exact	36	https://covering-arrays.org/ca/uniform/4/2 (read 2026-12-24); settled per arXiv 1901.03594 Table 2 and arXiv 2510.17596
+CA-t2-k21-v3	open	best-known	16	https://covering-arrays.org/ca/uniform/2/3 (read 2026-12-24); no optimality proof found (to confirm)
+CA-t2-k29-v3	open	best-known	17	https://covering-arrays.org/ca/uniform/2/3 (read 2026-12-24); no optimality proof found (to confirm)
+CA-t2-k46-v3	open	best-known	18	https://covering-arrays.org/ca/uniform/2/3 (read 2026-12-24); no optimality proof found (to confirm)
+CA-t2-k9-v4	open	best-known	22	https://covering-arrays.org/ca/uniform/2/4 (read 2026-12-24); no optimality proof found (to confirm)
+CA-t2-k12-v4	open	best-known	24	https://covering-arrays.org/ca/uniform/2/4 (read 2026-12-24); no optimality proof found (to confirm)
+CA-t2-k24-v4	open	best-known	28	https://covering-arrays.org/ca/uniform/2/4 (read 2026-12-24); no optimality proof found (to confirm)
+CA-t2-k8-v5	open	best-known	33	https://covering-arrays.org/ca/uniform/2/5 (read 2026-12-24); no optimality proof found (to confirm)
+CA-t2-k10-v5	open	best-known	36	https://covering-arrays.org/ca/uniform/2/5 (read 2026-12-24); no optimality proof found (to confirm)
+CA-t2-k21-v5	open	best-known	40	https://covering-arrays.org/ca/uniform/2/5 (read 2026-12-24); no optimality proof found (to confirm)
+CA-t2-k8-v6	open	best-known	42	https://covering-arrays.org/ca/uniform/2/6 (read 2026-12-24); no optimality proof found (to confirm)
+CA-t2-k10-v6	open	best-known	48	https://covering-arrays.org/ca/uniform/2/6 (read 2026-12-24); no optimality proof found (to confirm)
+CA-t2-k13-v6	open	best-known	55	https://covering-arrays.org/ca/uniform/2/6 (read 2026-12-24); no optimality proof found (to confirm)
+CA-t3-k23-v2	open	best-known	20	https://covering-arrays.org/ca/uniform/3/2 (read 2026-12-24); no optimality proof found (to confirm)
+CA-t3-k30-v2	open	best-known	23	https://covering-arrays.org/ca/uniform/3/2 (read 2026-12-24); no optimality proof found (to confirm)
+CA-t3-k44-v2	open	best-known	25	https://covering-arrays.org/ca/uniform/3/2 (read 2026-12-24); no optimality proof found (to confirm)
+CA-t3-k8-v3	open	best-known	42	https://covering-arrays.org/ca/uniform/3/3 (read 2026-12-24); no optimality proof found (to confirm)
+CA-t3-k20-v3	open	best-known	59	https://covering-arrays.org/ca/uniform/3/3 (read 2026-12-24); no optimality proof found (to confirm)
+CA-t3-k32-v3	open	best-known	81	https://covering-arrays.org/ca/uniform/3/3 (read 2026-12-24); no optimality proof found (to confirm)
+CA-t3-k8-v4	open	best-known	88	https://covering-arrays.org/ca/uniform/3/4 (read 2026-12-24); no optimality proof found (to confirm)
+CA-t3-k12-v4	open	best-known	120	https://covering-arrays.org/ca/uniform/3/4 (read 2026-12-24); no optimality proof found (to confirm)
+CA-t4-k6-v2	open	best-known	21	https://covering-arrays.org/ca/uniform/4/2 (read 2026-12-24); no optimality proof found (to confirm)
+CA-t4-k12-v2	open	best-known	24	https://covering-arrays.org/ca/uniform/4/2 (read 2026-12-24); no optimality proof found (to confirm)
+CA-t4-k24-v2	open	best-known	46	https://covering-arrays.org/ca/uniform/4/2 (read 2026-12-24); no optimality proof found (to confirm)
+CA-t4-k6-v3	open	best-known	111	https://covering-arrays.org/ca/uniform/4/3 (read 2026-12-24); no optimality proof found (to confirm)
+CA-t4-k9-v3	open	best-known	135	https://covering-arrays.org/ca/uniform/4/3 (read 2026-12-24); no optimality proof found (to confirm)

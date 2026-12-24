@@ -1,0 +1,16 @@
+instance	kind	status	best	source
+R-3-6	calibration	exact	18	Small Ramsey Numbers, EJC Dynamic Survey DS1 revision 18 (24 April 2026), https://www.combinatorics.org/ojs/index.php/eljc/article/view/DS1, and https://leapsinbounds.org (read 2026-12-24); exact
+R-3-7	calibration	exact	23	Small Ramsey Numbers, EJC Dynamic Survey DS1 revision 18 (24 April 2026), https://www.combinatorics.org/ojs/index.php/eljc/article/view/DS1, and https://leapsinbounds.org (read 2026-12-24); exact
+R-3-8	calibration	exact	28	Small Ramsey Numbers, EJC Dynamic Survey DS1 revision 18 (24 April 2026), https://www.combinatorics.org/ojs/index.php/eljc/article/view/DS1, and https://leapsinbounds.org (read 2026-12-24); exact
+R-3-9	calibration	exact	36	Small Ramsey Numbers, EJC Dynamic Survey DS1 revision 18 (24 April 2026), https://www.combinatorics.org/ojs/index.php/eljc/article/view/DS1, and https://leapsinbounds.org (read 2026-12-24); exact
+R-4-4	calibration	exact	18	Small Ramsey Numbers, EJC Dynamic Survey DS1 revision 18 (24 April 2026), https://www.combinatorics.org/ojs/index.php/eljc/article/view/DS1, and https://leapsinbounds.org (read 2026-12-24); exact
+R-4-5	calibration	exact	25	Small Ramsey Numbers, EJC Dynamic Survey DS1 revision 18 (24 April 2026), https://www.combinatorics.org/ojs/index.php/eljc/article/view/DS1, and https://leapsinbounds.org (read 2026-12-24); exact
+R-3-10	open	best-known	40	Small Ramsey Numbers, EJC Dynamic Survey DS1 revision 18 (24 April 2026), https://www.combinatorics.org/ojs/index.php/eljc/article/view/DS1, and https://leapsinbounds.org (read 2026-12-24); upper bound 41
+R-4-6	open	best-known	36	Small Ramsey Numbers, EJC Dynamic Survey DS1 revision 18 (24 April 2026), https://www.combinatorics.org/ojs/index.php/eljc/article/view/DS1, and https://leapsinbounds.org (read 2026-12-24); upper bound 40
+R-4-7	open	best-known	49	Small Ramsey Numbers, EJC Dynamic Survey DS1 revision 18 (24 April 2026), https://www.combinatorics.org/ojs/index.php/eljc/article/view/DS1, and https://leapsinbounds.org (read 2026-12-24); upper bound 58
+R-4-8	open	best-known	59	Small Ramsey Numbers, EJC Dynamic Survey DS1 revision 18 (24 April 2026), https://www.combinatorics.org/ojs/index.php/eljc/article/view/DS1, and https://leapsinbounds.org (read 2026-12-24); upper bound 79
+R-5-5	open	best-known	43	Small Ramsey Numbers, EJC Dynamic Survey DS1 revision 18 (24 April 2026), https://www.combinatorics.org/ojs/index.php/eljc/article/view/DS1, and https://leapsinbounds.org (read 2026-12-24); upper bound 46
+R-5-6	open	best-known	59	Small Ramsey Numbers, EJC Dynamic Survey DS1 revision 18 (24 April 2026), https://www.combinatorics.org/ojs/index.php/eljc/article/view/DS1, and https://leapsinbounds.org (read 2026-12-24); upper bound 85
+R-5-7	open	best-known	80	Small Ramsey Numbers, EJC Dynamic Survey DS1 revision 18 (24 April 2026), https://www.combinatorics.org/ojs/index.php/eljc/article/view/DS1, and https://leapsinbounds.org (read 2026-12-24); upper bound 133
+R-6-6	open	best-known	102	Small Ramsey Numbers, EJC Dynamic Survey DS1 revision 18 (24 April 2026), https://www.combinatorics.org/ojs/index.php/eljc/article/view/DS1, and https://leapsinbounds.org (read 2026-12-24); upper bound 160
+R-6-7	open	best-known	116	https://leapsinbounds.org (19 Dec 2026, raised from 115 after the survey; read 2026-12-24)

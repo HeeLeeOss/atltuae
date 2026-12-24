@@ -1,0 +1,5 @@
+instance	kind	status	best	source
+cal-2016	calibration	published	0.380927	arXiv 1609.08000 (2016), 51-step function; https://teorth.github.io/optimizationproblems/constants/1b.html (read 2026-12-24)
+cal-2025	calibration	published	0.380924	value reported in 2025 per https://teorth.github.io/optimizationproblems/constants/1b.html (read 2026-12-24)
+cal-2026-01	calibration	published	0.380876	arXiv 2601.16175 (Jan 2026), 600 steps; https://teorth.github.io/optimizationproblems/constants/1b.html (read 2026-12-24)
+record	open	best-known	0.3808548363	best accepted upper bound on https://teorth.github.io/optimizationproblems/constants/1b.html (read 2026-12-24); moves several times a week

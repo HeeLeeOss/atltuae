@@ -1,6 +1,6 @@
 """Checker for problems/min-overlap.
 
-Usage: python check.py <result-file>
+Usage: python -I -B check.py <path>/<instance>.txt
 
 Decides one claim about a step function h on [0, 2]. The interval is cut into
 `steps` cells of width w = 2/steps, and h takes the value a_i / D on cell i,
@@ -13,79 +13,94 @@ and computes, in exact integer arithmetic,
 
     M(h) = sup over real k of the integral over [0, 2] of (1 - h(x)) * h(x + k) dx,
 
-with h taken as 0 outside [0, 2]. Because both factors are constant on the
-same grid, this integral is linear in k between multiples of w, so the
-supremum is the largest of its values at k = j * w for integers j, namely
-w / D^2 * sum over i of (D - a_i) * a_{i+j}. All of them are computed (by one
-exact big-integer product), and the claim holds when M(h) equals the
-fraction in the `bound` header.
+with h taken as 0 outside [0, 2]. Both factors are constant on the same grid,
+so the integral is linear in k between multiples of w and the supremum is the
+largest value at k = j * w, namely w / D^2 * sum over i of (D - a_i) * a_{i+j}.
+All of them are computed by one exact big-integer product, and the claim
+holds when M(h) equals the fraction in the `bound` header.
 
-What M(h) bounds is stated in PROBLEM.md: by the published result cited
-there, every admissible h gives an upper bound for the minimum overlap
-constant. This checker certifies the value M(h), not that result.
+What M(h) bounds is stated in PROBLEM.md: by the published theorem quoted
+there, every admissible h bounds the minimum overlap constant from above.
+This checker certifies the value M(h), not that theorem.
 
-Exit 0 and one line `PASS ...` when the claim holds; exit 1 and `FAIL ...`
-when the file is well formed but the claim is false; exit 2 and `ERROR ...`
-when the file cannot be judged. Standard library only. Do not edit: the
-working agent never changes this file (docs/problem-batch.md).
+The instance is the file's name and must be in instances.tsv beside this
+file, which holds a published upper bound as a decimal. M(h) is rounded UP to
+that many decimals and compared: below it IMPROVES, equal MATCHES, above it
+VALID-BELOW (a valid but weaker bound).
+
+Exit 0 and one line `PASS ...`; exit 1 and `FAIL ...` when the file is well
+formed and the claim is false; exit 2 and `ERROR ...` when it cannot be
+judged. Standard library only. The working agent never edits this file.
 """
 
+import os
 import re
 import sys
 from fractions import Fraction
 
 PROBLEM = "min-overlap"
 KEYS = ["steps", "denominator", "bound"]
+MAX_STEPS = 1_000_000
+BIG = re.compile(r"0|[1-9][0-9]{0,11}")
+FRACTION = re.compile(r"([1-9][0-9]{0,99999})/([1-9][0-9]{0,99999})")
+DECIMAL = re.compile(r"0\.([0-9]{1,15})")
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+RECORD = os.path.join(HERE, "instances.tsv")
 MAX_BYTES = 8 * 1024 * 1024
 INT = re.compile(r"0|[1-9][0-9]{0,8}")
-BIG = re.compile(r"0|[1-9][0-9]{0,11}")
-FRACTION = re.compile(r"([1-9][0-9]{0,99})/([1-9][0-9]{0,99})")
+NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,63}")
+PRINTABLE = frozenset(range(0x20, 0x7F)) | {0x0A}
 
 
 class Malformed(Exception):
-    pass
+    """The file cannot be judged (exit 2)."""
 
 
 class Invalid(Exception):
-    pass
+    """The file is well formed and its claim is false (exit 1)."""
 
 
 def read_result(path):
+    """Return (header, body, instance name from the file name).
+
+    The file must be printable ASCII with LF or CRLF line ends: any other byte
+    (escape codes, NUL, form feed, tab) is refused, and no part of the file is
+    ever echoed in a message.
+    """
+    name = os.path.basename(path)
+    if not name.endswith(".txt") or not NAME.fullmatch(name[:-4]):
+        raise Malformed("the file name must be <instance>.txt, letters, digits and hyphens")
     try:
         with open(path, "rb") as handle:
             raw = handle.read(MAX_BYTES + 1)
-    except OSError as error:
-        raise Malformed("cannot read the file: " + str(error.strerror))
+    except OSError:
+        raise Malformed("cannot read the file")
     if len(raw) > MAX_BYTES:
         raise Malformed("the file is larger than 8 MiB")
-    try:
-        text = raw.decode("ascii")
-    except UnicodeDecodeError:
-        raise Malformed("the file is not ASCII")
-    text = text.replace("\r\n", "\n")
-    if "\r" in text or "\t" in text:
-        raise Malformed("the file contains a carriage return or a tab")
+    raw = raw.replace(b"\r\n", b"\n")
+    if any(byte not in PRINTABLE for byte in raw):
+        raise Malformed("the file contains a byte that is not printable ASCII")
+    text = raw.decode("ascii")
     head, sep, body = text.partition("\n\n")
     if not sep:
         raise Malformed("no blank line after the header")
     header = {}
     order = []
     for line in head.split("\n"):
-        name, colon, value = line.partition(":")
+        key, colon, value = line.partition(":")
         if not colon:
-            raise Malformed("header line without a colon")
-        name = name.strip()
-        if name in header:
-            raise Malformed("header key repeated: " + name)
-        header[name] = value.strip()
-        order.append(name)
-    if order[0] != "problem":
-        raise Malformed("the first header line must be 'problem'")
-    if header["problem"] != PROBLEM:
-        raise Malformed("this file is for another problem")
+            raise Malformed("a header line has no colon")
+        key = key.strip()
+        if key in header:
+            raise Malformed("a header key is repeated")
+        header[key] = value.strip()
+        order.append(key)
+    if order[0] != "problem" or header["problem"] != PROBLEM:
+        raise Malformed("the first header line must be 'problem: %s'" % PROBLEM)
     if sorted(order) != sorted(["problem"] + KEYS):
-        raise Malformed("header keys must be exactly: problem, " + ", ".join(KEYS))
-    return header, body
+        raise Malformed("the header keys must be exactly: problem, " + ", ".join(KEYS))
+    return header, body, name[:-4]
 
 
 def integer(header, key, low, high):
@@ -98,6 +113,49 @@ def integer(header, key, low, high):
     return number
 
 
+def read_record():
+    """The instances this problem's record admits: name -> (kind, status, best).
+
+    Read from instances.tsv beside this checker, so the threshold to beat is
+    always the default branch's, never the result file's.
+    """
+    try:
+        with open(RECORD, "rb") as handle:
+            lines = handle.read().decode("ascii").replace("\r\n", "\n").split("\n")
+    except (OSError, UnicodeDecodeError):
+        raise Malformed("this problem's record (instances.tsv) cannot be read")
+    if lines[0] != "instance\tkind\tstatus\tbest\tsource":
+        raise Malformed("this problem's record (instances.tsv) has the wrong header")
+    record = {}
+    for line in lines[1:]:
+        if not line:
+            continue
+        cells = line.split("\t")
+        if len(cells) != 5 or cells[0] in record:
+            raise Malformed("this problem's record (instances.tsv) is malformed")
+        record[cells[0]] = (cells[1], cells[2], cells[3])
+    return record
+
+
+def compare(instance, new, best, smaller_is_better):
+    """The PASS line: IMPROVES, MATCHES or VALID-BELOW against the record."""
+    better = new < best if smaller_is_better else new > best
+    if better:
+        return "%s IMPROVES %s -> %s" % (instance, best, new)
+    if new == best:
+        return "%s MATCHES %s" % (instance, best)
+    return "%s VALID-BELOW %s (this file: %s)" % (instance, best, new)
+
+
+def expect_instance(record, derived, from_name):
+    """The instance named by the file's contents must be the file's name, and in the record."""
+    if derived != from_name:
+        raise Malformed("the file name does not match its contents: expected %s.txt" % derived)
+    if derived not in record:
+        raise Malformed("instance %s is not in this problem's record" % derived)
+    return record[derived]
+
+
 def correlations(a, denominator):
     """Return c[k] = sum over i of (D - a_i) * a_{i + m - 1 - k}, for k = 0 .. 2m - 2."""
     m = len(a)
@@ -108,41 +166,51 @@ def correlations(a, denominator):
     return [int.from_bytes(raw[k * width : (k + 1) * width], "little") for k in range(2 * m - 1)]
 
 
+def round_up(value, places):
+    scaled = -(-value.numerator * 10**places // value.denominator)
+    return "%d.%0*d" % (scaled // 10**places, places, scaled % 10**places)
+
+
 def check(path):
-    header, body = read_result(path)
-    steps = integer(header, "steps", 1, 1_000_000)
+    header, body, from_name = read_result(path)
+    steps = integer(header, "steps", 1, MAX_STEPS)
     value = header["denominator"]
     if not BIG.fullmatch(value) or int(value) < 1:
         raise Malformed("denominator must be an integer from 1 to 10^12 - 1")
     denominator = int(value)
+    record = read_record()
+    if from_name not in record:
+        raise Malformed("instance %s is not in this problem's record" % from_name)
+    best = record[from_name][2]
+    match = DECIMAL.fullmatch(best)
+    if not match:
+        raise Malformed("this problem's record has a malformed value")
     match = FRACTION.fullmatch(header["bound"])
     if not match:
         raise Malformed("bound must be written p/q with positive integers p and q")
     claimed = Fraction(int(match.group(1)), int(match.group(2)))
     if "%d/%d" % (claimed.numerator, claimed.denominator) != header["bound"]:
         raise Malformed("bound must be written in lowest terms")
-    cells = body.split()
+    cells = [cell for cell in body.replace("\n", " ").split(" ") if cell]
     if len(cells) != steps:
-        raise Malformed("the body has %d heights, the header says steps: %d" % (len(cells), steps))
+        raise Malformed("the body does not have exactly `steps` heights")
     a = []
     for cell in cells:
         if not BIG.fullmatch(cell) or int(cell) > denominator:
             raise Malformed("a height is not an integer from 0 to the denominator")
         a.append(int(cell))
-    if 2 * sum(a) != steps * denominator:
-        raise Invalid("the integral of h is %s, not 1" % Fraction(2 * sum(a), steps * denominator))
-    best = max(correlations(a, denominator))
-    actual = Fraction(2 * best, steps * denominator * denominator)
-    if actual != claimed:
-        raise Invalid("M(h) is %d/%d, the header says bound: %s" % (actual.numerator, actual.denominator, header["bound"]))
-    ceiling = -(-actual.numerator * 10**9 // actual.denominator)
-    return "steps=%d denominator=%d bound=%s ceil9=%d.%09d" % (
-        steps,
-        denominator,
-        header["bound"],
-        ceiling // 10**9,
-        ceiling % 10**9,
-    )
+    if 2 * sum(a) != steps * denominator:  # verdict: h does not integrate to 1
+        raise Invalid("the integral of h is not 1")
+    actual = Fraction(2 * max(correlations(a, denominator)), steps * denominator * denominator)
+    if actual != claimed:  # verdict: the bound header is not M(h)
+        raise Invalid("M(h) rounded up to 12 decimals is %s; the bound header differs" % round_up(actual, 12))
+    places = len(best) - 2
+    new = round_up(actual, places)
+    if new < best:
+        return "%s IMPROVES %s -> %s" % (from_name, best, new)
+    if new == best:
+        return "%s MATCHES %s" % (from_name, best)
+    return "%s VALID-BELOW %s (this file: %s)" % (from_name, best, round_up(actual, places))
 
 
 def main(argv):

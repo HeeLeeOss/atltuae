@@ -1,48 +1,50 @@
 # Witness graphs for lower bounds on two-colour Ramsey numbers
 
 **State:** draft, not admitted. The owner admits it by merging the batch (`docs/problem-batch.md`).
-**Kind:** graph certificate search. **Expected length:** hours per reproduced bound for the
-small cases; without end for the larger ones and for any improvement.
+**Kind:** graph certificate search.
+**Instances:** 15 in `instances.tsv`: 6 calibration (exact values), 9 open.
 
-## Statement (verbatim)
+## Statement
 
-> QUOTE PENDING. The owner pastes the exact sentences that define the Ramsey number R(s, t) and
-> the table of known bounds being worked, from the source below, at admission. Nobody else writes
-> this section, and the working agent never edits it.
+In our words: R(s, t) is the least N such that every graph on N vertices has s vertices all joined
+to each other or t vertices with no edge among them. A graph on n vertices with neither is a
+certificate that R(s, t) >= n + 1.
+
+> "For positive integers s, t the Ramsey number R(s, t) is the least n such that every graph on n
+> vertices contains a clique of size s or an independent set of size t"
 
 | Field | Value |
 |---|---|
-| Source | "Small Ramsey Numbers", Dynamic Survey DS1 of the Electronic Journal of Combinatorics, <https://www.combinatorics.org/ojs/index.php/eljc/article/view/DS1> (revision of 24 April 2026 per the owner's notes); witness graphs for some bounds at <https://users.cecs.anu.edu.au/~bdm/data/ramsey.html> |
-| Licence | Survey: **licence to confirm** (the journal's licence for DS1 is not recorded). Data page: **licence to confirm**. Witness graphs from the data page are not copied into this repository until its licence is known; the agent builds its own. |
-| Retrieved | pending |
+| Quotation from | "Small Ramsey Numbers in Lean", arXiv 2612.04412 v2 (5 Dec 2026), <https://arxiv.org/abs/2612.04412> |
+| Licence | CC BY 4.0 (owner to confirm a short quotation is acceptable). MIT alternative: Leaps in Bounds, "Ramsey numbers", <https://leapsinbounds.org> |
+| Values from | "Small Ramsey Numbers", Electronic Journal of Combinatorics, Dynamic Survey DS1, revision 18 (24 April 2026), <https://www.combinatorics.org/ojs/index.php/eljc/article/view/DS1>. **No licence stated** (copyright stays with the authors): cited, not quoted, no table copied. Later changes from Leaps in Bounds |
+| Retrieved | 2026-12-24 |
 
-## What the checker decides (our wording, MIT)
+## What the checker decides
 
-R(s, t) is the least N such that every graph on N vertices contains a clique of s vertices or an
-independent set of t vertices. A result file gives one graph on `vertices` vertices. `check.py`
-searches exhaustively and passes only if the graph has no clique of size s and no independent
-set of size t. A pass proves R(s, t) >= vertices + 1.
+The graph has no clique of size s and no independent set of size t (exhaustive search). A pass
+proves R(s, t) >= vertices + 1; the PASS line compares that with `instances.tsv`: `IMPROVES`,
+`MATCHES` or `VALID-BELOW`.
 
-## Instances and what counts as progress
+## Instances and their status (read 2026-12-24)
 
-One file per pair (s, t), s <= t, at `work/results/R-<s>-<t>.txt`, holding the largest witness
-found. Progress is a passing file with more vertices than the one on the default branch, or a
-first file for a pair. Two kinds of progress are worth keeping:
+| Pair | Best lower bound | Upper bound | Status |
+|---|---|---|---|
+| (3,6), (3,7), (3,8), (3,9), (4,4), (4,5) | 18, 23, 28, 36, 18, 25 | same | exact: calibration |
+| (3,10) | 40 | 41 | open: only a 40-vertex graph would be new |
+| (4,6), (4,7), (4,8) | 36, 49, 59 | 40, 58, 79 | open |
+| (5,5) | 43 | 46 | open; 43 is conjectured exact, so no larger graph is expected |
+| (5,6), (5,7) | 59, 80 | 85, 133 | open |
+| (6,6) | 102 | 160 | open |
+| (6,7) | 116 | (see the survey) | open; raised from 115 on 19 Dec 2026 (Leaps in Bounds) |
 
-1. **Reproduced witnesses.** A machine-checkable witness for each published lower bound with
-   s, t <= 10 (the owner's research lists this as a gap: witnesses for every lower bound).
-2. **Larger witnesses.** Only new if the published bound is current, which a person confirms.
-
-Suggested queue: (3,6) to (3,10), (4,5) to (4,8), (5,5) to (5,7), (6,6). Circulant and Cayley
-graphs, Paley-type constructions and local search are the usual tools.
-
-## Reference values (all to confirm)
-
-Recalled and **not confirmed**: R(3,3) = 6, R(3,4) = 9, R(3,5) = 14, R(3,6) = 18, R(3,7) = 23,
-R(3,8) = 28, R(3,9) = 36, R(4,4) = 18, R(4,5) = 25, R(5,5) >= 43. The owner copies the survey's
-current table for the queue at admission. The working agent is not told any value is open.
+Program-checked witnesses at the current lower bound exist elsewhere for every pair here (Leaps in
+Bounds), so the earlier idea that witnesses are missing does not hold; a reproduced witness is
+still a test that a search method works.
 
 ## Result file
+
+File name: `R-<s>-<t>.txt`, in `work/<that name>/results/`.
 
 ```
 problem: ramsey-witnesses
@@ -53,19 +55,18 @@ vertices: 17
 PzlXWmJpZDeJEJbDgp\EJsWk
 ```
 
-The body is one graph in graph6 format (no `>>graph6<<` header; padding bits zero). ASCII; up to
-2048 vertices. The clique search is exhaustive with pruning; a graph with very many large
-cliques can take long, and the checker has no time limit of its own.
+The body is one graph in graph6 format (no header; padding bits zero). Printable ASCII only.
+**Limits:** s and t from 3 to 20; at most 256 vertices; the clique search stops with `ERROR` after
+20,000,000 search nodes (about 15 seconds), never with a verdict; file up to 8 MiB.
 
 ## Checker
 
-`python -I -B check.py <result-file>`: exit 0 and `PASS ramsey-witnesses s=<s> t=<t> vertices=<n>
-bound=R(<s>,<t>)>=<n+1>`; exit 1 and `FAIL ramsey-witnesses <reason>` (lists the clique or the
-independent set found); exit 2 and `ERROR ramsey-witnesses <reason>`. Tests: `python -I -B -m
-unittest discover -s problems/ramsey-witnesses` (known good, known bad, the 5-cycle as the
-standard string `Dhc`, 12 tampered variants, and agreement with brute force on 60 random graphs).
+`python -I -B check.py <file>`: exit 0 and `PASS ramsey-witnesses <instance> IMPROVES <old> ->
+<new>` / `MATCHES <value>` / `VALID-BELOW <value> (this file: <new>)`; exit 1 and `FAIL ...`
+(lists the clique or independent set found); exit 2 and `ERROR ...`. Tests:
+`python -I -B problems/ramsey-witnesses/test_check.py`.
 
 ## Working rules
 
-As `docs/problem-batch.md`: write only under `work/`; never edit this file, `check.py`,
-`test_check.py` or `examples/`.
+As `docs/problem-batch.md`: write only under `work/<instance>/`; never edit this file,
+`instances.tsv`, `check.py`, `test_check.py` or `examples/`.

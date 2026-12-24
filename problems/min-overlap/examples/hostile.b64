@@ -1,0 +1,9 @@
+# Hostile result files from an adversarial review, kept as regression cases.
+# Each line: case name, file name it is judged under, expected exit code, base64 of the bytes.
+h_min-overlap_D0	cal-2016	2	cHJvYmxlbTogbWluLW92ZXJsYXAKc3RlcHM6IDEKZGVub21pbmF0b3I6IDAKYm91bmQ6IDEvMgoKMAo=
+h_min-overlap_box	cal-2016	0	cHJvYmxlbTogbWluLW92ZXJsYXAKc3RlcHM6IDIKZGVub21pbmF0b3I6IDEKYm91bmQ6IDEvMQoKMSAwCg==
+h_min-overlap_flat	cal-2016	0	cHJvYmxlbTogbWluLW92ZXJsYXAKc3RlcHM6IDEKZGVub21pbmF0b3I6IDIKYm91bmQ6IDEvMgoKMQo=
+h_min-overlap_low	cal-2016	1	cHJvYmxlbTogbWluLW92ZXJsYXAKc3RlcHM6IDIwCmRlbm9taW5hdG9yOiAxMApib3VuZDogMTkvNTAKCjMgMyAyIDQgNSA0IDQgOCA4IDkgOSA4IDggNCA0IDUgNCAyIDMgMwo=
+h_min-overlap_nomass	cal-2016	1	cHJvYmxlbTogbWluLW92ZXJsYXAKc3RlcHM6IDIKZGVub21pbmF0b3I6IDEKYm91bmQ6IDEvMgoKMCAwCg==
+h_min-overlap_over	cal-2016	2	cHJvYmxlbTogbWluLW92ZXJsYXAKc3RlcHM6IDIKZGVub21pbmF0b3I6IDIKYm91bmQ6IDEvMgoKMyAtMQo=
+h_min-overlap_zero	cal-2016	2	cHJvYmxlbTogbWluLW92ZXJsYXAKc3RlcHM6IDEKZGVub21pbmF0b3I6IDIKYm91bmQ6IDAvMQoKMQo=

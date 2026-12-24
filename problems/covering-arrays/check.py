@@ -1,77 +1,90 @@
 """Checker for problems/covering-arrays.
 
-Usage: python check.py <result-file>
+Usage: python -I -B check.py <path>/CA-t<t>-k<k>-v<v>.txt
 
-Decides one claim: the array in the result file has `rows` rows and `factors`
-columns over the symbols 0..symbols-1, and every choice of `strength` columns
-shows every one of the symbols**strength tuples in at least one row. That is
-a covering array CA(rows; strength, factors, symbols), so
-CAN(strength, factors, symbols) <= rows.
+Decides one claim: the array in the result file has `rows` rows and
+`factors` columns over the symbols 0..symbols-1, and every choice of
+`strength` columns shows every one of the symbols**strength tuples in at
+least one row. That is a covering array CA(rows; strength, factors, symbols),
+so CAN(strength, factors, symbols) <= rows. Every set of columns is tried;
+nothing is sampled.
 
-Every set of `strength` columns is tried; nothing is sampled.
+The instance CA-t<t>-k<k>-v<v> must be the file's name and must be in
+instances.tsv beside this file, which holds the best published N for that
+cell. The PASS line says whether the file IMPROVES on it, MATCHES it, or is
+VALID-BELOW it.
 
-Exit 0 and one line `PASS ...` when the claim holds; exit 1 and `FAIL ...`
-when the file is well formed but the claim is false; exit 2 and `ERROR ...`
-when the file cannot be judged. Standard library only. Do not edit: the
-working agent never changes this file (docs/problem-batch.md).
+Exit 0 and one line `PASS ...`; exit 1 and `FAIL ...` when the file is well
+formed and the claim is false; exit 2 and `ERROR ...` when it cannot be
+judged. Standard library only. The working agent never edits this file.
 """
 
 import itertools
 import math
+import os
 import re
 import sys
 
 PROBLEM = "covering-arrays"
 KEYS = ["strength", "factors", "symbols", "rows"]
+MAX_WORK = 20_000_000
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+RECORD = os.path.join(HERE, "instances.tsv")
 MAX_BYTES = 8 * 1024 * 1024
-MAX_WORK = 400_000_000
 INT = re.compile(r"0|[1-9][0-9]{0,8}")
+NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,63}")
+PRINTABLE = frozenset(range(0x20, 0x7F)) | {0x0A}
 
 
 class Malformed(Exception):
-    pass
+    """The file cannot be judged (exit 2)."""
 
 
 class Invalid(Exception):
-    pass
+    """The file is well formed and its claim is false (exit 1)."""
 
 
 def read_result(path):
+    """Return (header, body, instance name from the file name).
+
+    The file must be printable ASCII with LF or CRLF line ends: any other byte
+    (escape codes, NUL, form feed, tab) is refused, and no part of the file is
+    ever echoed in a message.
+    """
+    name = os.path.basename(path)
+    if not name.endswith(".txt") or not NAME.fullmatch(name[:-4]):
+        raise Malformed("the file name must be <instance>.txt, letters, digits and hyphens")
     try:
         with open(path, "rb") as handle:
             raw = handle.read(MAX_BYTES + 1)
-    except OSError as error:
-        raise Malformed("cannot read the file: " + str(error.strerror))
+    except OSError:
+        raise Malformed("cannot read the file")
     if len(raw) > MAX_BYTES:
         raise Malformed("the file is larger than 8 MiB")
-    try:
-        text = raw.decode("ascii")
-    except UnicodeDecodeError:
-        raise Malformed("the file is not ASCII")
-    text = text.replace("\r\n", "\n")
-    if "\r" in text or "\t" in text:
-        raise Malformed("the file contains a carriage return or a tab")
+    raw = raw.replace(b"\r\n", b"\n")
+    if any(byte not in PRINTABLE for byte in raw):
+        raise Malformed("the file contains a byte that is not printable ASCII")
+    text = raw.decode("ascii")
     head, sep, body = text.partition("\n\n")
     if not sep:
         raise Malformed("no blank line after the header")
     header = {}
     order = []
     for line in head.split("\n"):
-        name, colon, value = line.partition(":")
+        key, colon, value = line.partition(":")
         if not colon:
-            raise Malformed("header line without a colon")
-        name = name.strip()
-        if name in header:
-            raise Malformed("header key repeated: " + name)
-        header[name] = value.strip()
-        order.append(name)
-    if order[0] != "problem":
-        raise Malformed("the first header line must be 'problem'")
-    if header["problem"] != PROBLEM:
-        raise Malformed("this file is for another problem")
+            raise Malformed("a header line has no colon")
+        key = key.strip()
+        if key in header:
+            raise Malformed("a header key is repeated")
+        header[key] = value.strip()
+        order.append(key)
+    if order[0] != "problem" or header["problem"] != PROBLEM:
+        raise Malformed("the first header line must be 'problem: %s'" % PROBLEM)
     if sorted(order) != sorted(["problem"] + KEYS):
-        raise Malformed("header keys must be exactly: problem, " + ", ".join(KEYS))
-    return header, body
+        raise Malformed("the header keys must be exactly: problem, " + ", ".join(KEYS))
+    return header, body, name[:-4]
 
 
 def integer(header, key, low, high):
@@ -84,25 +97,69 @@ def integer(header, key, low, high):
     return number
 
 
+def read_record():
+    """The instances this problem's record admits: name -> (kind, status, best).
+
+    Read from instances.tsv beside this checker, so the threshold to beat is
+    always the default branch's, never the result file's.
+    """
+    try:
+        with open(RECORD, "rb") as handle:
+            lines = handle.read().decode("ascii").replace("\r\n", "\n").split("\n")
+    except (OSError, UnicodeDecodeError):
+        raise Malformed("this problem's record (instances.tsv) cannot be read")
+    if lines[0] != "instance\tkind\tstatus\tbest\tsource":
+        raise Malformed("this problem's record (instances.tsv) has the wrong header")
+    record = {}
+    for line in lines[1:]:
+        if not line:
+            continue
+        cells = line.split("\t")
+        if len(cells) != 5 or cells[0] in record:
+            raise Malformed("this problem's record (instances.tsv) is malformed")
+        record[cells[0]] = (cells[1], cells[2], cells[3])
+    return record
+
+
+def compare(instance, new, best, smaller_is_better):
+    """The PASS line: IMPROVES, MATCHES or VALID-BELOW against the record."""
+    better = new < best if smaller_is_better else new > best
+    if better:
+        return "%s IMPROVES %s -> %s" % (instance, best, new)
+    if new == best:
+        return "%s MATCHES %s" % (instance, best)
+    return "%s VALID-BELOW %s (this file: %s)" % (instance, best, new)
+
+
+def expect_instance(record, derived, from_name):
+    """The instance named by the file's contents must be the file's name, and in the record."""
+    if derived != from_name:
+        raise Malformed("the file name does not match its contents: expected %s.txt" % derived)
+    if derived not in record:
+        raise Malformed("instance %s is not in this problem's record" % derived)
+    return record[derived]
+
+
 def check(path):
-    header, body = read_result(path)
+    header, body, from_name = read_result(path)
     strength = integer(header, "strength", 2, 6)
-    factors = integer(header, "factors", strength, 100_000)
-    symbols = integer(header, "symbols", 2, 64)
-    rows = integer(header, "rows", 1, 1_000_000)
-    work = math.comb(factors, strength) * rows
-    if work > MAX_WORK:
-        raise Malformed("outside this checker's limits: C(factors, strength) * rows > %d" % MAX_WORK)
+    factors = integer(header, "factors", strength, 1000)
+    symbols = integer(header, "symbols", 2, 16)
+    rows = integer(header, "rows", 1, 100_000)
+    instance = "CA-t%d-k%d-v%d" % (strength, factors, symbols)
+    _, _, best = expect_instance(read_record(), instance, from_name)
+    if math.comb(factors, strength) * rows > MAX_WORK:
+        raise Malformed("outside this checker's limits (see PROBLEM.md, Result file)")
     lines = body.split("\n")
     while lines and lines[-1] == "":
         lines.pop()
     if len(lines) != rows:
-        raise Invalid("the body has %d rows, the header says rows: %d" % (len(lines), rows))
+        raise Invalid("the body has %d rows, the header says %d" % (len(lines), rows))
     table = []
     for number, line in enumerate(lines, 1):
         cells = line.split(" ")
         if len(cells) != factors:
-            raise Malformed("row %d has %d entries, the header says factors: %d" % (number, len(cells), factors))
+            raise Malformed("row %d does not have exactly `factors` entries" % number)
         row = []
         for cell in cells:
             if not INT.fullmatch(cell) or int(cell) >= symbols:
@@ -111,28 +168,17 @@ def check(path):
         table.append(row)
     columns = [tuple(row[c] for row in table) for c in range(factors)]
     needed = symbols**strength
-    if rows < needed:
-        raise Invalid("%d rows cannot show all %d tuples" % (rows, needed))
     for chosen in itertools.combinations(range(factors), strength):
         seen = set(zip(*(columns[c] for c in chosen)))
-        if len(seen) != needed:
-            for missing in itertools.product(range(symbols), repeat=strength):
-                if missing not in seen:
-                    break
+        if len(seen) != needed:  # verdict: some tuple is missing in these columns
+            missing = next(
+                t for t in itertools.product(range(symbols), repeat=strength) if t not in seen
+            )
             raise Invalid(
                 "columns %s never show the tuple %s"
                 % (",".join(map(str, chosen)), ",".join(map(str, missing)))
             )
-    return "CA(%d;%d,%d,%d) bound=CAN(%d,%d,%d)<=%d" % (
-        rows,
-        strength,
-        factors,
-        symbols,
-        strength,
-        factors,
-        symbols,
-        rows,
-    )
+    return compare(instance, rows, int(best), smaller_is_better=True)
 
 
 def main(argv):

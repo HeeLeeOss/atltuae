@@ -1,0 +1,24 @@
+instance	kind	status	best	source
+W-2-3	calibration	exact	9	arXiv 1603.03301 v7 Table 1 and https://leapsinbounds.org/data/constants.json (read 2026-12-24); exact value
+W-2-4	calibration	exact	35	arXiv 1603.03301 v7 Table 1 and https://leapsinbounds.org/data/constants.json (read 2026-12-24); exact value
+W-2-5	calibration	exact	178	arXiv 1603.03301 v7 Table 1 and https://leapsinbounds.org/data/constants.json (read 2026-12-24); exact value
+W-2-6	calibration	exact	1132	arXiv 1603.03301 v7 Table 1 and https://leapsinbounds.org/data/constants.json (read 2026-12-24); exact value
+W-3-3	calibration	exact	27	arXiv 1603.03301 v7 Table 1 and https://leapsinbounds.org/data/constants.json (read 2026-12-24); exact value
+W-3-4	calibration	exact	293	arXiv 1603.03301 v7 Table 1 and https://leapsinbounds.org/data/constants.json (read 2026-12-24); exact value
+W-4-3	calibration	exact	76	arXiv 1603.03301 v7 Table 1 and https://leapsinbounds.org/data/constants.json (read 2026-12-24); exact value
+W-2-7	open	best-known	3704	arXiv 1603.03301 v7 Table 1 and https://leapsinbounds.org/data/constants.json (read 2026-12-24)
+W-2-8	open	best-known	11496	arXiv 1603.03301 v7 Table 1 and https://leapsinbounds.org/data/constants.json (read 2026-12-24)
+W-3-5	open	best-known	2174	arXiv 1603.03301 v7 Table 1 and https://leapsinbounds.org/data/constants.json (read 2026-12-24)
+W-4-4	open	best-known	1049	arXiv 1603.03301 v7 Table 1 and https://leapsinbounds.org/data/constants.json (read 2026-12-24)
+W-5-3	open	best-known	171	https://en.wikipedia.org/wiki/Van_der_Waerden_number and https://leapsinbounds.org/data/constants.json (read 2026-12-24)
+W-6-3	open	best-known	226	https://en.wikipedia.org/wiki/Van_der_Waerden_number and https://leapsinbounds.org/data/constants.json (read 2026-12-24)
+W-2-9	open	best-known	41266	arXiv 1603.03301 v7 Table 1 and https://leapsinbounds.org/data/constants.json (read 2026-12-24)
+W-3-6	open	best-known	11192	arXiv 1603.03301 v7 Table 1 and https://leapsinbounds.org/data/constants.json (read 2026-12-24)
+W-2-10	open	best-known	103475	arXiv 1603.03301 v7 Table 1 and https://leapsinbounds.org/data/constants.json (read 2026-12-24)
+W-7-3	open	best-known	347	https://leapsinbounds.org/data/constants.json (read 2026-12-24); moved Dec 2026
+W-8-3	open	best-known	568	https://leapsinbounds.org/data/constants.json (read 2026-12-24); moved Dec 2026
+W-9-3	open	best-known	791	https://leapsinbounds.org/data/constants.json (read 2026-12-24); moved Dec 2026
+W-10-3	open	best-known	951	https://leapsinbounds.org/data/constants.json (read 2026-12-24); moved Dec 2026
+W-3-7	open	best-known	70436	https://leapsinbounds.org/data/constants.json (read 2026-12-24); 8 Dec 2026
+W-4-6	open	best-known	255608	https://leapsinbounds.org/data/constants.json (read 2026-12-24); 10 Dec 2026, sources disagree, newest used
+W-6-5	open	best-known	115264	https://leapsinbounds.org/data/constants.json (read 2026-12-24); 10 Dec 2026

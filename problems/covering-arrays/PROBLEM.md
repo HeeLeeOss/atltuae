@@ -1,44 +1,56 @@
 # Covering arrays with fewer rows
 
 **State:** draft, not admitted. The owner admits it by merging the batch (`docs/problem-batch.md`).
-**Kind:** combinatorial design; improving cells of a published table of upper bounds.
-**Expected length:** without end. The table has thousands of cells; each cell can take hours.
+**Kind:** combinatorial design; cells of a published table of upper bounds.
+**Instances:** 39 in `instances.tsv`: 14 calibration (settled cells), 25 open.
 
-## Statement (verbatim)
+## Statement
 
-> QUOTE PENDING. The owner pastes the exact sentences that define a covering array CA(N; t, k, v)
-> and the covering array number CAN(t, k, v), from the source below, at admission. Nobody else
-> writes this section, and the working agent never edits it.
+In our words: a covering array CA(N; t, k, v) is an N x k array over v symbols in which every
+choice of t columns shows every one of the v^t possible rows at least once. CAN(t, k, v) is the
+least N for which one exists. An array is a certificate that CAN(t, k, v) <= N.
+
+> "A CA_lambda(N, t, k, v) is an array with N rows, k columns and entries from a v-ary alphabet,
+> with the defining property that every t-tuple over the alphabet occurs at least lambda times in
+> every N x t subarray."
+>
+> "The covering array number CAN_lambda(t, k, v) is defined as the minimal number N, such that a
+> CA_lambda(N, t, k, v) exists."
+
+(This batch uses lambda = 1. Symbols flattened to ASCII; copy from the page when quoting
+elsewhere.)
 
 | Field | Value |
 |---|---|
-| Source | The covering array tables maintained at Arizona State University, <https://www.public.asu.edu/~ccolbou/src/tabby/catable.html> (**URL to confirm**); NIST's covering array pages, <https://math.nist.gov/coveringarrays/>, as a possible public-domain alternative (**to confirm**) |
-| Licence | **Licence to confirm** for both. A NIST page may be a US government work in the public domain; that is not confirmed. |
-| Retrieved | pending |
+| Quotation from | "Determining Covering Array Numbers via Balanced Covering Arrays", arXiv 2510.17596 (20 Oct 2025), <https://arxiv.org/abs/2510.17596> |
+| Licence | CC BY 4.0 (owner to confirm a short quotation with citation is acceptable here) |
+| Values from | Covering Array Repository, <https://covering-arrays.org>, pages `/ca/uniform/<t>/<v>`. It extends the tables formerly kept at Arizona State University, which are now behind a login. **No licence stated:** values are cited, no array or table is copied. NIST's covering-array tables are not best known and are not used |
+| Settled cells from | "On the Structure of Small Strength-2 Covering Arrays", arXiv 1901.03594, Table 2 (CC BY-SA 4.0, cited only), and arXiv 2510.17596 |
+| Retrieved | 2026-12-24 |
 
-## What the checker decides (our wording, MIT)
+## What the checker decides
 
-A covering array CA(N; t, k, v) is an N x k array over the symbols 0..v-1 in which every N x t
-sub-array (every choice of t columns) contains each of the v^t possible rows at least once.
-CAN(t, k, v) is the least N for which one exists. `check.py` tries every choice of `strength`
-columns and passes only if each shows every tuple. A pass proves CAN(t, k, v) <= N.
+Every choice of `strength` columns shows every tuple. A pass proves CAN(t, k, v) <= rows; the
+PASS line compares rows with `instances.tsv`: `IMPROVES`, `MATCHES` or `VALID-BELOW`.
 
-## Instances and what counts as progress
+## Instances and their status (read 2026-12-24)
 
-One file per cell, at `work/results/CA-t<t>-k<k>-v<v>.txt`. Progress is a passing file with fewer
-rows than the file on the default branch for the same cell, or a first file for a cell. Suggested
-queue: strength 2 with v = 3..6 and k up to 100; strength 3 with v = 2..4 and k up to 60;
-strength 4 with v = 2, 3 and k up to 30. Because a covering array for k columns gives one for
-any fewer columns (delete columns), a file for (t, k, v) also settles every smaller k; the
-agent records only the largest k for each N it reaches.
+Each instance is a cell (t, k, v) at a breakpoint of the repository's table (the largest k that
+the listed N covers).
 
-## Reference values (all to confirm)
-
-CAN(2, k, 2) is known exactly (the least N with C(N-1, ceil(N/2)) >= k); recalled and **not
-confirmed**. The best known N for every other cell is in the source's tables; the owner copies
-the ones in the queue here at admission. The working agent is not told any cell is open.
+- **Calibration (settled):** t=2, v=3 with k = 4, 7, 10, 20 (N = 9, 12, 14, 15); t=2, v=4 with
+  k = 6, 7 (19, 21); t=2, v=5, k = 7 (29); t=2, v=6, k = 6 (41); t=3, v=2 with k = 16, 20
+  (17, 18; the second settled in Oct 2025); t=3, v=3 with k = 6, 14 (33, 45); t=4, v=2 with
+  k = 13, 18 (32, 36).
+- **Open (no optimality proof found; to confirm for each):** t=2, v=3: k = 21, 29, 46; t=2, v=4:
+  9, 12, 24; t=2, v=5: 8, 10, 21; t=2, v=6: 8, 10, 13; t=3, v=2: 23, 30, 44; t=3, v=3: 8, 20, 32;
+  t=3, v=4: 8, 12; t=4, v=2: 6, 12, 24; t=4, v=3: 6, 9. The best N for each is in
+  `instances.tsv`. The list of settled cells is not complete: a cell called open here may be
+  settled in a paper not read.
 
 ## Result file
+
+File name: `CA-t<t>-k<k>-v<v>.txt`, in `work/<that name>/results/`.
 
 ```
 problem: covering-arrays
@@ -52,18 +64,18 @@ rows: 9
 ...
 ```
 
-One row per line, `factors` symbols separated by single spaces. ASCII only; up to 8 MiB. The
-checker refuses files where C(factors, strength) x rows exceeds 400,000,000 (minutes of work).
+One row per line, `factors` symbols separated by single spaces. Printable ASCII only.
+**Limits:** strength 2 to 6, up to 1,000 columns, 2 to 16 symbols, C(k, t) x rows at most
+20,000,000 (a few seconds); file up to 8 MiB.
 
 ## Checker
 
-`python -I -B check.py <result-file>`: exit 0 and `PASS covering-arrays CA(<N>;<t>,<k>,<v>)
-bound=CAN(<t>,<k>,<v>)<=<N>`; exit 1 and `FAIL covering-arrays <reason>` (names the columns and
-the missing tuple); exit 2 and `ERROR covering-arrays <reason>`. Tests: `python -I -B -m unittest
-discover -s problems/covering-arrays` (known good, known bad, 13 tampered variants, and
-agreement with a naive search on 60 random arrays).
+`python -I -B check.py <file>`: exit 0 and `PASS covering-arrays <instance> IMPROVES <old> ->
+<new>` / `MATCHES <value>` / `VALID-BELOW <value> (this file: <new>)`; exit 1 and `FAIL ...`
+(names the columns and a missing tuple); exit 2 and `ERROR ...`. Tests:
+`python -I -B problems/covering-arrays/test_check.py`.
 
 ## Working rules
 
-As `docs/problem-batch.md`: write only under `work/`; never edit this file, `check.py`,
-`test_check.py` or `examples/`.
+As `docs/problem-batch.md`: write only under `work/<instance>/`; never edit this file,
+`instances.tsv`, `check.py`, `test_check.py` or `examples/`.

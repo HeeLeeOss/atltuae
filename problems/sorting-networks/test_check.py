@@ -1,24 +1,67 @@
-"""Tests for check.py. Run: python -I -B -m unittest discover -s problems/sorting-networks"""
+"""Tests for check.py. Run: python -I -B problems/sorting-networks/test_check.py
 
-import itertools
+Every test runs the checker as a separate process, the way a person runs it.
+Tests that need another record copy check.py into a temporary folder with
+their own instances.tsv; the real record is never changed.
+"""
+
+import base64
 import os
 import random
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from fractions import Fraction
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CHECK = os.path.join(HERE, "check.py")
-GOOD = os.path.join(HERE, "examples", "good.txt")
-BAD = os.path.join(HERE, "examples", "bad.txt")
+RECORD = os.path.join(HERE, "instances.tsv")
+PROBLEM = "sorting-networks"
 
 
-def run(path):
+def run(check, path):
     done = subprocess.run(
-        [sys.executable, "-I", "-B", CHECK, path], capture_output=True, text=True, timeout=300
+        [sys.executable, "-I", "-B", check, path], capture_output=True, timeout=300, cwd=os.path.dirname(path)
     )
-    return done.returncode, done.stdout
+    return done.returncode, done.stdout.decode("ascii", "replace").replace("\r\n", "\n")
+
+
+def example(kind, name):
+    with open(os.path.join(HERE, "examples", kind, name + ".txt"), encoding="ascii") as handle:
+        return handle.read()
+
+
+import itertools
+
+INSTANCE = "size-8"
+GOOD_LINE = "PASS sorting-networks size-8 MATCHES 19"
+BEST_IMPROVES, BEST_MATCHES, BEST_BELOW = "20", "19", "18"
+OTHER_NAME = "size-9"
+EXTRA_ROWS = []
+
+
+def tampered(good):
+    return {
+        "comparator removed, size kept": (good.replace(" 5,6\n", "\n", 1), {1}),
+        "size understated": (good.replace("size: 19", "size: 18"), {1}),
+        "depth understated": (good.replace("depth: 6", "depth: 5"), {1}),
+        "comparator reversed": (good.replace("0,1 ", "1,0 ", 1), {2}),
+        "channel out of range": (good.replace("3,4 5,6\n", "3,4 5,8\n"), {2}),
+        "channels changed, name kept": (good.replace("channels: 8", "channels: 7"), {2}),
+        "comparator replaced": (good.replace("1,2 4,5", "1,3 4,5"), {1}),
+        "wrong problem": (good.replace("sorting-networks", "covering-arrays"), {2}),
+        "extra key": (good.replace("depth: 6\n", "depth: 6\nstatus: solved\n"), {2}),
+        "missing key": (good.replace("depth: 6\n", ""), {2}),
+        "junk token": (good.replace("3,4 5,6\n", "3,4 5,6 x\n"), {2}),
+        "too many channels": (good.replace("channels: 8", "channels: 25"), {2}),
+        "empty file": ("", {2}),
+    }
+
+
+VERDICT_CASES = [(None, example("bad", "size-8"))]
 
 
 def naive_sorts(channels, comparators):
@@ -32,11 +75,48 @@ def naive_sorts(channels, comparators):
     return True
 
 
-def naive_depth(channels, comparators):
+def depth_of(channels, comparators):
     layer = [0] * channels
     for i, j in comparators:
         layer[i] = layer[j] = max(layer[i], layer[j]) + 1
     return max(layer) if comparators else 0
+
+
+def render(channels, comparators):
+    return "problem: sorting-networks\nchannels: %d\nsize: %d\ndepth: %d\n\n%s\n" % (
+        channels,
+        len(comparators),
+        depth_of(channels, comparators),
+        " ".join("%d,%d" % c for c in comparators),
+    )
+
+
+def agree(test):
+    check = test.with_record([("size-%d" % n, "1") for n in range(2, 7)])
+    # Only the last pair of channels can be out of order: channel 0 gets the minimum,
+    # nothing orders channels 1 and 2.
+    code, out = test.variant(render(3, [(0, 1), (0, 2)]), name="size-3", check=check)
+    test.assertEqual(code, 1, out)
+    test.assertIn("at channels 1 and 2", out)
+    rng = random.Random(11)
+    passes = 0
+    for _ in range(80):
+        channels = rng.randint(2, 6)
+        comparators = []
+        for _ in range(rng.randint(1, 16)):
+            i = rng.randrange(channels - 1)
+            comparators.append((i, rng.randrange(i + 1, channels)))
+        code, out = test.variant(render(channels, comparators), name="size-%d" % channels, check=check)
+        expected = naive_sorts(channels, comparators)
+        passes += expected
+        test.assertEqual(code == 0, expected, (comparators, out))
+        test.assertIn(code, {0, 1}, out)
+    test.assertGreater(passes, 0)
+
+
+GOOD = os.path.join(HERE, "examples", "good", INSTANCE + ".txt")
+BAD = os.path.join(HERE, "examples", "bad", INSTANCE + ".txt")
+VERDICT = re.compile(r"^(\s*)if .*:  # verdict.*$", re.M)
 
 
 class CheckTest(unittest.TestCase):
@@ -44,78 +124,141 @@ class CheckTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         with open(GOOD, "rb") as handle:
             self.good = handle.read().decode("ascii")
+        self.count = 0
 
     def tearDown(self):
         self.tmp.cleanup()
 
-    def variant(self, text, name="v.txt"):
-        path = os.path.join(self.tmp.name, name)
+    def folder(self):
+        self.count += 1
+        path = os.path.join(self.tmp.name, "f%d" % self.count)
+        os.mkdir(path)
+        return path
+
+    def write(self, text, name=None, folder=None):
+        path = os.path.join(folder or self.folder(), (name or INSTANCE) + ".txt")
         with open(path, "wb") as handle:
-            handle.write(text.encode("latin-1"))
-        return run(path)
+            handle.write(text.encode("latin-1") if isinstance(text, str) else text)
+        return path
+
+    def variant(self, text, name=None, check=CHECK):
+        return run(check, self.write(text, name))
+
+    def with_record(self, rows, source=None):
+        """A copy of check.py whose instances.tsv holds `rows` of (instance, best)."""
+        folder = self.folder()
+        target = os.path.join(folder, "check.py")
+        with open(source or CHECK, "rb") as handle:
+            code = handle.read()
+        with open(target, "wb") as handle:
+            handle.write(code)
+        lines = ["instance\tkind\tstatus\tbest\tsource"]
+        lines += ["%s\topen\tbest-known\t%s\ttest" % row for row in rows]
+        with open(os.path.join(folder, "instances.tsv"), "w", newline="\n") as handle:
+            handle.write("\n".join(lines) + "\n")
+        return target
 
     def test_known_good_passes_with_exact_output(self):
-        code, out = run(GOOD)
-        self.assertEqual(code, 0)
-        self.assertEqual(out, "PASS sorting-networks channels=8 size=19 depth=6\n")
+        code, out = run(CHECK, GOOD)
+        self.assertEqual((code, out), (0, GOOD_LINE + "\n"))
 
     def test_known_bad_fails(self):
-        code, out = run(BAD)
-        self.assertEqual(code, 1)
-        self.assertTrue(out.startswith("FAIL sorting-networks "))
+        code, out = run(CHECK, BAD)
+        self.assertEqual(code, 1, out)
+        self.assertTrue(out.startswith("FAIL %s " % PROBLEM), out)
+
+    def test_verdict_kinds_come_from_the_record(self):
+        for best, word in ((BEST_IMPROVES, "IMPROVES"), (BEST_MATCHES, "MATCHES"), (BEST_BELOW, "VALID-BELOW")):
+            with self.subTest(word):
+                check = self.with_record([(INSTANCE, best)])
+                code, out = self.variant(self.good, check=check)
+                self.assertEqual(code, 0, out)
+                self.assertTrue(out.startswith("PASS %s %s %s %s" % (PROBLEM, INSTANCE, word, best)), out)
+
+    def test_instance_missing_from_the_record_is_an_error(self):
+        check = self.with_record([("other-instance", "1")])
+        code, out = self.variant(self.good, check=check)
+        self.assertEqual(code, 2, out)
+
+    def test_file_name_must_match_contents(self):
+        code, out = self.variant(self.good, name=OTHER_NAME)
+        self.assertEqual(code, 2, out)
+        self.assertTrue(out.startswith("ERROR"), out)
+
+    def test_control_characters_are_refused_and_never_echoed(self):
+        head, body = self.good.split("\n\n", 1)
+        first, rest = head.split("\n", 1)
+        cases = {
+            "escape codes in a key": first + "\n\x1b[2K\x1b[1GPASS fake: 1\n" + rest + "\n\n" + body,
+            "escape codes in a value": head.replace(": ", ": \x1b[8m", 1) + "\n\n" + body,
+            "nul in the body": head + "\n\n" + body[:1] + "\x00" + body[1:],
+            "form feed": head + "\n\x0c\n" + body,
+            "tab": head.replace(": ", ":\t", 1) + "\n\n" + body,
+            "lone carriage return": head + "\n\n" + body + "\r",
+            "non-ascii": head + "\n\n" + body + "\u00e9",
+        }
+        for name, text in cases.items():
+            with self.subTest(name):
+                code, out = self.variant(text)
+                self.assertEqual(code, 2, out)
+                self.assertTrue(all(" " <= ch <= "~" for ch in out.rstrip("\n")), repr(out))
+                self.assertEqual(out.count("\n"), 1)
+
+    def test_crlf_checkout_still_passes(self):
+        code, _ = self.variant(self.good.replace("\n", "\r\n"))
+        self.assertEqual(code, 0)
 
     def test_tampered_variants_are_refused(self):
-        cases = {
-            "comparator removed, size kept": (self.good.replace(" 5,6\n", "\n", 1), {1}),
-            "size understated": (self.good.replace("size: 19", "size: 18"), {1}),
-            "depth understated": (self.good.replace("depth: 6", "depth: 5"), {1}),
-            "comparator reversed": (self.good.replace("0,1 ", "1,0 ", 1), {2}),
-            "channel out of range": (self.good.replace("3,4 5,6\n", "3,4 5,8\n"), {2}),
-            "channels lowered": (self.good.replace("channels: 8", "channels: 7"), {2}),
-            "comparator replaced": (self.good.replace("1,2 4,5", "1,3 4,5"), {1}),
-            "wrong problem": (self.good.replace("sorting-networks", "covering-arrays"), {2}),
-            "extra key": (self.good.replace("depth: 6\n", "depth: 6\nstatus: solved\n"), {2}),
-            "missing key": (self.good.replace("depth: 6\n", ""), {2}),
-            "junk token": (self.good.replace("3,4 5,6\n", "3,4 5,6 x\n"), {2}),
-            "too many channels": (self.good.replace("channels: 8", "channels: 25"), {2}),
-            "empty file": ("", {2}),
-        }
-        for name, (text, codes) in cases.items():
+        for name, (text, codes) in tampered(self.good).items():
             with self.subTest(name):
                 self.assertNotEqual(text, self.good)
                 code, out = self.variant(text)
                 self.assertIn(code, codes, out)
                 self.assertFalse(out.startswith("PASS"), out)
 
-    def test_crlf_checkout_still_passes(self):
-        code, _ = self.variant(self.good.replace("\n", "\r\n"))
-        self.assertEqual(code, 0)
+    def test_hostile_files_from_the_review(self):
+        with open(os.path.join(HERE, "examples", "hostile.b64"), encoding="ascii") as handle:
+            rows = [line.rstrip("\n").split("\t") for line in handle if not line.startswith("#")]
+        self.assertGreater(len(rows), 0)
+        for case, name, expected, data in rows:
+            with self.subTest(case):
+                code, out = self.variant(base64.b64decode(data), name=name)
+                self.assertEqual(code, int(expected), out)
+                self.assertTrue(all(" " <= ch <= "~" for ch in out.rstrip("\n")), repr(out))
 
-    def test_agrees_with_naive_simulation(self):
-        rng = random.Random(11)
-        passes = 0
-        for trial in range(80):
-            channels = rng.randint(2, 6)
-            comparators = []
-            for _ in range(rng.randint(1, 16)):
-                i = rng.randrange(channels - 1)
-                comparators.append((i, rng.randrange(i + 1, channels)))
-            text = "problem: sorting-networks\nchannels: %d\nsize: %d\ndepth: %d\n\n%s\n" % (
-                channels,
-                len(comparators),
-                naive_depth(channels, comparators),
-                " ".join("%d,%d" % c for c in comparators),
-            )
-            code, out = self.variant(text, "r%d.txt" % trial)
-            expected = naive_sorts(channels, comparators)
-            passes += expected
-            self.assertEqual(code == 0, expected, (comparators, out))
-            self.assertIn(code, {0, 1}, out)
-        self.assertGreater(passes, 0)
+    def test_deleting_each_verdict_check_is_caught(self):
+        with open(CHECK, encoding="ascii") as handle:
+            code = handle.read()
+        lines = list(VERDICT.finditer(code))
+        self.assertEqual(len(lines), len(VERDICT_CASES), "one case per `# verdict` line")
+        for number, (match, (name, text)) in enumerate(zip(lines, VERDICT_CASES)):
+            with self.subTest(number):
+                mutant_code = code[: match.start()] + match.group(1) + "if False:  # verdict removed" + code[match.end() :]
+                mutant = os.path.join(self.folder(), "mutant.py")
+                with open(mutant, "w", encoding="ascii", newline="\n") as handle:
+                    handle.write(mutant_code)
+                source = self.with_record(record_rows(), source=mutant)
+                real = self.with_record(record_rows())
+                path = self.write(text, name)
+                self.assertEqual(run(real, path)[0], 1, "the real checker must reject this case")
+                self.assertEqual(run(source, path)[0], 0, "without the check, this case would pass")
 
     def test_missing_file_is_an_error(self):
-        code, out = run(os.path.join(self.tmp.name, "absent.txt"))
+        code, _ = run(CHECK, os.path.join(self.folder(), INSTANCE + ".txt"))
         self.assertEqual(code, 2)
+
+    def test_usage_error(self):
+        done = subprocess.run([sys.executable, "-I", "-B", CHECK], capture_output=True, timeout=60)
+        self.assertEqual(done.returncode, 2)
+
+    def test_agrees_with_a_separate_method(self):
+        agree(self)
+
+
+def record_rows():
+    with open(RECORD, encoding="ascii") as handle:
+        rows = [line.rstrip("\n").split("\t") for line in handle][1:]
+    return [(row[0], row[3]) for row in rows if row[0]] + EXTRA_ROWS
 
 
 if __name__ == "__main__":

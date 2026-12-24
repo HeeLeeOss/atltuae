@@ -1,85 +1,101 @@
 """Checker for problems/matmul-rank.
 
-Usage: python check.py <result-file>
+Usage: python -I -B check.py <path>/<n>x<m>x<p>-<Q|Z|GF2>.txt
 
 Decides one claim: the `rank` products in the result file give a bilinear
-algorithm for multiplying an n x m matrix A by an m x p matrix B over the
-field `field` (Q, the rationals, or GF2, the integers mod 2). Product r is
+algorithm for multiplying an n x m matrix A by an m x p matrix B over
+`field`: Q (rational coefficients), Z (integer coefficients only, exact over
+the integers) or GF2 (coefficients 0 and 1, arithmetic mod 2). Product r is
 
     P_r = (sum of U_r[a][b] * A[a][b]) * (sum of V_r[c][d] * B[c][d])
 
-and the algorithm sets C[i][j] = sum over r of W_r[i][j] * P_r. The claim
-holds exactly when this C equals A B for every A and B, that is when
+and C[i][j] = sum over r of W_r[i][j] * P_r. The claim holds exactly when
 
     sum over r of U_r[a][b] * V_r[c][d] * W_r[i][j]
         = 1 if a == i and b == c and d == j, else 0
 
-for every one of the (n m)(m p)(n p) index choices. Every one is computed
-in exact arithmetic (fractions, or integers mod 2). So the rank of the
-<n,m,p> matrix multiplication tensor over that field is at most `rank`.
+for every one of the (n m)(m p)(n p) index choices; every one is computed
+in exact arithmetic. So the rank of <n,m,p> over that field is at most rank.
 
-Exit 0 and one line `PASS ...` when the claim holds; exit 1 and `FAIL ...`
-when the file is well formed but the claim is false; exit 2 and `ERROR ...`
-when the file cannot be judged. Standard library only. Do not edit: the
-working agent never changes this file (docs/problem-batch.md).
+The instance <n>x<m>x<p>-<field> must be the file's name and must be in
+instances.tsv beside this file, which holds the best published rank. The
+PASS line says whether the file IMPROVES on it, MATCHES it, or is
+VALID-BELOW it.
+
+Exit 0 and one line `PASS ...`; exit 1 and `FAIL ...` when the file is well
+formed and the claim is false; exit 2 and `ERROR ...` when it cannot be
+judged. Standard library only. The working agent never edits this file.
 """
 
+import os
 import re
 import sys
 from fractions import Fraction
 
 PROBLEM = "matmul-rank"
 KEYS = ["field", "n", "m", "p", "rank"]
-MAX_BYTES = 8 * 1024 * 1024
-MAX_WORK = 50_000_000
-INT = re.compile(r"0|[1-9][0-9]{0,8}")
+MAX_SIDE = 6
+MAX_RANK = 400
+MAX_TERMS = 5_000_000
 RATIONAL = re.compile(r"-?(0|[1-9][0-9]{0,17})(/[1-9][0-9]{0,17})?")
+WHOLE = re.compile(r"-?(0|[1-9][0-9]{0,17})")
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+RECORD = os.path.join(HERE, "instances.tsv")
+MAX_BYTES = 8 * 1024 * 1024
+INT = re.compile(r"0|[1-9][0-9]{0,8}")
+NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,63}")
+PRINTABLE = frozenset(range(0x20, 0x7F)) | {0x0A}
 
 
 class Malformed(Exception):
-    pass
+    """The file cannot be judged (exit 2)."""
 
 
 class Invalid(Exception):
-    pass
+    """The file is well formed and its claim is false (exit 1)."""
 
 
 def read_result(path):
+    """Return (header, body, instance name from the file name).
+
+    The file must be printable ASCII with LF or CRLF line ends: any other byte
+    (escape codes, NUL, form feed, tab) is refused, and no part of the file is
+    ever echoed in a message.
+    """
+    name = os.path.basename(path)
+    if not name.endswith(".txt") or not NAME.fullmatch(name[:-4]):
+        raise Malformed("the file name must be <instance>.txt, letters, digits and hyphens")
     try:
         with open(path, "rb") as handle:
             raw = handle.read(MAX_BYTES + 1)
-    except OSError as error:
-        raise Malformed("cannot read the file: " + str(error.strerror))
+    except OSError:
+        raise Malformed("cannot read the file")
     if len(raw) > MAX_BYTES:
         raise Malformed("the file is larger than 8 MiB")
-    try:
-        text = raw.decode("ascii")
-    except UnicodeDecodeError:
-        raise Malformed("the file is not ASCII")
-    text = text.replace("\r\n", "\n")
-    if "\r" in text or "\t" in text:
-        raise Malformed("the file contains a carriage return or a tab")
+    raw = raw.replace(b"\r\n", b"\n")
+    if any(byte not in PRINTABLE for byte in raw):
+        raise Malformed("the file contains a byte that is not printable ASCII")
+    text = raw.decode("ascii")
     head, sep, body = text.partition("\n\n")
     if not sep:
         raise Malformed("no blank line after the header")
     header = {}
     order = []
     for line in head.split("\n"):
-        name, colon, value = line.partition(":")
+        key, colon, value = line.partition(":")
         if not colon:
-            raise Malformed("header line without a colon")
-        name = name.strip()
-        if name in header:
-            raise Malformed("header key repeated: " + name)
-        header[name] = value.strip()
-        order.append(name)
-    if order[0] != "problem":
-        raise Malformed("the first header line must be 'problem'")
-    if header["problem"] != PROBLEM:
-        raise Malformed("this file is for another problem")
+            raise Malformed("a header line has no colon")
+        key = key.strip()
+        if key in header:
+            raise Malformed("a header key is repeated")
+        header[key] = value.strip()
+        order.append(key)
+    if order[0] != "problem" or header["problem"] != PROBLEM:
+        raise Malformed("the first header line must be 'problem: %s'" % PROBLEM)
     if sorted(order) != sorted(["problem"] + KEYS):
-        raise Malformed("header keys must be exactly: problem, " + ", ".join(KEYS))
-    return header, body
+        raise Malformed("the header keys must be exactly: problem, " + ", ".join(KEYS))
+    return header, body, name[:-4]
 
 
 def integer(header, key, low, high):
@@ -92,15 +108,62 @@ def integer(header, key, low, high):
     return number
 
 
+def read_record():
+    """The instances this problem's record admits: name -> (kind, status, best).
+
+    Read from instances.tsv beside this checker, so the threshold to beat is
+    always the default branch's, never the result file's.
+    """
+    try:
+        with open(RECORD, "rb") as handle:
+            lines = handle.read().decode("ascii").replace("\r\n", "\n").split("\n")
+    except (OSError, UnicodeDecodeError):
+        raise Malformed("this problem's record (instances.tsv) cannot be read")
+    if lines[0] != "instance\tkind\tstatus\tbest\tsource":
+        raise Malformed("this problem's record (instances.tsv) has the wrong header")
+    record = {}
+    for line in lines[1:]:
+        if not line:
+            continue
+        cells = line.split("\t")
+        if len(cells) != 5 or cells[0] in record:
+            raise Malformed("this problem's record (instances.tsv) is malformed")
+        record[cells[0]] = (cells[1], cells[2], cells[3])
+    return record
+
+
+def compare(instance, new, best, smaller_is_better):
+    """The PASS line: IMPROVES, MATCHES or VALID-BELOW against the record."""
+    better = new < best if smaller_is_better else new > best
+    if better:
+        return "%s IMPROVES %s -> %s" % (instance, best, new)
+    if new == best:
+        return "%s MATCHES %s" % (instance, best)
+    return "%s VALID-BELOW %s (this file: %s)" % (instance, best, new)
+
+
+def expect_instance(record, derived, from_name):
+    """The instance named by the file's contents must be the file's name, and in the record."""
+    if derived != from_name:
+        raise Malformed("the file name does not match its contents: expected %s.txt" % derived)
+    if derived not in record:
+        raise Malformed("instance %s is not in this problem's record" % derived)
+    return record[derived]
+
+
 def coefficients(text, count, field, where):
-    cells = text.split()
+    cells = [cell for cell in text.split(" ") if cell]
     if len(cells) != count:
-        raise Malformed("%s has %d entries, %d are needed" % (where, len(cells), count))
+        raise Malformed("%s does not have exactly %d entries" % (where, count))
     values = []
     for cell in cells:
         if field == "GF2":
             if cell not in ("0", "1"):
                 raise Malformed("%s has an entry that is not 0 or 1" % where)
+            values.append(int(cell))
+        elif field == "Z":
+            if not WHOLE.fullmatch(cell):
+                raise Malformed("%s has an entry that is not an integer" % where)
             values.append(int(cell))
         else:
             if not RATIONAL.fullmatch(cell):
@@ -110,19 +173,21 @@ def coefficients(text, count, field, where):
 
 
 def check(path):
-    header, body = read_result(path)
+    header, body, from_name = read_result(path)
     field = header["field"]
-    if field not in ("Q", "GF2"):
-        raise Malformed("field must be Q or GF2")
-    n = integer(header, "n", 1, 16)
-    m = integer(header, "m", 1, 16)
-    p = integer(header, "p", 1, 16)
-    rank = integer(header, "rank", 0, 10_000)
+    if field not in ("Q", "Z", "GF2"):
+        raise Malformed("field must be Q, Z or GF2")
+    n = integer(header, "n", 1, MAX_SIDE)
+    m = integer(header, "m", 1, MAX_SIDE)
+    p = integer(header, "p", 1, MAX_SIDE)
+    rank = integer(header, "rank", 0, MAX_RANK)
+    instance = "%dx%dx%d-%s" % (n, m, p, field)
+    _, _, best = expect_instance(read_record(), instance, from_name)
     lines = body.split("\n")
     while lines and lines[-1] == "":
         lines.pop()
     if len(lines) != rank:
-        raise Invalid("the body has %d products, the header says rank: %d" % (len(lines), rank))
+        raise Invalid("the body has %d products, the header says %d" % (len(lines), rank))
     total = {}
     work = 0
     for number, line in enumerate(lines, 1):
@@ -133,8 +198,8 @@ def check(path):
         v = coefficients(parts[1], m * p, field, "product %d V" % number)
         w = coefficients(parts[2], n * p, field, "product %d W" % number)
         work += len(u) * len(v) * len(w)
-        if work > MAX_WORK:
-            raise Malformed("outside this checker's limits: more than %d nonzero terms" % MAX_WORK)
+        if work > MAX_TERMS:
+            raise Malformed("outside this checker's limits (see PROBLEM.md, Result file)")
         for x, ux in u:
             for y, vy in v:
                 uv = ux * vy
@@ -144,11 +209,10 @@ def check(path):
     for a in range(n):
         for b in range(m):
             for d in range(p):
-                key = (a * m + b, b * p + d, a * p + d)
-                value = total.pop(key, 0)
+                value = total.pop((a * m + b, b * p + d, a * p + d), 0)
                 if field == "GF2":
                     value %= 2
-                if value != 1:
+                if value != 1:  # verdict: a term of the product is missing or wrong
                     raise Invalid(
                         "the coefficient of A[%d][%d] B[%d][%d] in C[%d][%d] is %s, not 1"
                         % (a, b, b, d, a, d, value)
@@ -156,22 +220,12 @@ def check(path):
     for (x, y, z), value in sorted(total.items()):
         if field == "GF2":
             value %= 2
-        if value != 0:
+        if value != 0:  # verdict: a term that must cancel does not
             raise Invalid(
                 "the coefficient of A[%d][%d] B[%d][%d] in C[%d][%d] is %s, not 0"
                 % (x // m, x % m, y // p, y % p, z // p, z % p, value)
             )
-    return "field=%s format=<%d,%d,%d> rank=%d bound=R(<%d,%d,%d>)<=%d" % (
-        field,
-        n,
-        m,
-        p,
-        rank,
-        n,
-        m,
-        p,
-        rank,
-    )
+    return compare(instance, rank, int(best), smaller_is_better=True)
 
 
 def main(argv):
