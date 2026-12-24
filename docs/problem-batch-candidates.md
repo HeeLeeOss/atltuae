@@ -1,12 +1,17 @@
 # Problem batch: further candidates
 
 > Status: **draft**, 2026-12-24, beside [`problem-batch.md`](problem-batch.md). A candidate is
-> not admitted. Each needs, before admission: its statement quoted verbatim from the source with
-> the retrieval date, the source's licence confirmed as usable here, a checker with tests in the
-> format of `problem-batch.md`, and a person's check that it is not already done.
+> not admitted. Each needs, before admission, what the six admitted problems have: a statement
+> in our own words with a short quotation only where the source's licence allows it, the source,
+> its licence as read and the retrieval date; values with their status (exact, reported, best
+> known) and source in an `instances.tsv`; a checker with tests in the format of
+> `problem-batch.md`; and a person's check that it is not already done.
 
-Nothing below was fetched: the drafter worked offline. Every "known", "best known", "open" or
-numeric value is **recalled and to confirm**. Sources are the public pages the problem is usually
+The rows below were written offline and not fetched. Every "known", "best known", "open" or
+numeric value is **recalled and to confirm**. The source review of 2026-12-24, done for the six
+admitted problems, showed that such recall goes stale fast in this area: values on Wikipedia lag
+behind, some named tables have moved or closed, and several "open" cells have been settled. The
+corrections it found that touch rows here are in the last section. Sources are the public pages the problem is usually
 stated on; several come from the owner's research lists, which are not quoted. None is in the
 excluded fields (health, climate and environment, civic and law, language and culture).
 
@@ -24,13 +29,13 @@ again without the reason being addressed.
 |---|---|---|---|---|---|---|
 | X01 | Van der Waerden lower bounds for three or more colours, k = 4 to 6 | Wikipedia, van der Waerden number | Existing `vdw-lower-bounds` checker, colours up to 10 | open-ended | BY-SA | good |
 | X02 | Off-diagonal van der Waerden numbers W(k1, k2) lower bounds | Wikipedia, van der Waerden number | Needs a variant checker with one length per colour; same mask method | open-ended | BY-SA | good |
-| X03 | Sorting networks: smallest size with depth fixed at the best known, 9 to 24 channels | Best-known list (sorting networks) | Existing checker reports both measures | open-ended | to confirm | good |
-| X04 | Mixed-level covering arrays (different alphabet per column) | Covering array tables | Variant of `covering-arrays`; same exhaustive column check | open-ended | to confirm | good |
+| X03 | Sorting networks: smallest size with depth fixed at the best known, 18 to 24 channels (depth is settled up to 17) | Best-known list (sorting networks) | Existing checker reports both measures | open-ended | to confirm | good |
+| X04 | Mixed-level covering arrays (different alphabet per column) | Covering Array Repository, covering-arrays.org (no licence stated: cite, do not copy) | Variant of `covering-arrays`; same exhaustive column check | open-ended | to confirm | good |
 | X05 | Orthogonal arrays of strength 2 and 3 (index 1) for small parameters | Wikipedia, orthogonal array | Variant checker: every tuple exactly once | days | BY-SA | fair: many cases settled |
-| X06 | Matrix multiplication schemes with integer coefficients only, formats up to 5x5x5 | Fast matrix multiplication catalogue | Existing `matmul-rank` checker | open-ended | to confirm | good |
-| X07 | Multicolour Ramsey: R(3,3,3,3) lower bound witness (a 4-colouring of a complete graph with no monochromatic triangle) | Small Ramsey Numbers survey | Variant checker: O(n^3) triangle test per colour | open-ended | to confirm | good |
-| X08 | Ramsey witnesses for R(C4, Kn) and other graph-versus-graph numbers | Small Ramsey Numbers survey | Variant checker: forbidden-subgraph search, exhaustive for small graphs | days | to confirm | fair |
-| X09 | Upper bounds for related autocorrelation constants (the step-function bounds in the same family as minimum overlap) | Papers listing these constants (arXiv) | Same exact step-function method as `min-overlap`, different functional | days | to confirm | good, if the source's formula is quoted exactly |
+| X06 | Matrix multiplication schemes with integer coefficients only, formats up to 5x5x5 (Z is already a field of `matmul-rank`; this row would add the formats it lacks) | A maintained list of ranks (MIT); the Lille catalogue is being rebuilt and states no licence | Existing `matmul-rank` checker | open-ended | to confirm | good |
+| X07 | Multicolour Ramsey: R(3,3,3,3) lower bound witness (a 4-colouring of a complete graph with no monochromatic triangle) | Small Ramsey Numbers survey (no licence stated: cite, do not copy) | Variant checker: O(n^3) triangle test per colour | open-ended | to confirm | good |
+| X08 | Ramsey witnesses for R(C4, Kn) and other graph-versus-graph numbers | Small Ramsey Numbers survey (no licence stated: cite, do not copy) | Variant checker: forbidden-subgraph search, exhaustive for small graphs | days | to confirm | fair |
+| X09 | Upper bounds for related autocorrelation constants (the step-function bounds in the same family as minimum overlap) | Papers listing these constants (arXiv) | Same exact step-function method as `min-overlap`, different functional | days | to confirm | weak, as for `min-overlap`: these constants are improved by GPU searches with huge witnesses, so a record is not expected; calibration only |
 
 ## Combinatorial certificates
 
@@ -119,7 +124,25 @@ again without the reason being addressed.
 | G09 | Polyomino packings and tilings records (packing center categories with integer geometry) | The Packing Center (packing records) | Integer-cell placement checked exactly | open-ended | to confirm | fair: only the integer-grid categories fit |
 | G10 | Orchard-planting problem: more 3-point lines for n points | Wikipedia, orchard-planting problem | Exact collinearity of rational points | days | BY-SA | fair: values for small n settled |
 
+## What the source review corrected (2026-12-24)
+
+These apply to the rows above as well as to the six problems; see each problem's `PROBLEM.md`.
+
+- **Covering arrays:** the Arizona State University tables are now behind a login; their successor
+  is the Covering Array Repository (covering-arrays.org), which states no licence. NIST's tables
+  are not best known and are not a target.
+- **Sorting networks:** sizes up to 12 and depths up to 17 are settled; sizes 13 and 16 are
+  reported settled in a 2026 preprint.
+- **Matrix multiplication:** the best value depends on the field (4x4x4 is 48 over Q, 49 with
+  integer coefficients, 47 over GF(2)); many 2 x m x p formats are settled or reported settled.
+- **Ramsey numbers:** program-checked witnesses at the current lower bound already exist for every
+  small pair, so "witnesses are missing" is not a reason to admit a Ramsey row.
+- **Van der Waerden numbers:** Wikipedia is behind several December 2026 values; the newest
+  table is the MIT-licensed Leaps in Bounds.
+- **Minimum overlap and related constants:** improved weekly in the ninth decimal and beyond; a
+  calibration problem here, not a record problem.
+
 ## Count of rows
 
 Extensions 9, combinatorial 30, number theory 15, optimisation 12, graphs and geometry 10:
-**76 candidates**. Of these, 30 are marked weak, for the reason given in their row.
+**76 candidates**. Of these, 31 are marked weak, for the reason given in their row.

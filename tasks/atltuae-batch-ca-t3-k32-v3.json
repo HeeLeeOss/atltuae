@@ -22,11 +22,11 @@
   "acceptanceCriteria": [
     "`python -I -B problems/covering-arrays/check.py problems/covering-arrays/work/CA-t3-k32-v3/results/CA-t3-k32-v3.txt` exits 0 and prints a line beginning `PASS covering-arrays CA-t3-k32-v3 IMPROVES 81 -> `; the pull request quotes the line verbatim",
     "`python -I -B problems/covering-arrays/test_check.py` passes on the pull request's head, and the pull request reports it",
-    "The diff changes nothing outside problems/covering-arrays/work/CA-t3-k32-v3/; search code is in problems/covering-arrays/work/CA-t3-k32-v3/search/ (standard library only), checkpoints in problems/covering-arrays/work/CA-t3-k32-v3/state/ under 5 MB each, and no other file name there contains `result`",
+    "The diff changes nothing outside problems/covering-arrays/work/CA-t3-k32-v3/; search code is in problems/covering-arrays/work/CA-t3-k32-v3/search/ (standard library only), checkpoints in problems/covering-arrays/work/CA-t3-k32-v3/state/ under 5 MB each, nothing else is in the folder, and no other path there contains `result`",
     "problems/covering-arrays/work/CA-t3-k32-v3/NOTES.md opens with a current resume point and lists every approach tried, how long it ran and what it gave",
     "Nothing in the pull request or the notes calls a result new, a record, solved or open; nothing is sent outside this repository",
     "The pull request says it was AI-assisted and that it is not to be merged until a person has run problems/verify_all.py from the default branch on it",
-    "If the first criterion is not met, the pull request says so plainly, keeps any weaker passing result with its checker line, and lists what was tried; this task is then not done"
+    "If the first criterion is not met, the pull request says so plainly, keeps any weaker passing result with its checker line, and lists what was tried; a VALID-BELOW line (exit 3) is not a pass, and this task is then not done"
   ],
   "resources": [
     "docs/problem-batch.md",

@@ -22,11 +22,11 @@
   "acceptanceCriteria": [
     "`python -I -B problems/min-overlap/check.py problems/min-overlap/work/record/results/record.txt` exits 0 and prints a line beginning `PASS min-overlap record IMPROVES 0.3808548363 -> `; the pull request quotes the line verbatim",
     "`python -I -B problems/min-overlap/test_check.py` passes on the pull request's head, and the pull request reports it",
-    "The diff changes nothing outside problems/min-overlap/work/record/; search code is in problems/min-overlap/work/record/search/ (standard library only), checkpoints in problems/min-overlap/work/record/state/ under 5 MB each, and no other file name there contains `result`",
+    "The diff changes nothing outside problems/min-overlap/work/record/; search code is in problems/min-overlap/work/record/search/ (standard library only), checkpoints in problems/min-overlap/work/record/state/ under 5 MB each, nothing else is in the folder, and no other path there contains `result`",
     "problems/min-overlap/work/record/NOTES.md opens with a current resume point and lists every approach tried, how long it ran and what it gave",
     "Nothing in the pull request or the notes calls a result new, a record, solved or open; nothing is sent outside this repository",
     "The pull request says it was AI-assisted and that it is not to be merged until a person has run problems/verify_all.py from the default branch on it",
-    "If the first criterion is not met, the pull request says so plainly, keeps any weaker passing result with its checker line, and lists what was tried; this task is then not done"
+    "If the first criterion is not met, the pull request says so plainly, keeps any weaker passing result with its checker line, and lists what was tried; a VALID-BELOW line (exit 3) is not a pass, and this task is then not done"
   ],
   "resources": [
     "docs/problem-batch.md",
