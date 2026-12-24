@@ -141,7 +141,7 @@ planning figure. It is not a budget cap, which governance still has to set.
 | # | Source | Branch | Licence or status | Basis |
 |---|---|---|---|---|
 | 1 | [Unified Geologic Map of the Moon, 1:5M, 2020](https://astrogeology.usgs.gov/search/map/unified_geologic_map_of_the_moon_1_5m_2020) | 1 | CC0 | Item |
-| 2 | [Lunar 5M Geologic Map Renovation, 2013](https://webgis.wr.usgs.gov/search/map/Moon/Geology/Lunar_Geologic_GIS_Renovation_March2013) | 1 | Use constraints: none | Item |
+| 2 | [Lunar 5M Geologic Map Renovation, 2013](https://astrogeology.usgs.gov/search/map/lunar_1_5m_geologic_map_renovation_2013) | 1 | Use constraints: none | Item |
 | 3 | [Wilhelms, *The Geologic History of the Moon*, USGS PP 1348, 1987](https://pubs.usgs.gov/publication/pp1348) | 1, 2, 3 | US public domain | Publisher [5] |
 | 4 | [LOLA spot observations, USGS catalogue](https://stac.astrogeology.usgs.gov/docs/data/moon/lola/) | 1 | CC0 1.0 | Item |
 | 5 | [LROC products from the PDS archive only](https://lroc.im-ldi.com/about/terms) | 1, 2 | Public domain | Item |
@@ -197,7 +197,7 @@ open-with-conditions. Numbers are those of the table in section 6.
 | # | Source | Page stating the licence | Basis, as the page states it | Covers | Verdict |
 |---|---|---|---|---|---|
 | 1 | Unified Geologic Map of the Moon | [source page](https://astrogeology.usgs.gov/search/map/unified_geologic_map_of_the_moon_1_5m_2020) | Use constraints: "CC0, but please cite authors"; access constraints: "none" | The map product (edition 2.0, 3 March 2020) | **Open** (read in a browser) |
-| 2 | Lunar 5M Geologic Map Renovation | [source page](https://webgis.wr.usgs.gov/search/map/Moon/Geology/Lunar_Geologic_GIS_Renovation_March2013) | Not read | Unknown | **Could not confirm:** host name does not resolve in a browser either, and the same path on astrogeology.usgs.gov answers 404 |
+| 2 | Lunar 1:5M Geologic Map Renovation, 2013 | [source page](https://astrogeology.usgs.gov/search/map/lunar_1_5m_geologic_map_renovation_2013) (the address first listed, on webgis.wr.usgs.gov, no longer resolves; this is the same product in the current USGS catalogue) | Use constraints: "None"; access constraints: "None". A USGS Astrogeology Science Center product (12 March 2013) | The digital renovation of maps I-703, I-1162, I-1062, I-948, I-1047 and I-1034 | **Open** (read in a browser) |
 | 3 | Wilhelms, USGS PP 1348 | [source page](https://pubs.usgs.gov/publication/pp1348); [USGS FAQ](https://www.usgs.gov/faqs/are-usgs-reportspublications-copyrighted) | The source page states no licence; it lists the report as a "USGS Numbered Series", Professional Paper 1348 (1987). The FAQ: "USGS-authored or produced data and information are considered to be in the U.S. public domain" | The FAQ says not all material on USGS sites is; figures taken from others are not covered | **Conditions:** a USGS series report, public domain in the US by the general policy; third-party figures need their own check (source page read in a browser) |
 | 4 | LOLA spot observations | [source page](https://stac.astrogeology.usgs.gov/docs/data/moon/lola/) | "These data are released under the CC0-1.0 license" | The data; citation is requested | **Open** |
 | 5 | LROC products | [terms](https://lroc.im-ldi.com/about/terms) | "Data products available through the LROC Data Node of the PDS or through NASA PDS interfaces are in the public domain" | **Part:** website images, curated products and non-PDS downloads are copyrighted | **Conditions:** PDS products only |
@@ -214,19 +214,20 @@ open-with-conditions. Numbers are those of the table in section 6.
 
 | Verdict | All 15 | The 14 for branches 1 to 3 |
 |---|---|---|
-| Confirmed open | 8 (1, 4, 9, 10, 11, 13, 14, 15) | 7 |
+| Confirmed open | 9 (1, 2, 4, 9, 10, 11, 13, 14, 15) | 8 |
 | Open with conditions | 5 (3, 5, 6, 7, 8) | 5 |
 | Not open | 0 | 0 |
-| Could not confirm | 2 (2, 12) | 2 |
+| Could not confirm | 1 (12) | 1 |
 
-**Conclusion.** After sources 1, 3, 11, 12 and 2 were tried again in a browser on 2026-12-24, 7 of the 14
-are confirmed open and 5 are open with conditions, which is 12. The sufficiency test in section 6 needs at
-least 12 of the 14 to pass, so it is met **only if the five conditional sources are counted and their
-conditions are kept**: PDS products only for 5; third-party material and US-only public domain for 3, 6, 7
-and 8 (8 is only an abstract). Counting confirmed-open sources alone, 7 of 14, it is not met.
+**Conclusion.** After the unread sources were tried again in a browser on 2026-12-24, and source 2 was
+found at its current address, 8 of the 14 are confirmed open and 5 are open with conditions, which is 13.
+The sufficiency test in section 6 needs at least 12 of the 14 to pass, so it is met **if the five
+conditional sources are counted and their conditions are kept**: PDS products only for 5; third-party
+material and US-only public domain for 3, 6, 7 and 8 (8 is only an abstract). Counting confirmed-open
+sources alone, 8 of 14, it is not met.
 
-Sources 2 and 12 are still not read and should be replaced or confirmed before they are used. This check
-did not read robots.txt or automated-access terms, check individual figures or record snapshot hashes.
+Source 12 is still not read and should be confirmed or replaced before it is used. This check did not
+read robots.txt or automated-access terms, check individual figures or record snapshot hashes.
 
 ## 7. Before the first cycle
 
