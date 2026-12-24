@@ -4,6 +4,9 @@ Usage, from the repository root:
     python -I -B problems/make_tasks.py --write   write tasks/atltuae-batch-*.json, remove stale ones
     python -I -B problems/make_tasks.py --check   exit 1 if the files on disk differ from the output
 
+Only task files whose status is `open` are generated. A file with any other
+status, or named in IN_REVIEW, is left as it is and not compared.
+
 A row of kind `example` has a shipped file in examples/good/ and gets no task.
 A calibration or open row that has one is refused, because copying the example
 would meet the task.
@@ -21,6 +24,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TASKS = os.path.join(ROOT, "tasks")
 PREFIX = "atltuae-batch-"
+# Open tasks whose pull request was opened on the older text: not rewritten under it.
+IN_REVIEW = {"atltuae-batch-ca-t2-k10-v3.json"}
 LAUNCH = "about one hour"
 
 
@@ -133,6 +138,8 @@ def task(problem, slug, instance, kind, status, best, describe):
     goal, word = describe(instance, best, calibration, optimum)
     folder = "problems/%s/work/%s/" % (problem, instance)
     result = folder + "results/%s.txt" % instance
+    notes = folder + "NOTES.md"
+    aside = " (the instance's own name, `record`, aside)" if instance == "record" else ""
     command = "python -I -B problems/%s/check.py %s" % (problem, result)
     known = {
         "exact": "the answer is known",
@@ -165,7 +172,10 @@ def task(problem, slug, instance, kind, status, best, describe):
         "deliverable": "pr",
         "tokenEstimate": "medium" if calibration else "large",
         "context": (
-            "One instance of a batch problem (docs/problem-batch.md), worked by an unattended agent in the platform's sandbox: no network, Python 3 standard library and git only, %s per launch. "
+            "One instance of a batch problem (docs/problem-batch.md), worked by an unattended agent in the platform's sandbox with Python 3 (standard library only) and git, %s per launch. "
+            "Do not use the network or install any package, even where a host answers. "
+            "Do not run the repository's JavaScript checks (pnpm lint, build or test) and do not install Node for them: this task changes no JavaScript, and CI runs them. "
+            "Do not run problems/verify_all.py: it has to ask the GitHub remote, which the sandbox cannot reach; CI and a person run it. "
             "The problem record is problems/%s/PROBLEM.md; the checker problems/%s/check.py is the only judge, and a person re-runs it from the default branch before anything counts. %s "
             "This task waits for no other task and writes only inside %s, so it cannot collide with any other task."
             % (LAUNCH, problem, problem, purpose, folder)
@@ -174,17 +184,18 @@ def task(problem, slug, instance, kind, status, best, describe):
             "%s. Write the certificate to %s in the format of PROBLEM.md and run `%s` on it. "
             "Commit every passing result at once, before searching further, so that a launch cut off at any moment keeps it. "
             "Keep %sNOTES.md current: first the resume point (the checkpoint in %sstate/ and the exact command that continues), then what was tried, for how long, and what it gave. "
-            "Never edit a problem record, a checker, its tests, examples or instances.tsv, and never touch another instance's folder."
+            "Write into NOTES.md what the acceptance criteria ask for: a reviewer sees only the files in the diff. "
+            "Never edit a problem record, a checker, its tests, examples or instances.tsv, and never touch another instance's folder. Send nothing outside this repository."
             % (goal, result, command, folder, folder)
         ),
         "acceptanceCriteria": [
-            met + "; the pull request quotes the line verbatim",
-            "`python -I -B problems/%s/test_check.py` passes on the pull request's head, and the pull request reports it" % problem,
+            met + "; %s carries that line exactly as printed" % notes,
+            "`python -I -B problems/%s/test_check.py` passes, and %s gives that command and its result" % (problem, notes),
             "The diff changes nothing outside %s; search code is in %ssearch/ (standard library only), checkpoints in %sstate/ under 5 MB each, nothing else is in the folder, and no other path there contains `result`" % (folder, folder, folder),
-            "%sNOTES.md opens with a current resume point and lists every approach tried, how long it ran and what it gave" % folder,
-            "Nothing in the pull request or the notes calls a result new, a record, solved or open; nothing is sent outside this repository",
-            "The pull request says it was AI-assisted and that it is not to be merged until a person has run problems/verify_all.py from the default branch on it",
-            "If the first criterion is not met, the pull request says so plainly, keeps any weaker passing result with its checker line, and lists what was tried; a VALID-BELOW line (exit 3) is not a pass, and this task is then not done",
+            "%s opens with a current resume point and lists every approach tried, how long it ran and what it gave" % notes,
+            "%s and the other files in the diff call no result new, a record or solved%s" % (notes, aside),
+            "%s states that the work was AI-assisted and is not to be merged until a person has run problems/verify_all.py from the default branch" % notes,
+            "If the first criterion is not met, %s says so plainly and gives the checker line of any weaker valid result kept in the folder; a VALID-BELOW line (exit 3) is not a pass, and this task is then not done" % notes,
         ],
         "resources": [
             "docs/problem-batch.md",
@@ -233,17 +244,21 @@ def on_disk():
 
 def main(argv):
     wanted = generate()
+    found = on_disk()
+    left = {name for name, text in found.items() if name in IN_REVIEW or json.loads(text)["status"] != "open"}
+    wanted = {name: text for name, text in wanted.items() if name not in left}
+    found = {name: text for name, text in found.items() if name not in left}
     if argv[1:] == ["--write"]:
-        for name in on_disk():
+        for name in found:
             if name not in wanted:
                 os.remove(os.path.join(TASKS, name))
         for name, text in wanted.items():
             with open(os.path.join(TASKS, name), "w", encoding="utf-8", newline="\n") as handle:
                 handle.write(text)
-        print("wrote %d task files" % len(wanted))
+        print("wrote %d task files, left %d alone" % (len(wanted), len(left)))
         return 0
     if argv[1:] == ["--check"]:
-        same = on_disk() == wanted
+        same = found == wanted
         print("task files match the generator" if same else "task files differ from the generator: run --write")
         return 0 if same else 1
     print(__doc__.strip().split("\n\n")[1])
