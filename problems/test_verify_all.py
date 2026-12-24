@@ -190,6 +190,7 @@ class VerifyAllTest(unittest.TestCase):
         for args in (
             (self.branch,),
             (self.branch, "--pull-request"),
+            (self.branch, "--pull-request", "7", "--expect", sha),
             ("--files", path),
             (self.branch, "--expect", sha),
             (path, "--expect", sha),
@@ -199,14 +200,67 @@ class VerifyAllTest(unittest.TestCase):
                 self.assertEqual(code, 2, out)
                 self.assertNotIn("PASS", out)
 
+    def open_pull_request(self, number, sha):
+        """What the remote does for a pull request: refs/pull/<number>/head names its last commit."""
+        git(self.branch, "push", "-q", "-f", "origin", "%s:refs/pull/%d/head" % (sha, number))
+
+    def judge_number(self, number, sha):
+        return run(self.script, "--pull-request", str(number), "--expect", sha)
+
+    def test_a_pull_request_is_judged_by_its_number(self):
+        put(self.branch, RESULT, self.good)
+        sha = commit(self.branch)
+        self.open_pull_request(7, sha)
+        self.refused(*self.judge_number(7, sha), "Fetch the pull request first")
+        git(self.default, "fetch", "-q", "origin", "pull/7/head")
+        code, out = self.judge_number(7, sha)
+        self.assertEqual(code, 0, out)
+        lines = out.strip().split("\n")
+        self.assertEqual(lines[0], "judging pull request 7, commit " + sha)
+        self.assertTrue(lines[-1].startswith("pull request 7, commit %s: judged 1 of 1: 1 PASS" % sha), out)
+
+    def test_a_number_whose_head_is_another_commit_is_refused(self):
+        put(self.branch, RESULT, self.good)
+        first = commit(self.branch)
+        self.open_pull_request(7, first)
+        put(self.branch, NOTES, "pushed after the person copied the commit")
+        second = commit(self.branch)
+        self.open_pull_request(8, second)
+        git(self.default, "fetch", "-q", "origin", "pull/7/head", "pull/8/head")
+        self.assertEqual(self.judge_number(7, first)[0], 0)
+        self.refused(*self.judge_number(8, first), "pull request 8 is at commit " + second)
+        self.open_pull_request(7, second)
+        self.refused(*self.judge_number(7, first), "pull request 7 is at commit " + second)
+
+    def test_a_number_that_does_not_exist_or_cannot_be_asked_is_refused(self):
+        put(self.branch, RESULT, self.good)
+        sha = commit(self.branch)
+        git(self.default, "fetch", "-q", self.branch, sha)
+        self.refused(*self.judge_number(9, sha), "has no pull request 9")
+        for bad in ("0", "07", "-1", "x", "7/head", "*", ""):
+            with self.subTest(bad):
+                self.refused(*self.judge_number(bad, sha), "--pull-request needs a number")
+        self.open_pull_request(7, sha)
+        git(self.default, "remote", "set-url", "origin", os.path.join(self.tmp.name, "gone.git"))
+        self.refused(*self.judge_number(7, sha))
+
+    def test_nothing_judged_also_names_the_pull_request(self):
+        put(self.branch, NOTES, "tried, no result")
+        sha = commit(self.branch)
+        self.open_pull_request(7, sha)
+        git(self.default, "fetch", "-q", "origin", "pull/7/head")
+        code, out = self.judge_number(7, sha)
+        self.assertEqual(code, 0, out)
+        self.assertIn("pull request 7, commit %s: NOTHING WAS JUDGED" % sha, out)
+
     def test_the_documented_procedure_uses_no_second_folder(self):
         document = os.path.join(os.path.dirname(HERE), "docs", "problem-batch.md")
         with open(document, encoding="utf-8") as handle:
             text = handle.read()
-        for word in ("worktree", "../judge", "separate folder", "--files", "--pull-request"):
+        for word in ("worktree", "../judge", "separate folder", "--files"):
             self.assertNotIn(word, text)
         steps = text[text.index("**The person**") :]
-        fetch, check = steps.index("git fetch origin"), steps.index("problems/verify_all.py FETCH_HEAD --expect")
+        fetch, check = steps.index("git fetch origin"), steps.index("problems/verify_all.py --pull-request <number> --expect")
         self.assertLess(fetch, check)
         self.assertNotRegex(steps[:check], r"git (diff|checkout|clone)")
 

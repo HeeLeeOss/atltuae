@@ -90,6 +90,69 @@ class BatchTest(unittest.TestCase):
                     self.assertIn("reported optimum", text)
                     self.assertNotIn("known", text)
 
+    def test_the_generator_leaves_tasks_that_are_not_open_alone(self):
+        with tempfile.TemporaryDirectory() as root:
+            shutil.copytree(HERE, os.path.join(root, "problems"), ignore=shutil.ignore_patterns("work", "__pycache__"))
+            shutil.copytree(TASKS, os.path.join(root, "tasks"))
+            done_task = os.path.join(root, "tasks", "atltuae-batch-vdw-2-3.json")
+            in_review = os.path.join(root, "tasks", "atltuae-batch-ca-t2-k10-v3.json")
+            open_task = os.path.join(root, "tasks", "atltuae-batch-vdw-2-5.json")
+
+            def make(mode):
+                script = os.path.join(root, "problems", "make_tasks.py")
+                return subprocess.run([sys.executable, "-I", "-B", script, mode], capture_output=True, timeout=120).returncode
+
+            def change(path, old, new):
+                with open(path, encoding="utf-8") as handle:
+                    text = handle.read()
+                self.assertIn(old, text)
+                with open(path, "w", encoding="utf-8", newline="\n") as handle:
+                    handle.write(text.replace(old, new))
+                with open(path, "rb") as handle:
+                    return handle.read()
+
+            self.assertEqual(make("--check"), 0)
+            kept = [
+                (done_task, change(done_task, '"status": "open"', '"status": "done",\n  "note": "kept"')),
+                (in_review, change(in_review, "14 rows", "14  rows")),
+            ]
+            self.assertEqual(make("--check"), 0)
+            self.assertEqual(make("--write"), 0)
+            for path, data in kept:
+                with open(path, "rb") as handle:
+                    self.assertEqual(handle.read(), data)
+            change(open_task, "Never edit a problem record", "Edit a problem record")
+            self.assertEqual(make("--check"), 1)
+            self.assertEqual(make("--write"), 0)
+            self.assertEqual(make("--check"), 0)
+            for path in (open_task, done_task):
+                os.remove(path)
+                self.assertEqual(make("--check"), 1)
+                self.assertEqual(make("--write"), 0)
+
+    def test_open_tasks_ask_only_for_what_the_diff_shows(self):
+        checked = 0
+        for name, task in batch_tasks():
+            if task["status"] != "open" or name == "atltuae-batch-ca-t2-k10-v3.json":
+                continue
+            checked += 1
+            with self.subTest(name):
+                criteria = " ".join(task["acceptanceCriteria"])
+                self.assertNotIn("pull request", criteria.lower())
+                notes = task["output"] + "NOTES.md"
+                self.assertGreaterEqual(sum(notes in line for line in task["acceptanceCriteria"]), 6)
+                for phrase in ("exactly as printed", "test_check.py", "AI-assisted", "not to be merged until a person has run problems/verify_all.py from the default branch"):
+                    self.assertIn(phrase, criteria)
+                self.assertNotIn("no network", task["context"])
+                for phrase in (
+                    "Do not use the network or install any package",
+                    "Do not run the repository's JavaScript checks",
+                    "do not install Node",
+                    "Do not run problems/verify_all.py",
+                ):
+                    self.assertIn(phrase, task["context"])
+        self.assertGreater(checked, 0)
+
     def test_every_task_is_a_valid_independent_batch_task(self):
         tasks = batch_tasks()
         self.assertGreaterEqual(len(tasks), 80)
