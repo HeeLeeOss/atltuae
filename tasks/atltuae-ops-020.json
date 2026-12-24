@@ -29,5 +29,8 @@
     "docs/partner-and-outcome.md"
   ],
   "output": "docs/ops-runbook.md",
-  "outputLicense": "CC-BY-4.0"
+  "outputLicense": "CC-BY-4.0",
+  "after": [
+    "atltuae-partner-019"
+  ]
 }

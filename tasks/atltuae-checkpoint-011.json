@@ -30,5 +30,9 @@
     "packages/core/planner"
   ],
   "output": "packages/core/checkpoint",
-  "outputLicense": "MIT"
+  "outputLicense": "MIT",
+  "after": [
+    "atltuae-loop-006",
+    "atltuae-planner-010"
+  ]
 }

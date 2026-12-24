@@ -32,5 +32,8 @@
     "packages/schema/src/schemas.ts"
   ],
   "output": "packages/core/provenance",
-  "outputLicense": "MIT"
+  "outputLicense": "MIT",
+  "after": [
+    "atltuae-repo-002"
+  ]
 }

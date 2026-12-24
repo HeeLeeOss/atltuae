@@ -30,5 +30,9 @@
     "packages/core/license-gate"
   ],
   "output": "packages/core/privacy-filter",
-  "outputLicense": "MIT"
+  "outputLicense": "MIT",
+  "after": [
+    "atltuae-provenance-003",
+    "atltuae-license-014"
+  ]
 }

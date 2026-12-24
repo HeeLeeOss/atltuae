@@ -31,5 +31,9 @@
     "packages/core/verify"
   ],
   "output": "packages/core/repro",
-  "outputLicense": "MIT"
+  "outputLicense": "MIT",
+  "after": [
+    "atltuae-provenance-003",
+    "atltuae-verify-008"
+  ]
 }

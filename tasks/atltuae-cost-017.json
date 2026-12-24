@@ -32,5 +32,9 @@
     "packages/runner"
   ],
   "output": "packages/core/cost-ledger",
-  "outputLicense": "MIT"
+  "outputLicense": "MIT",
+  "after": [
+    "atltuae-budget-004",
+    "atltuae-ledger-005"
+  ]
 }

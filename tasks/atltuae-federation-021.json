@@ -30,5 +30,8 @@
     "packages/core/provenance"
   ],
   "output": "packages/core/federation",
-  "outputLicense": "MIT"
+  "outputLicense": "MIT",
+  "after": [
+    "atltuae-ops-020"
+  ]
 }

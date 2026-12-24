@@ -31,5 +31,9 @@
     "packages/core/repro"
   ],
   "output": "packages/core/eval-dashboard",
-  "outputLicense": "MIT"
+  "outputLicense": "MIT",
+  "after": [
+    "atltuae-redteam-009",
+    "atltuae-repro-016"
+  ]
 }

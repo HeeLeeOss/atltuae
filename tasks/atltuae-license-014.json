@@ -30,5 +30,8 @@
     "packages/core/provenance"
   ],
   "output": "packages/core/license-gate",
-  "outputLicense": "MIT"
+  "outputLicense": "MIT",
+  "after": [
+    "atltuae-provenance-003"
+  ]
 }

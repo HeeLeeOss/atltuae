@@ -30,5 +30,8 @@
     "packages/core/redteam"
   ],
   "output": "packages/core/improve",
-  "outputLicense": "MIT"
+  "outputLicense": "MIT",
+  "after": [
+    "atltuae-checkpoint-011"
+  ]
 }
