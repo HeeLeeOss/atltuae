@@ -1,0 +1,34 @@
+settings: rows=21 base=7 steps=300000 columns=3i,3i,1t cycles=3x7
+next seed: 64
+seconds: 50.5
+bases: 29
+classes: 4
+most extension columns: 0
+columns reached x bases: 7x29
+
+3 2 2 1 3 2 1
+2 3 2 2 1 3 2
+2 2 3 3 2 1 0
+0 1 1 2 3 1 3
+1 0 1 1 2 3 3
+1 1 0 3 1 2 3
+0 2 0 0 0 3 0
+0 0 2 3 0 0 1
+2 0 0 0 3 0 2
+1 2 3 2 1 0 3
+3 1 2 0 2 1 3
+2 3 1 1 0 2 3
+2 1 3 1 3 3 1
+3 2 1 3 1 3 2
+1 3 2 3 3 1 0
+3 0 3 2 0 2 0
+3 3 0 2 2 0 1
+0 3 3 0 2 2 2
+0 1 1 1 1 0 0
+1 0 1 0 1 1 1
+1 1 0 1 0 1 2
+
+185f00a02221
+228033d5b67d
+cb4976aa0aff
+dd5dbfd401ae
