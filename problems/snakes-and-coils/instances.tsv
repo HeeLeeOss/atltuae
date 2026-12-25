@@ -1,0 +1,14 @@
+instance	kind	status	best	source
+snake-5	example	exact	13	https://www.minortriad.com/snake/ and https://leapsinbounds.org/families/snake-in-the-box/ (read 2026-12-25); exact
+snake-6	calibration	exact	26	https://www.minortriad.com/snake/ and https://leapsinbounds.org/families/snake-in-the-box/ (read 2026-12-25); exact
+coil-6	calibration	exact	26	https://www.minortriad.com/snake/ and https://leapsinbounds.org/families/coil-in-the-box/ (read 2026-12-25); exact
+snake-9	open	best-known	191	https://leapsinbounds.org/families/snake-in-the-box/ and https://www.minortriad.com/snake/ (read 2026-12-25), which agree; upper bound 240
+snake-10	open	best-known	379	https://leapsinbounds.org/families/snake-in-the-box/ and https://www.minortriad.com/snake/ (read 2026-12-25), which agree; upper bound 495
+snake-11	open	best-known	750	https://leapsinbounds.org/families/snake-in-the-box/ and https://www.minortriad.com/snake/ (read 2026-12-25), which agree; upper bound 990
+snake-12	open	best-known	1496	https://leapsinbounds.org/families/snake-in-the-box/ and https://www.minortriad.com/snake/ (read 2026-12-25), which agree; upper bound 1986
+snake-13	open	best-known	2986	https://leapsinbounds.org/families/snake-in-the-box/ and https://www.minortriad.com/snake/ (read 2026-12-25), which agree; upper bound 3979
+coil-9	open	best-known	192	https://leapsinbounds.org/families/coil-in-the-box/ and https://www.minortriad.com/snake/ (read 2026-12-25), which agree; upper bound 246
+coil-10	open	best-known	374	https://leapsinbounds.org/families/coil-in-the-box/ and https://www.minortriad.com/snake/ (read 2026-12-25), which agree; upper bound 494
+coil-11	open	best-known	740	https://leapsinbounds.org/families/coil-in-the-box/ and https://www.minortriad.com/snake/ (read 2026-12-25), which agree; upper bound 990
+coil-12	open	best-known	1480	https://leapsinbounds.org/families/coil-in-the-box/ (24 Dec 2026, raised from 1468, which https://www.minortriad.com/snake/ still shows; read 2026-12-25); upper bound 1984
+coil-13	open	best-known	2956	https://leapsinbounds.org/families/coil-in-the-box/ (24 Dec 2026, raised from 2932, which https://www.minortriad.com/snake/ still shows; read 2026-12-25); upper bound 3978

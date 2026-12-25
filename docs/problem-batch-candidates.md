@@ -23,6 +23,10 @@ drafter could read; *PD?* = possibly public domain (a US government work), to co
 **Fit**: *good*, *fair*, or *weak* with the reason. Weak rows are kept so they are not proposed
 again without the reason being addressed.
 
+**Rows C03, C07, C08, C12, C13, C18 and O07 are proposed as the second wave** (2026-12-25): see
+[Second wave, proposed](problem-batch.md#second-wave-proposed). Their values and sources there
+replace what the rows below say.
+
 ## Extensions of the six exemplars (new units, same checker)
 
 | ID | Statement | Source | Why a Python checker decides it | Length | Licence | Fit |

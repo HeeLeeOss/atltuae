@@ -1,0 +1,11 @@
+instance	kind	status	best	source
+S-3	example	exact	13	https://leapsinbounds.org/families/schur/ (read 2026-12-25); exact
+S-4	calibration	exact	44	https://leapsinbounds.org/families/schur/ (read 2026-12-25); exact
+WS-4	calibration	exact	66	https://leapsinbounds.org/families/weak-schur/ (read 2026-12-25); exact
+S-6	open	best-known	545	https://leapsinbounds.org/families/schur/ (read 2026-12-25); upper bound 1836
+S-7	open	best-known	1778	https://leapsinbounds.org/families/schur/ (read 2026-12-25); upper bound 12853
+S-8	open	best-known	5845	https://leapsinbounds.org/families/schur/ (read 2026-12-25); upper bound 102880
+WS-5	open	best-known	207	https://leapsinbounds.org/families/weak-schur/ (read 2026-12-25); upper bound 649
+WS-6	open	best-known	650	https://leapsinbounds.org/families/weak-schur/ (read 2026-12-25); upper bound 3911
+WS-7	open	best-known	2182	https://leapsinbounds.org/families/weak-schur/ (read 2026-12-25); upper bound 27397
+WS-8	open	best-known	7114	https://leapsinbounds.org/families/weak-schur/ (read 2026-12-25); upper bound 219199

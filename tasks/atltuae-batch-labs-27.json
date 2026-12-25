@@ -1,0 +1,40 @@
+{
+  "project": "atltuae",
+  "lane": "donated",
+  "urgent": false,
+  "status": "open",
+  "requestor": "TO BE SECURED",
+  "verifiedNeed": false,
+  "id": "atltuae-batch-labs-27",
+  "title": "Calibration: Find from scratch a binary sequence of length 27 with autocorrelation energy 37, the known optimum",
+  "type": "research",
+  "priority": "high",
+  "domain": [
+    "hard-problems",
+    "mathematics",
+    "verification"
+  ],
+  "riskTier": "medium",
+  "deliverable": "pr",
+  "tokenEstimate": "medium",
+  "context": "One instance of a batch problem (docs/problem-batch.md), worked by an unattended agent in the platform's sandbox with Python 3 (standard library only) and git, about one hour per launch. Do not use the network or install any package, even where a host answers. Do not run the repository's JavaScript checks (pnpm lint, build or test) and do not install Node for them: this task changes no JavaScript, and CI runs them. Do not run problems/verify_all.py: it has to ask the GitHub remote, which the sandbox cannot reach; CI and a person run it. The problem record is problems/autocorrelation-sequences/PROBLEM.md; the checker problems/autocorrelation-sequences/check.py is the only judge, and a person re-runs it from the default branch before anything counts. This is a CALIBRATION task: the answer is known. Its purpose is to show that a search method works before it is pointed at an open instance; reaching that value is the whole goal, and it is not a new result. This task waits for no other task and writes only inside problems/autocorrelation-sequences/work/LABS-27/, so it cannot collide with any other task.",
+  "objective": "Find from scratch a binary sequence of length 27 with autocorrelation energy 37, the known optimum. Write the certificate to problems/autocorrelation-sequences/work/LABS-27/results/LABS-27.txt in the format of PROBLEM.md and run `python -I -B problems/autocorrelation-sequences/check.py problems/autocorrelation-sequences/work/LABS-27/results/LABS-27.txt` on it. Commit every passing result at once, before searching further, so that a launch cut off at any moment keeps it. Keep problems/autocorrelation-sequences/work/LABS-27/NOTES.md current: first the resume point (the checkpoint in problems/autocorrelation-sequences/work/LABS-27/state/ and the exact command that continues), then what was tried, for how long, and what it gave. Write into NOTES.md what the acceptance criteria ask for: a reviewer sees only the files in the diff. Never edit a problem record, a checker, its tests, examples or instances.tsv, and never touch another instance's folder. Send nothing outside this repository.",
+  "acceptanceCriteria": [
+    "`python -I -B problems/autocorrelation-sequences/check.py problems/autocorrelation-sequences/work/LABS-27/results/LABS-27.txt` exits 0 and prints exactly `PASS autocorrelation-sequences LABS-27 MATCHES 37`; problems/autocorrelation-sequences/work/LABS-27/NOTES.md carries that line exactly as printed",
+    "`python -I -B problems/autocorrelation-sequences/test_check.py` passes, and problems/autocorrelation-sequences/work/LABS-27/NOTES.md gives that command and its result",
+    "The diff changes nothing outside problems/autocorrelation-sequences/work/LABS-27/; search code is in problems/autocorrelation-sequences/work/LABS-27/search/ (standard library only), checkpoints in problems/autocorrelation-sequences/work/LABS-27/state/ under 5 MB each, nothing else is in the folder, and no other path there contains `result`",
+    "problems/autocorrelation-sequences/work/LABS-27/NOTES.md opens with a current resume point and lists every approach tried, how long it ran and what it gave",
+    "problems/autocorrelation-sequences/work/LABS-27/NOTES.md and the other files in the diff call no result new, a record or solved",
+    "problems/autocorrelation-sequences/work/LABS-27/NOTES.md states that the work was AI-assisted and is not to be merged until a person has run problems/verify_all.py from the default branch",
+    "If the first criterion is not met, problems/autocorrelation-sequences/work/LABS-27/NOTES.md says so plainly and gives the checker line of any weaker valid result kept in the folder; a VALID-BELOW line (exit 3) is not a pass, and this task is then not done"
+  ],
+  "resources": [
+    "docs/problem-batch.md",
+    "problems/autocorrelation-sequences/PROBLEM.md",
+    "problems/autocorrelation-sequences/check.py",
+    "problems/autocorrelation-sequences/instances.tsv"
+  ],
+  "output": "problems/autocorrelation-sequences/work/LABS-27/",
+  "outputLicense": "MIT",
+  "provenance": "generated"
+}

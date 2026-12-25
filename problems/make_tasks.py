@@ -131,6 +131,70 @@ def overlap(instance, best, calibration, optimum):
     )
 
 
+def snakes(instance, best, calibration, optimum):
+    shape, d = instance.split("-")
+    what = "a %s in the %s-dimensional hypercube" % (shape, d)
+    if calibration:
+        return ("Find from scratch %s with %s edges, the %s" % (what, best, optimum), "MATCHES %s" % best)
+    return (
+        "Search for %s with more than %s edges (the best published value)" % (what, best),
+        "IMPROVES %s -> " % best,
+    )
+
+
+def degree_diameter(instance, best, calibration, optimum):
+    d, k = instance.split("-")[1:]
+    what = "maximum degree %s and diameter at most %s" % (d, k)
+    if calibration:
+        return (
+            "Find from scratch a graph with %s on %s vertices, the %s" % (what, best, optimum),
+            "MATCHES %s" % best,
+        )
+    return (
+        "Search for a graph with %s on more than %s vertices (the largest published order)" % (what, best),
+        "IMPROVES %s -> " % best,
+    )
+
+
+def autocorrelation(instance, best, calibration, optimum):
+    n = instance.split("-")[1]
+    if calibration:
+        return (
+            "Find from scratch a binary sequence of length %s with autocorrelation energy %s, the %s" % (n, best, optimum),
+            "MATCHES %s" % best,
+        )
+    return (
+        "Search for a binary sequence of length %s with autocorrelation energy below %s (the best published value)" % (n, best),
+        "IMPROVES %s -> " % best,
+    )
+
+
+def covering_design(instance, best, calibration, optimum):
+    v, k, t = instance.split("-")[1:]
+    what = "a covering design C(%s,%s,%s)" % (v, k, t)
+    if calibration:
+        return ("Find from scratch %s in %s blocks, the %s" % (what, best, optimum), "MATCHES %s" % best)
+    return (
+        "Search for %s in fewer than %s blocks (the best published value)" % (what, best),
+        "IMPROVES %s -> " % best,
+    )
+
+
+def schur(instance, best, calibration, optimum):
+    variant, k = instance.split("-")
+    rule = "x + y = z" if variant == "S" else "x + y = z with x and y different"
+    if calibration:
+        return (
+            "Find from scratch a colouring of 1..%s with %s colours and no %s within a colour, the %s" % (best, k, rule, optimum),
+            "MATCHES %s" % best,
+        )
+    return (
+        "Search for a colouring of 1..n with %s colours and no %s within a colour, for n = %d or more (the best published colouring has n = %s)"
+        % (k, rule, int(best) + 1, best),
+        "IMPROVES %s -> " % best,
+    )
+
+
 PROBLEMS = [
     ("vdw-lower-bounds", "vdw", lambda i: i.split("-", 1)[1], vdw),
     ("sorting-networks", "sort", lambda i: i, sorting),
@@ -138,6 +202,12 @@ PROBLEMS = [
     ("matmul-rank", "mm", lambda i: i, matmul),
     ("ramsey-witnesses", "ramsey", lambda i: i.split("-", 1)[1], ramsey),
     ("min-overlap", "overlap", lambda i: i, overlap),
+    # Second wave (docs/problem-batch.md, "Second wave, proposed").
+    ("snakes-and-coils", "cube", lambda i: i, snakes),
+    ("degree-diameter", "dd", lambda i: i.split("-", 1)[1], degree_diameter),
+    ("autocorrelation-sequences", "labs", lambda i: i.split("-", 1)[1], autocorrelation),
+    ("covering-designs", "cd", lambda i: i.split("-", 1)[1], covering_design),
+    ("schur-partitions", "schur", lambda i: i, schur),
 ]
 
 

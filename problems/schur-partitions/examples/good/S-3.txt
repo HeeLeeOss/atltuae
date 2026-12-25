@@ -1,0 +1,6 @@
+problem: schur-partitions
+variant: schur
+colours: 3
+n: 13
+
+0110220220110

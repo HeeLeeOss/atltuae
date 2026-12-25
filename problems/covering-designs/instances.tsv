@@ -1,0 +1,14 @@
+instance	kind	status	best	source
+C-7-3-2	example	exact	7	https://leapsinbounds.org/families/covering-design/ and coverdata.json in https://zenodo.org/records/24119701 (read 2026-12-25); exact
+C-9-5-3	calibration	exact	12	https://leapsinbounds.org/families/covering-design/ and coverdata.json in https://zenodo.org/records/24119701 (read 2026-12-25); exact
+C-11-5-3	calibration	exact	20	https://leapsinbounds.org/families/covering-design/ and coverdata.json in https://zenodo.org/records/24119701 (read 2026-12-25); exact
+C-14-5-3	open	best-known	43	https://leapsinbounds.org/families/covering-design/ and coverdata.json in https://zenodo.org/records/24119701 (read 2026-12-25), which agree; lower bound 37
+C-16-6-3	open	best-known	38	https://leapsinbounds.org/families/covering-design/ and coverdata.json in https://zenodo.org/records/24119701 (read 2026-12-25), which agree; lower bound 35
+C-13-6-4	open	best-known	66	https://leapsinbounds.org/families/covering-design/ and coverdata.json in https://zenodo.org/records/24119701 (read 2026-12-25), which agree; lower bound 63
+C-14-7-4	open	best-known	44	https://leapsinbounds.org/families/covering-design/ and coverdata.json in https://zenodo.org/records/24119701 (read 2026-12-25), which agree; lower bound 40
+C-15-6-4	open	best-known	117	https://leapsinbounds.org/families/covering-design/ and coverdata.json in https://zenodo.org/records/24119701 (read 2026-12-25), which agree; lower bound 93
+C-15-7-4	open	best-known	57	https://leapsinbounds.org/families/covering-design/ and coverdata.json in https://zenodo.org/records/24119701 (read 2026-12-25), which agree; lower bound 52
+C-16-7-4	open	best-known	76	https://leapsinbounds.org/families/covering-design/ and coverdata.json in https://zenodo.org/records/24119701 (read 2026-12-25), which agree; lower bound 69
+C-14-8-5	open	best-known	55	https://leapsinbounds.org/families/covering-design/ and coverdata.json in https://zenodo.org/records/24119701 (read 2026-12-25), which agree; lower bound 49
+C-15-8-5	open	best-known	89	https://leapsinbounds.org/families/covering-design/ and coverdata.json in https://zenodo.org/records/24119701 (read 2026-12-25), which agree; lower bound 75
+C-16-8-5	open	best-known	115	https://leapsinbounds.org/families/covering-design/ and coverdata.json in https://zenodo.org/records/24119701 (read 2026-12-25), which agree; lower bound 104
