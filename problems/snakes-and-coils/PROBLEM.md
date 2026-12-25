@@ -46,9 +46,12 @@ not a pass.
 | Coil, upper bound | 246 | 494 | 990 | 1,984 | 3,978 |
 
 - **Calibration, exact:** snake and coil in dimension 6, both 26.
-- **These values move weekly.** Snakes in dimensions 12 and 13 moved on 2026-12-22, and coils in
-  dimensions 12 and 13 on 2026-12-24. For those two coils the records page still shows 1,468 and
-  2,932, and the higher value is used. Wikipedia and the OEIS comments are behind both sources.
+- **The sources disagree on coils 12 and 13.** 1,480 and 2,956 come from Leaps in Bounds alone, which
+  raised them on 2026-12-24; the records page still shows 1,468 and 2,932. The higher values are
+  used: Leaps in Bounds publishes a coil for each, and this checker passes both. Compare both
+  sources again on the day of admission.
+- **These values move weekly.** Snakes in dimensions 12 and 13 moved on 2026-12-22. Wikipedia and the
+  OEIS comments are behind both sources.
 - **Left out:** dimensions 7 and 8, which are settled (the source's search notes report no quick
   success in dimension 7), and 14 and up, where the published values mostly started from constructions.
 - The source's notes say that the values for dimensions 10 to 13 were found by extending and

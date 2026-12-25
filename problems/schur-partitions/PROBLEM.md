@@ -45,9 +45,11 @@ not a pass.
 - **Calibration, exact:** S(4) = 44, WS(4) = 66.
 - **These values rest on one maintained source**, and several moved in November and December 2026
   (S(6) from 538 to 545 on 2026-12-12). Older papers are behind.
-- The published WS(7) and WS(8) are exactly what the known rule WS(k + 1) >= 4 S(k) + 2 gives from
-  the published S(6) and S(7). That rule also turns a good colouring for fewer colours into one that
-  comes near a published value here.
+- **A published rule:** Corollary 3.2 of "New lower bounds for Schur and weak Schur numbers",
+  arXiv 2112.03175 v2, <https://arxiv.org/abs/2112.03175> (arXiv licence, cited only; read
+  2026-12-25), bounds WS(n + k) from below by S(k) and WS(n). With n = 1 and WS(1) = 2 it gives, by
+  our arithmetic, WS(k + 1) >= 4 S(k) + 2. The published WS(7) and WS(8) equal what this gives from
+  the published S(6) and S(7): 4 x 545 + 2 = 2,182 and 4 x 1,778 + 2 = 7,114.
 - **Left out:** S(5) = 160, settled but not small, and nine or more colours, where the published
   values mostly come from such rules.
 

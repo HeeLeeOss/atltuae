@@ -113,11 +113,23 @@ new open instances add at most about 282 hours of agent time.
 | **Total** | | **10** | **47** | 57 tasks |
 
 **What was checked on 2026-12-25.** Each value was read at the source that the problem's
-`instances.tsv` names. For every open instance a published certificate with the recorded value was
-converted to the result format and passed by the new checker as `MATCHES`; none of those files is in
-the repository. Each of the ten calibration values was reached in under a minute by a short
-pure-Python search, also not kept here, so that the tasks do start from scratch. For open
-instances **no search was run**: whether a launch can reach a published value is not shown.
+`instances.tsv` names. For each of the 47 open instances the author converted a published certificate
+to the result format, and the new checker printed `MATCHES`. The converted files and the conversion
+script are not in the repository, so repeating this means fetching and converting these again:
+
+| Open instances | Where the certificates are published |
+|---|---|
+| `snakes-and-coils`, all 10 | `snake-in-the-box/` and `coil-in-the-box/` in the certificates folder of Leaps in Bounds, <https://github.com/daniel-munro/leaps-in-bounds/tree/3f4b1cdb0c0f8c8a50927af7392a52414fe8d138/certificates>. Coils 12 and 13 are there as `coil-in-the-box-12-lower-1480.txt` and `coil-in-the-box-13-lower-2956.txt`, added on 2026-12-24 |
+| `degree-diameter`, all 10 | `degree-diameter/` in the same folder |
+| `covering-designs`, all 10 | `covering-design/` in the same folder |
+| `schur-partitions`, all 7 | `schur/` and `weak-schur/` in the same folder |
+| `autocorrelation-sequences`, lengths 83, 96, 101, 105, 117, 121 and 122 | <https://github.com/thearn/binary-autocorrelation/blob/181bfffa038b1113443d3c28a6cb58da94272635/data/best-known.json> (as run lengths) |
+| `autocorrelation-sequences`, lengths 99, 107 and 113 | `99.json`, `107.json` and `113.json` in <https://github.com/discoveryathome/labs/tree/1e65ddd66191355ba5fd86b9788d6c02e9329a82/data/witnesses>, which names arXiv 2504.00987 v2 as their source |
+
+Short pure-Python searches, also not kept, reported reaching each of the ten calibration values in
+under a minute. **Only the results for `S-4` and `WS-4` went through the new checker**; the other
+eight were judged by the search's own test. For open instances **no search was run**: whether a
+launch can reach a published value is not shown.
 
 **Terms.** All quotations are from MIT-licensed sources. Values are cited as facts from pages that
 state no licence (the snakes and coils records page, the degree and diameter table), from GPL-2.0 files
@@ -125,7 +137,14 @@ state no licence (the snakes and coils records page, the degree and diameter tab
 is copied. **The owner confirms this by merging.**
 
 **Values move.** Snakes and coils, graphs and Schur colourings all moved in December 2026. The records
-should be compared with <https://leapsinbounds.org> again on the day of admission.
+should be compared with <https://leapsinbounds.org> again on the day of admission. To recheck first:
+
+- **`coil-12` (1480) and `coil-13` (2956): the sources disagree.** Only Leaps in Bounds has these values,
+  since 2026-12-24; <https://www.minortriad.com/snake/> still shows 1468 and 2932. The higher value is
+  recorded.
+- `snake-12` and `snake-13`, which moved on 2026-12-22, and `S-6`, which moved on 2026-12-12.
+- The Schur and weak Schur values, which rest on one maintained source.
+- The autocorrelation values, for which no single maintained table was found.
 
 **What was left out**, and why, is in each `PROBLEM.md`: all-or-nothing cells, cells known to need
 large computing clusters, and cells where the sources disagree or a trivial change already beats the
