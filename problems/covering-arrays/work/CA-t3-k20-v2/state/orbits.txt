@@ -1,0 +1,4 @@
+settings: cycles=5,5,5 fold=0 steps=2000
+next seed: 24
+seconds: 0.2
+columns x runs: 20x24
