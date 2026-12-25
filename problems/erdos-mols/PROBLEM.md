@@ -37,7 +37,7 @@ N(order) >= squares. The PASS line compares squares with `instances.tsv`: `IMPRO
 | `MOLS-9` | 8 | exact, calibration | Nothing new: a complete set of order 9 exists from the field of 9 elements |
 | `MOLS-10` | 2 | open, all or nothing | `IMPROVES 2 -> 3`: three mutually orthogonal Latin squares of order 10, a long-standing open question. **Would not settle problem 724**, which is about growth in n |
 | `MOLS-12` | 5 | open | `IMPROVES` means N(12) >= 6. Does not settle problem 724 |
-| `MOLS-22` | 4 | open | `IMPROVES` means N(22) >= 5, one past a value found in December 2026. Does not settle problem 724 |
+| `MOLS-22` | 4 | open | `IMPROVES` means N(22) >= 5, one past a value from an unrefereed December 2026 preprint, not rechecked here. Does not settle problem 724 |
 
 Constructions for these orders are an active target of AI-assisted search (Rosin's paper reports
 its constructions were found by a language model), so the published values may move again before

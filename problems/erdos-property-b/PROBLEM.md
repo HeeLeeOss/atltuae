@@ -38,6 +38,11 @@ description: m(5) <= 51 on 17 vertices, 287 nodes; m(6) <= 147 on 21 vertices, 3
 0.1 s; m(7) <= 421 on 31 vertices, 108,287 nodes, about 11 s. No file tried reached the node limit; at the rate measured on `B-7`
 (about 10,000 nodes a second) it would take about 100 seconds, inside `verify_all.py`'s default
 300 seconds, and the file then gets `ERROR`. An `ERROR` there is not a verdict either way.
+Running out of the node budget always ends as `ERROR`, never `PASS`.
+
+**The 64-vertex limit may exclude a real improvement.** The vertex count of the published
+421-edge construction for m(7) was not established from the paper (the file rebuilt here has 31
+vertices); a better hypergraph needing more than 64 vertices would be refused as `ERROR`.
 
 ## Instances and their status (read 2026-12-25)
 

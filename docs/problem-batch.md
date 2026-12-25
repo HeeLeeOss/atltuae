@@ -87,7 +87,7 @@ broken.
 | `min-overlap` | exact analytic bound | 3 | 1 | **Calibration problem.** A record is not expected from pure Python |
 | **Total** | | **50** | **95** | 145 tasks |
 
-A separate proposal, [Erdős problems](erdos-problems.md), adds five more problems (17 tasks) drawn
+A separate proposal, [Erdős problems](erdos-problems.md), adds four more problems (13 tasks) drawn
 from erdosproblems.com, with extra rules; it is not part of the totals above.
 
 The values to reach, their status (exact, reported exact, best known, published), source and date

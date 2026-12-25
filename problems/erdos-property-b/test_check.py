@@ -175,12 +175,10 @@ class CheckTest(unittest.TestCase):
 
     def test_only_an_open_instance_can_print_improves(self):
         for kind, status, best, word in (
-            ("calibration", "exact", BEST_IMPROVES, "REACHES"),
             ("calibration", "exact", BEST_MATCHES, "MATCHES"),
             ("calibration", "reported-exact", BEST_IMPROVES, "REACHES"),
             ("calibration", "published", BEST_IMPROVES, "REACHES"),
             ("calibration", "published", BEST_MATCHES, "REACHES"),
-            ("example", "exact", BEST_IMPROVES, "REACHES"),
         ):
             with self.subTest((status, best)):
                 check = self.with_record([(INSTANCE, best, kind, status)])
@@ -188,6 +186,16 @@ class CheckTest(unittest.TestCase):
                 self.assertEqual(code, 0, out)
                 self.assertTrue(out.startswith("PASS %s %s %s %s" % (PROBLEM, INSTANCE, word, best)), out)
                 self.assertNotIn("IMPROVES", out)
+
+    def test_beating_a_value_recorded_as_exact_is_an_error(self):
+        for kind in ("calibration", "example"):
+            with self.subTest(kind):
+                check = self.with_record([(INSTANCE, BEST_IMPROVES, kind, "exact")])
+                code, out = self.variant(self.good, check=check)
+                self.assertEqual(code, 2, out)
+                self.assertTrue(out.startswith("ERROR %s %s " % (PROBLEM, INSTANCE)), out)
+                self.assertIn("recorded as exact", out)
+                self.assertNotIn("PASS", out)
 
     def test_a_record_with_an_unknown_kind_is_an_error(self):
         code, out = self.variant(self.good, check=self.with_record([(INSTANCE, BEST_MATCHES, "opened", "exact")]))

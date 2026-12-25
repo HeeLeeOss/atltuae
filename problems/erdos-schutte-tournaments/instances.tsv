@@ -1,4 +1,4 @@
 instance	kind	status	best	source
 T-2	example	exact	7	https://www.erdosproblems.com/902 (read 2026-12-25): f(2) = 7; exact
 T-3	calibration	exact	19	https://www.erdosproblems.com/902 (read 2026-12-25): f(3) = 19 (Szekeres and Szekeres 1965); exact
-T-4	open	best-known	67	OEIS A362137 (read 2026-12-25) and Jeffries, arXiv 2604.08790 (Apr 2026, read 2026-12-25): the Paley tournament on 67 vertices is the smallest known S_4 tournament; lower bound 31 from https://www.erdosproblems.com/902
+T-4	open	best-known	67	OEIS A362137 (read 2026-12-25) and Jeffries, arXiv 2604.08790 (Apr 2026, read 2026-12-25): the Paley tournament on 67 vertices is the smallest known S_4 tournament; the page's general lower bound is 31; a better lower bound (f(4) > 47, Graham and Spencer 1971) is reported but not confirmed here

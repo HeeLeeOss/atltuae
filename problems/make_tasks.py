@@ -232,21 +232,6 @@ def erdos_happy(instance, best, calibration, optimum):
     )
 
 
-def erdos_schur(instance, best, calibration, optimum):
-    k = instance.split("-")[1]
-    if calibration:
-        return (
-            "Find from scratch a colouring of 1..%s with %s colours in which no colour holds x, y and x + y (S(%s) = %s is the %s)"
-            % (best, k, k, best, optimum),
-            "MATCHES %s" % best,
-        )
-    return (
-        "Search for a colouring of 1..n with %s colours in which no colour holds x, y and x + y, for n = %d or more (the best published has n = %s)"
-        % (k, int(best) + 1, best),
-        "IMPROVES %s -> " % best,
-    )
-
-
 def erdos_property_b(instance, best, calibration, optimum):
     n = instance.split("-")[1]
     what = "%s-uniform hypergraph on at most 64 vertices that no two-colouring leaves with both colours in every edge" % n
@@ -284,7 +269,6 @@ def erdos_mols(instance, best, calibration, optimum):
 
 ERDOS_PROBLEMS = [
     ("erdos-happy-ending", "erdos107", lambda i: i, erdos_happy),
-    ("erdos-schur-numbers", "erdos483", lambda i: i, erdos_schur),
     ("erdos-property-b", "erdos901", lambda i: i, erdos_property_b),
     ("erdos-schutte-tournaments", "erdos902", lambda i: i, erdos_schutte),
     ("erdos-mols", "erdos724", lambda i: i, erdos_mols),

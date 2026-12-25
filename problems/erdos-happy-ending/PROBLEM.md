@@ -17,9 +17,9 @@ No quotation: erdosproblems.com states no licence for its text, so it is cited, 
 
 | Field | Value |
 |---|---|
-| Problem page | T. F. Bloom, Erdős Problem #107, <https://www.erdosproblems.com/107>, page last edited 24 December 2026 |
-| Status | The site no longer shows statuses (blog post "Changes", 6 October 2026). The community database (<https://github.com/teorth/erdosproblems>, `data/problems.yaml`, Apache-2.0, cited only) lists 107 as `falsifiable`, last updated 2025-08-31. The page's "recent developments" list one 2026 paper claiming f(n) <= n^O(1) 2^n, an upper bound that does not settle the question |
-| Values from | The page (the bounds 2^(n-2)+1 <= f(n), and f(5) = 9 due to Turán and Makai); f(6) = 17 (Szekeres and Peters 2006, a computer search) as stated in Heule and Scheucher, "Happy Ending: An Empty Hexagon in Every Set of 30 Points", arXiv 2403.00737 (cited, not quoted) |
+| Problem page | T. F. Bloom, Erdős Problem #107, <https://www.erdosproblems.com/107>, the live page read on 2026-12-25 said it was last edited 24 December 2026 |
+| Status | The site no longer shows statuses (blog post "Changes", 6 October 2026). The community database (<https://github.com/teorth/erdosproblems>, `data/problems.yaml`, Apache-2.0, cited only) lists 107 as `falsifiable`, last updated 2025-08-31. The page's "recent developments" link one 2026 paper, arXiv 2612.37321, claiming f(n) <= n^O(1) 2^n, an upper bound that does not settle the question |
+| Values from | The page (the bounds 2^(n-2)+1 <= f(n), and f(5) = 9 due to Turán and Makai); f(6) = 17 (Szekeres and Peters 2006, a computer search) as reported in the body of Heule and Scheucher, "Happy Ending: An Empty Hexagon in Every Set of 30 Points", arXiv 2403.00737 (cited, not quoted) |
 | Retrieved | 2026-12-25 |
 
 ## What the checker decides

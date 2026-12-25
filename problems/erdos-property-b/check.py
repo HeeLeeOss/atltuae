@@ -137,12 +137,17 @@ def compare(instance, row, new, best, smaller_is_better):
 
     Only an `open` row can print IMPROVES. A calibration (or example) row has a
     known value to reproduce, so a file at least as good REACHES it (MATCHES
-    when equal to a value recorded as an optimum). A valid file short of the
+    when equal to a value recorded as an optimum). A file that beats a value
+    recorded as `exact` contradicts it, so that is an ERROR, exit 2. A valid file short of the
     recorded value is VALID-BELOW: not a pass, exit 3.
     """
     kind, status, _ = row
     if new != best and (new < best) != smaller_is_better:
         return 3, "VALID-BELOW %s %s %s (this file: %s)" % (PROBLEM, instance, best, new)
+    if kind != "open" and status == "exact" and new != best:
+        # Beating a value recorded as exact contradicts it: the checker or the record is wrong.
+        return 2, "ERROR %s %s this file (%s) beats the value recorded as exact (%s): the checker or the record is wrong" % (
+            PROBLEM, instance, new, best)
     if kind == "open" and new != best:
         verdict = "IMPROVES %s -> %s" % (best, new)
     elif kind != "open" and (new != best or status == "published"):

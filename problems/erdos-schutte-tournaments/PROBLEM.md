@@ -38,7 +38,7 @@ on 67 vertices is checked in about 0.1 s on this machine.
 |---|---|---|---|
 | `T-2` | 7 | exact (example, no task) | Nothing new |
 | `T-3` | 19 | exact, calibration | Nothing new: reproduces f(3) = 19 |
-| `T-4` | 67 | open | `IMPROVES 67 -> 66` (or fewer) would be an S_4 tournament smaller than any reported, so f(4) <= 66. **Does not settle problem 902**, which asks for the growth of f(k); it narrows f(4) to the range 31 to 66 as recorded on the page |
+| `T-4` | 67 | open | `IMPROVES 67 -> 66` (or fewer) would be an S_4 tournament smaller than any reported, so f(4) <= 66. **Does not settle problem 902**, which asks for the growth of f(k); it would give f(4) <= 66. The page's general lower bound is 31 (2^(k+1) - 1); a better lower bound for f(4) is reported (Graham and Spencer, 1971, per a review, f(4) > 47) but no source stating it was opened here |
 
 S_5 is not offered: checking every 5-set of a tournament near 331 vertices is far beyond this
 checker's limits.
