@@ -1,0 +1,6 @@
+instance	kind	status	best	source
+S-3	example	exact	13	Chen, Zhu and Long, arXiv 2610.31362 (22 Oct 2026, read 2026-12-25): S(1..5) = 1, 4, 13, 44, 160 are known; exact
+S-4	calibration	exact	44	Chen, Zhu and Long, arXiv 2610.31362 (22 Oct 2026, read 2026-12-25), and OEIS A030126 (a(4) = 45 = S(4) + 1, read 2026-12-25); exact
+S-6	open	best-known	537	Chen, Zhu and Long, arXiv 2610.31362 (22 Oct 2026, read 2026-12-25): S(6) >= 537, improving 536 (Fredricksen and Sweet 2000)
+S-7	open	best-known	1696	Rowley, arXiv 2107.03560 (2021, read 2026-12-25): S(7) >= 1696; no later value found in an arXiv search of 2026-12-25
+S-8	open	best-known	5372	Chen, Zhu and Long, arXiv 2610.31362 (22 Oct 2026, read 2026-12-25), Table 1: S(8) >= 5372, with an explicit partition

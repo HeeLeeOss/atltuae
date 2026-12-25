@@ -165,7 +165,7 @@ class BatchTest(unittest.TestCase):
     def test_every_task_is_a_valid_independent_batch_task(self):
         tasks = batch_tasks()
         self.assertGreaterEqual(len(tasks), 80)
-        self.assertLessEqual(len(tasks), 210)
+        self.assertLessEqual(len(tasks), 250)  # both batch waves and the Erdos tasks (docs/erdos-problems.md)
         outputs = set()
         for name, task in tasks:
             with self.subTest(name):

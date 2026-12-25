@@ -1,0 +1,5 @@
+problem: erdos-schur-numbers
+colours: 3
+n: 13
+
+1221331331222
