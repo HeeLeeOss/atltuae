@@ -3,3 +3,5 @@
 tasks/
 .hee-lee-oss/
 pnpm-lock.yaml
+# Batch work folders hold an agent's results, search state and checkpoints: data, not code or config.
+problems/*/work/
