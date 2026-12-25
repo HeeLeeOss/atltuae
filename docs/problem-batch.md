@@ -87,6 +87,9 @@ broken.
 | `min-overlap` | exact analytic bound | 3 | 1 | **Calibration problem.** A record is not expected from pure Python |
 | **Total** | | **50** | **95** | 145 tasks |
 
+A separate proposal, [Erdős problems](erdos-problems.md), adds four more problems (13 tasks) drawn
+from erdosproblems.com, with extra rules; it is not part of the totals above.
+
 The values to reach, their status (exact, reported exact, best known, published), source and date
 are in each problem's `instances.tsv`. The statements, sources and licences are in each
 `PROBLEM.md`. Everything was read on 2026-12-24 and moves weekly; re-check on the day of admission.

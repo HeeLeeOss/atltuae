@@ -1,0 +1,42 @@
+{
+  "project": "atltuae",
+  "lane": "donated",
+  "urgent": false,
+  "status": "open",
+  "requestor": "TO BE SECURED",
+  "verifiedNeed": false,
+  "id": "atltuae-batch-erdos901-b-4",
+  "title": "Calibration: Find from scratch a 4-uniform hypergraph on at most 64 vertices that no two-colouring leaves with both colours in every edge, with 23 edges",
+  "type": "research",
+  "priority": "high",
+  "domain": [
+    "hard-problems",
+    "mathematics",
+    "verification"
+  ],
+  "riskTier": "medium",
+  "deliverable": "pr",
+  "tokenEstimate": "medium",
+  "context": "One instance of a batch problem (docs/problem-batch.md), worked by an unattended agent in the platform's sandbox with Python 3 (standard library only) and git, about one hour per launch. Do not use the network or install any package, even where a host answers. Do not run the repository's JavaScript checks (pnpm lint, build or test) and do not install Node for them: this task changes no JavaScript, and CI runs them. Do not run problems/verify_all.py: it has to ask the GitHub remote, which the sandbox cannot reach; CI and a person run it. The problem record is problems/erdos-property-b/PROBLEM.md; the checker problems/erdos-property-b/check.py is the only judge, and a person re-runs it from the default branch before anything counts. This is a CALIBRATION task: the answer is known. Its purpose is to show that a search method works before it is pointed at an open instance; reaching that value is the whole goal, and it is not a new result. This task waits for no other task and writes only inside problems/erdos-property-b/work/B-4/, so it cannot collide with any other task.",
+  "objective": "Find from scratch a 4-uniform hypergraph on at most 64 vertices that no two-colouring leaves with both colours in every edge, with 23 edges (m(4) = 23 is the known optimum). Write the certificate to problems/erdos-property-b/work/B-4/results/B-4.txt in the format of PROBLEM.md and run `python -I -B problems/erdos-property-b/check.py problems/erdos-property-b/work/B-4/results/B-4.txt` on it. Commit every passing result at once, before searching further, so that a launch cut off at any moment keeps it. Keep problems/erdos-property-b/work/B-4/NOTES.md current: first the resume point (the checkpoint in problems/erdos-property-b/work/B-4/state/ and the exact command that continues), then what was tried, for how long, and what it gave. Write into NOTES.md what the acceptance criteria ask for: a reviewer sees only the files in the diff. Never edit a problem record, a checker, its tests, examples or instances.tsv, and never touch another instance's folder. Send nothing outside this repository. This instance belongs to an Erdos problem (docs/erdos-problems.md). Claim nothing beyond the line the checker printed: in NOTES.md and every other file, never write that an Erdos problem, a conjecture or a bound is solved, settled, disproved, improved or new, even when the checker prints IMPROVES; a person decides what a result means. Contact no one: post, comment, email, open an issue or submit nothing to erdosproblems.com, its forum, any database, wiki, author or journal.",
+  "acceptanceCriteria": [
+    "`python -I -B problems/erdos-property-b/check.py problems/erdos-property-b/work/B-4/results/B-4.txt` exits 0 and prints exactly `PASS erdos-property-b B-4 MATCHES 23`; problems/erdos-property-b/work/B-4/NOTES.md carries that line exactly as printed",
+    "`python -I -B problems/erdos-property-b/test_check.py` passes, and problems/erdos-property-b/work/B-4/NOTES.md gives that command and its result",
+    "The diff changes nothing outside problems/erdos-property-b/work/B-4/; search code is in problems/erdos-property-b/work/B-4/search/ (standard library only), checkpoints in problems/erdos-property-b/work/B-4/state/ under 5 MB each, nothing else is in the folder, and no other path there contains `result`",
+    "problems/erdos-property-b/work/B-4/NOTES.md opens with a current resume point and lists every approach tried, how long it ran and what it gave",
+    "problems/erdos-property-b/work/B-4/NOTES.md and the other files in the diff call no result new, a record or solved",
+    "problems/erdos-property-b/work/B-4/NOTES.md states that the work was AI-assisted and is not to be merged until a person has run problems/verify_all.py from the default branch",
+    "If the first criterion is not met, problems/erdos-property-b/work/B-4/NOTES.md says so plainly and gives the checker line of any weaker valid result kept in the folder; a VALID-BELOW line (exit 3) is not a pass, and this task is then not done",
+    "problems/erdos-property-b/work/B-4/NOTES.md claims nothing about any Erdos problem beyond the checker's printed line, and nothing in the diff is a message to, or a submission for, anyone outside this repository"
+  ],
+  "resources": [
+    "docs/problem-batch.md",
+    "problems/erdos-property-b/PROBLEM.md",
+    "problems/erdos-property-b/check.py",
+    "problems/erdos-property-b/instances.tsv",
+    "docs/erdos-problems.md"
+  ],
+  "output": "problems/erdos-property-b/work/B-4/",
+  "outputLicense": "MIT",
+  "provenance": "generated"
+}

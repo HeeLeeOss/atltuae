@@ -1,0 +1,6 @@
+instance	kind	status	best	source
+B-3	example	exact	7	https://www.erdosproblems.com/901 (read 2026-12-25): m(3) = 7 (the Fano plane); exact
+B-4	calibration	exact	23	https://www.erdosproblems.com/901 (read 2026-12-25): m(4) = 23 (Seymour construction, Ostergard lower bound per Aglave et al. 2020); exact
+B-5	open	best-known	51	Aglave, Amarnath, Shannigrahi and Singh, Australas. J. Combin. 76(1) (2020) 73-86, Table 1, CC BY 4.0 (read 2026-12-25); OEIS A392185 (read 2026-12-25): 29 <= m(5) <= 51
+B-6	open	best-known	147	Aglave, Amarnath, Shannigrahi and Singh, Australas. J. Combin. 76(1) (2020) 73-86, Table 1, CC BY 4.0 (read 2026-12-25): m(6) <= 147 = m(2) m(3)^2; no later upper bound found in an arXiv search of 2026-12-25
+B-7	open	best-known	421	Aglave, Amarnath, Shannigrahi and Singh, Australas. J. Combin. 76(1) (2020) 73-86, Table 1, CC BY 4.0 (read 2026-12-25): m(7) <= 421 = 2^6 + 7 m(5); no later upper bound found in an arXiv search of 2026-12-25

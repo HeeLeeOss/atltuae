@@ -1,0 +1,12 @@
+problem: erdos-happy-ending
+k: 5
+points: 8
+
+2 46
+54 9
+30 34
+41 22
+15 22
+32 59
+9 35
+60 60

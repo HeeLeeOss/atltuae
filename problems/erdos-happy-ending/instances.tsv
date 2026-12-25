@@ -1,0 +1,5 @@
+instance	kind	status	best	source
+ES-5	example	exact	9	https://www.erdosproblems.com/107 (read 2026-12-25): f(5) = 9, Turan and Makai; exact
+ES-6	calibration	exact	17	Heule and Scheucher, arXiv 2403.00737 (read 2026-12-25), citing Szekeres and Peters (2006): f(6) = 17; exact
+ES-7	open	best-known	33	https://www.erdosproblems.com/107 (read 2026-12-25): f(n) >= 2^(n-2)+1 (Erdos and Szekeres), conjectured equal; 33 points with no convex 7-gon would disprove the conjecture
+ES-8	open	best-known	65	https://www.erdosproblems.com/107 (read 2026-12-25): f(n) >= 2^(n-2)+1 (Erdos and Szekeres), conjectured equal; 65 points with no convex 8-gon would disprove the conjecture

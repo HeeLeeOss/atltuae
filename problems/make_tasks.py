@@ -211,6 +211,93 @@ PROBLEMS = [
 ]
 
 
+# ---- Erdos problems (docs/erdos-problems.md): begin ----------------------------------------------
+# A separate block, so that the problems above and their task files are unchanged. Each problem
+# here is one Erdos problem; erdos_finish() adds to its tasks the rules of docs/erdos-problems.md.
+
+
+def erdos_happy(instance, best, calibration, optimum):
+    k = instance.split("-")[1]
+    n = int(best) - 1
+    if calibration:
+        return (
+            "Find from scratch %d points in the plane, no three on a line, with no %s of them in convex position (f(%s) = %s is the %s)"
+            % (n, k, k, best, optimum),
+            "MATCHES %s" % best,
+        )
+    return (
+        "Search for %d points in the plane, no three on a line, with no %s of them in convex position (the largest published such set has %d points)"
+        % (n + 1, k, n),
+        "IMPROVES %s -> " % best,
+    )
+
+
+def erdos_property_b(instance, best, calibration, optimum):
+    n = instance.split("-")[1]
+    what = "%s-uniform hypergraph on at most 64 vertices that no two-colouring leaves with both colours in every edge" % n
+    if calibration:
+        return ("Find from scratch a %s, with %s edges (m(%s) = %s is the %s)" % (what, best, n, best, optimum), "MATCHES %s" % best)
+    return (
+        "Search for a %s, with fewer than %s edges (the best published has %s)" % (what, best, best),
+        "IMPROVES %s -> " % best,
+    )
+
+
+def erdos_schutte(instance, best, calibration, optimum):
+    k = instance.split("-")[1]
+    what = "in which every %s vertices are all beaten by one other vertex" % k
+    if calibration:
+        return ("Find from scratch a tournament on %s vertices %s (f(%s) = %s is the %s)" % (best, what, k, best, optimum), "MATCHES %s" % best)
+    return (
+        "Search for a tournament on fewer than %s vertices %s (the smallest published has %s)" % (best, what, best),
+        "IMPROVES %s -> " % best,
+    )
+
+
+def erdos_mols(instance, best, calibration, optimum):
+    n = instance.split("-")[1]
+    if calibration:
+        return (
+            "Find from scratch %s mutually orthogonal Latin squares of order %s (N(%s) = %s is the %s)" % (best, n, n, best, optimum),
+            "MATCHES %s" % best,
+        )
+    return (
+        "Search for %d mutually orthogonal Latin squares of order %s (the best published number is %s)" % (int(best) + 1, n, best),
+        "IMPROVES %s -> " % best,
+    )
+
+
+ERDOS_PROBLEMS = [
+    ("erdos-happy-ending", "erdos107", lambda i: i, erdos_happy),
+    ("erdos-property-b", "erdos901", lambda i: i, erdos_property_b),
+    ("erdos-schutte-tournaments", "erdos902", lambda i: i, erdos_schutte),
+    ("erdos-mols", "erdos724", lambda i: i, erdos_mols),
+]
+ERDOS_RULES = (
+    " This instance belongs to an Erdos problem (docs/erdos-problems.md). Claim nothing beyond the line the checker printed: "
+    "in NOTES.md and every other file, never write that an Erdos problem, a conjecture or a bound is solved, settled, disproved, improved or new, "
+    "even when the checker prints IMPROVES; a person decides what a result means. "
+    "Contact no one: post, comment, email, open an issue or submit nothing to erdosproblems.com, its forum, any database, wiki, author or journal."
+)
+
+
+def erdos_finish(problem, data):
+    """Add the rules of docs/erdos-problems.md to a task of an Erdos problem; leave every other task as it is."""
+    if problem not in {name for name, _, _, _ in ERDOS_PROBLEMS}:
+        return data
+    data["objective"] += ERDOS_RULES
+    data["acceptanceCriteria"].append(
+        "%sNOTES.md claims nothing about any Erdos problem beyond the checker's printed line, and nothing in the diff is a message to, or a submission for, anyone outside this repository"
+        % data["output"]
+    )
+    data["resources"].append("docs/erdos-problems.md")
+    return data
+
+
+PROBLEMS += ERDOS_PROBLEMS
+# ---- Erdos problems: end -------------------------------------------------------------------------
+
+
 def read_record(problem):
     with open(os.path.join(ROOT, "problems", problem, "instances.tsv"), encoding="ascii") as handle:
         rows = [line.rstrip("\r\n").split("\t") for line in handle]
@@ -316,7 +403,7 @@ def generate():
                 )
             if kind == "example":
                 continue
-            data = task(problem, slug, instance, kind, status, best, describe)
+            data = erdos_finish(problem, task(problem, slug, instance, kind, status, best, describe))
             files[data["id"] + ".json"] = json.dumps(data, indent=2, ensure_ascii=True) + "\n"
     return files
 
