@@ -6,10 +6,10 @@ Generated from this repository's task files and the deed receipts on the host th
 
 | State | Tasks |
 | --- | --- |
-| open | 172 |
+| open | 171 |
 | in progress | 0 |
 | review | 0 |
-| done | 13 |
+| done | 14 |
 | delivered | 0 |
 
 This project is done when: synthesis with a public coverage ledger** that an **independent party can re-derive** and that a **real audience or partner uses or builds on** — produced by a loop that demonstrably never concluded prematurely, never exceeded budget, and never ingested a closed source. \(Adoption
@@ -26,7 +26,7 @@ PLAN.md could not be read: milestones not shown
 
 ## Last sync
 
-2026-12-25T00:20:56Z (UTC), by hee-lee-oss complete
+2026-12-25T00:21:04Z (UTC), by hee-lee-oss complete
 
 ## Links
 
