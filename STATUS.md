@@ -6,15 +6,15 @@ Generated from this repository's task files and the deed receipts on the host th
 
 | State | Tasks |
 | --- | --- |
-| open | 171 |
+| open | 170 |
 | in progress | 0 |
 | review | 0 |
-| done | 14 |
+| done | 15 |
 | delivered | 0 |
 
 This project is done when: synthesis with a public coverage ledger** that an **independent party can re-derive** and that a **real audience or partner uses or builds on** — produced by a loop that demonstrably never concluded prematurely, never exceeded budget, and never ingested a closed source. \(Adoption
 
-receipts: 16 on this host
+receipts: 19 on this host
 
 ## Blockers
 
@@ -26,7 +26,7 @@ PLAN.md could not be read: milestones not shown
 
 ## Last sync
 
-2026-12-25T00:21:04Z (UTC), by hee-lee-oss complete
+2026-12-25T04:57:39Z (UTC), by hee-lee-oss complete
 
 ## Links
 
@@ -40,6 +40,9 @@ PLAN.md could not be read: milestones not shown
 - atltuae-batch-ca-t3-k14-v3: PR https://github.com/HeeLeeOss/atltuae/pull/23
 - atltuae-batch-ca-t3-k16-v2: PR https://github.com/HeeLeeOss/atltuae/pull/24
 - atltuae-batch-ca-t3-k20-v2: PR https://github.com/HeeLeeOss/atltuae/pull/25
+- atltuae-batch-ca-t3-k6-v3: PR https://github.com/HeeLeeOss/atltuae/pull/26
+- atltuae-batch-ca-t4-k13-v2: PR https://github.com/HeeLeeOss/atltuae/pull/27
+- atltuae-batch-mm-2x2x3-z: PR https://github.com/HeeLeeOss/atltuae/pull/28
 - atltuae-ledger-005: PR https://github.com/HeeLeeOss/atltuae/pull/12
 - atltuae-repo-002: PR https://github.com/HeeLeeOss/atltuae/pull/4
 - atltuae-seed-001: PR https://github.com/HeeLeeOss/atltuae/pull/8
