@@ -1,0 +1,4 @@
+settings: steps=3000 low=6 high=32 seed=0
+next job: 288
+seconds: 25.7
+found: job 286 4-.4-.2-.1-.1-.1-
