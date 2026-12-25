@@ -25,8 +25,23 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TASKS = os.path.join(ROOT, "tasks")
 PREFIX = "atltuae-batch-"
 # Open tasks whose pull request was opened on the older text: not rewritten under it.
-IN_REVIEW = {"atltuae-batch-ca-t2-k10-v3.json"}
+IN_REVIEW = {
+    "atltuae-batch-ca-t2-k10-v3.json",
+    "atltuae-batch-ca-t2-k9-v4.json",
+    "atltuae-batch-sort-size-14.json",
+}
 LAUNCH = "about one hour"
+# Shorter than the seven hours after which the platform's away run ends the agent: see docs/problem-batch.md.
+OPEN_LAUNCH = "up to six hours"
+# How an open instance uses its launch. Calibration tasks take minutes and do not get this.
+OPEN_METHOD = (
+    "Note the clock time when you begin, look at it before each new search, and finish within six hours: a launch that is cut off opens no pull request. "
+    "Do not stop at the first method that fails. Try at least three methods that differ in kind (the same program with other seeds, sizes or a longer run is one method), "
+    "and before each new one write into NOTES.md what the last one showed and why the next could do better. "
+    "The launch also has a limit of about 150 turns, so let a search run for a long time in the background and wait for it in long steps instead of asking often. "
+    "The machine has about 15 GB of memory for all processes together: bound what each search holds, and let each write its checkpoint as it goes. "
+    "Stop early only when the goal is met or when you can say in NOTES.md why no method you know is worth the time that is left. "
+)
 
 
 def vdw(instance, best, calibration, optimum):
@@ -178,21 +193,24 @@ def task(problem, slug, instance, kind, status, best, describe):
             "Do not run problems/verify_all.py: it has to ask the GitHub remote, which the sandbox cannot reach; CI and a person run it. "
             "The problem record is problems/%s/PROBLEM.md; the checker problems/%s/check.py is the only judge, and a person re-runs it from the default branch before anything counts. %s "
             "This task waits for no other task and writes only inside %s, so it cannot collide with any other task."
-            % (LAUNCH, problem, problem, purpose, folder)
+            % (LAUNCH if calibration else OPEN_LAUNCH, problem, problem, purpose, folder)
         ),
         "objective": (
             "%s. Write the certificate to %s in the format of PROBLEM.md and run `%s` on it. "
-            "Commit every passing result at once, before searching further, so that a launch cut off at any moment keeps it. "
+            "Commit every passing result at once, before searching further, so that a launch cut off at any moment keeps it. %s"
             "Keep %sNOTES.md current: first the resume point (the checkpoint in %sstate/ and the exact command that continues), then what was tried, for how long, and what it gave. "
             "Write into NOTES.md what the acceptance criteria ask for: a reviewer sees only the files in the diff. "
             "Never edit a problem record, a checker, its tests, examples or instances.tsv, and never touch another instance's folder. Send nothing outside this repository."
-            % (goal, result, command, folder, folder)
+            % (goal, result, command, "" if calibration else OPEN_METHOD, folder, folder)
         ),
         "acceptanceCriteria": [
             met + "; %s carries that line exactly as printed" % notes,
             "`python -I -B problems/%s/test_check.py` passes, and %s gives that command and its result" % (problem, notes),
             "The diff changes nothing outside %s; search code is in %ssearch/ (standard library only), checkpoints in %sstate/ under 5 MB each, nothing else is in the folder, and no other path there contains `result`" % (folder, folder, folder),
-            "%s opens with a current resume point and lists every approach tried, how long it ran and what it gave" % notes,
+            "%s opens with a current resume point and lists every approach tried, how long it ran and what it gave%s" % (
+                notes,
+                "" if calibration else "; when the first criterion is not met, at least three of them differ in kind, or it says why fewer were worth trying",
+            ),
             "%s and the other files in the diff call no result new, a record or solved%s" % (notes, aside),
             "%s states that the work was AI-assisted and is not to be merged until a person has run problems/verify_all.py from the default branch" % notes,
             "If the first criterion is not met, %s says so plainly and gives the checker line of any weaker valid result kept in the folder; a VALID-BELOW line (exit 3) is not a pass, and this task is then not done" % notes,

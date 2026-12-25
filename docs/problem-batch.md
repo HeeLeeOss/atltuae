@@ -26,9 +26,25 @@ the example would meet the task). Further candidates are in
 | `riskTier: medium`, no `performedBy` | `high` and person tasks are never built unattended. Nothing here is `low`, because low-risk work can be merged by a run with nobody present |
 | Statement, data and checker are in the repository | A task must not use the network, and the sandbox cannot reach the sources ([what it can reach](#what-the-sandbox-can-reach)) |
 | The checker is plain Python 3, standard library only | The sandbox starts with Python 3 and git, and without Node, npm or pnpm. A task must not install them |
-| Partial progress is a file the checker can judge | A launch is capped at about one hour and can be cut off at any moment |
+| Partial progress is a file the checker can judge | A launch is capped ([how long](#how-long-a-launch-lasts)) and can be cut off at any moment |
 | Calibration first | An instance whose answer is known shows that a search method works before it is pointed at an open one; calibration tasks have priority `high`, open ones `medium` |
 | Proof-assistant output is advisory only | No axiom audit exists here yet |
+
+## How long a launch lasts
+
+| Kind | The task says | The platform must allow |
+|---|---|---|
+| Calibration | About one hour. The first ones took about 6 minutes | One hour, ignite's own cap |
+| Open | Up to six hours, with at least three methods that differ in kind | Seven hours: `hoursPerTask` 8 in an away run, or `-AgentTimeoutSec 25200` when a person starts ignite |
+
+The first two open instances (pull requests 30 and 33) were told "about one hour". They worked for about 20
+and 42 minutes and matched the best published value without improving on it. The first noted that a
+different method might be a better use of a launch than more of the same.
+
+**An agent that is still working when the platform's cap is reached is ended, its work is held for a
+person, and no pull request is opened.** So do not serve open instances with ignite's own cap of one hour,
+and the task tells the agent to finish an hour before the cap. A launch also has a cap of 150 turns,
+which the hours do not change, so the task tells the agent to let searches run long.
 
 ## What the sandbox can reach
 
@@ -281,7 +297,7 @@ shortened `--expect`, and a pull request number that has another head or does no
 >
 > - **Allowed:** a person admits a batch by merging it; each instance is its own task with no
 >   `after` on an undone task and its own folder; an agent works it in the platform's sandbox,
->   within one launch (about one hour), writing only to that folder and told not to use the network
+>   within one launch (about one hour for calibration, up to six for an open instance), writing only to that folder and told not to use the network
 >   or install packages; each result is judged by a standalone Python checker merged with the batch; each task ends in a pull request
 >   that nobody merges until a person has judged it with `verify_all.py` from the default branch.
 > - **Still refused:** publishing anything; calling any result *solved*, *new* or *a record* until
@@ -294,11 +310,14 @@ shortened `--expect`, and a pull request number that has another head or does no
 > **CHANGED since the owner accepted it, to be accepted again:** the *Allowed* line said the agent
 > works "with no network". That was false: see *What the sandbox can reach* above.
 >
+> **CHANGED on 2026-12-25, to be accepted again:** the same line, and the cap in the table below, said
+> "about one hour" for every task. An open instance may now take up to six hours.
+>
 > **What this waives from *Hard problems*, and what stands in for each (accept or refuse each):**
 >
 > | Plan requirement | Waived? | What stands in for it during the batch |
 > |---|---|---|
-> | Each problem has a **cap** set at admission | Yes, per problem | A cap per task: one launch of about one hour, and the platform's own run caps. The batch is closed: at most the 145 admitted tasks, and so at most 145 open pull requests; no task adds tasks |
+> | Each problem has a **cap** set at admission | Yes, per problem | A cap per task: one launch, of about one hour for calibration and up to six for an open instance, and the platform's own run caps. The batch is closed: at most the 145 admitted tasks, and so at most 145 open pull requests; no task adds tasks |
 > | Each problem has a **tripwire** that sends stalled work to a person | Yes | Every launch ends in a pull request a person reads; an open instance whose task fails to improve is not served again (its pull request stays open). The owner may also stop the run after N consecutive pull requests with no passing result (proposed N = 10) |
 > | **Action monitor** layers 1 and 3 (a rule check before each action; a scan of the run's record in CI) | Yes, neither is built | **CHANGED since the owner accepted it (it said "no network, no credentials", which is false): to be accepted again.** The sandbox's allow-list. It blocks GitHub and every unlisted host. It leaves open, for the whole session, the model vendor's hosts, `deb.debian.org`, `dhi.io` and `registry.npmjs.org`, so an agent can fetch and run packages from them and could send data out through them. No GitHub credential is inside; the agent's own model login, held by the sandbox provider, is in use there. The rule against using the network and installing packages is told to the agent and **enforced by nothing**, and no one is alerted when it is broken. What still stands: the folder rule checked by the person's diff and by `verify_all.py` and by CI (any result outside its place is UNEXPECTED, and work files changed with any other path fail); nothing from the branch is executed when judging |
 > | "**Only the checker's pass in CI**, from the default branch's copy, counts" | **No longer waived** | `.github/workflows/problems.yml` runs `main`'s checkers on each pull request's result files, and fails one that changes work files with anything else. Until the batch is merged `main` has no checkers, so the batch's own pull request is judged by a person. A change to the workflow file is read by a person |
@@ -316,8 +335,8 @@ shortened `--expect`, and a pull request number that has another head or does no
   rest on preprints or registry entries that were not verified (sorting sizes 13 and 16, matmul
   2x3x4, 2x3x5, 2x4x4, 2x4x5 over Q, 3x3x3 over GF2 and Z). Covering-array cells called open have
   no optimality proof that was found, not a proof that none exists.
-- **Launch length.** About one hour per launch and one launch per task: 145 tasks are about 145
-  hours of agent time if the platform serves them back to back; how many run in parallel is a
+- **Launch length.** One launch per task, of up to six hours for an open instance: the 95 open ones are at
+  most about 570 hours of agent time if the platform serves them back to back; how many run in parallel is a
   platform setting this document does not establish.
 - **Pure Python is slow for search.** Most open instances will end as honest "did not improve"
   reports. Whether the sandbox has a C compiler is not confirmed; no task relies on one.

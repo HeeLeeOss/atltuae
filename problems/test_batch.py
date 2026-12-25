@@ -3,6 +3,7 @@
 Run: python -I -B problems/test_batch.py
 """
 
+import importlib.util
 import json
 import os
 import re
@@ -17,6 +18,14 @@ ROOT = os.path.dirname(HERE)
 TASKS = os.path.join(ROOT, "tasks")
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,63}")
 SERVED = {"open", "in-progress"}
+
+
+def in_review():
+    """The task files that the generator leaves on their older text while a pull request is open."""
+    spec = importlib.util.spec_from_file_location("make_tasks", os.path.join(HERE, "make_tasks.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.IN_REVIEW
 
 
 def problem_ids():
@@ -95,7 +104,7 @@ class BatchTest(unittest.TestCase):
             shutil.copytree(HERE, os.path.join(root, "problems"), ignore=shutil.ignore_patterns("work", "__pycache__"))
             shutil.copytree(TASKS, os.path.join(root, "tasks"))
             done_task = os.path.join(root, "tasks", "atltuae-batch-vdw-2-3.json")
-            in_review = os.path.join(root, "tasks", "atltuae-batch-ca-t2-k10-v3.json")
+            reviewed = os.path.join(root, "tasks", "atltuae-batch-ca-t2-k10-v3.json")
             open_task = os.path.join(root, "tasks", "atltuae-batch-vdw-2-5.json")
 
             def make(mode):
@@ -114,7 +123,7 @@ class BatchTest(unittest.TestCase):
             self.assertEqual(make("--check"), 0)
             kept = [
                 (done_task, change(done_task, '"status": "open"', '"status": "done",\n  "note": "kept"')),
-                (in_review, change(in_review, "14 rows", "14  rows")),
+                (reviewed, change(reviewed, "14 rows", "14  rows")),
             ]
             self.assertEqual(make("--check"), 0)
             self.assertEqual(make("--write"), 0)
@@ -133,7 +142,7 @@ class BatchTest(unittest.TestCase):
     def test_open_tasks_ask_only_for_what_the_diff_shows(self):
         checked = 0
         for name, task in batch_tasks():
-            if task["status"] != "open" or name == "atltuae-batch-ca-t2-k10-v3.json":
+            if task["status"] != "open" or name in in_review():
                 continue
             checked += 1
             with self.subTest(name):
@@ -181,10 +190,26 @@ class BatchTest(unittest.TestCase):
                 self.assertNotIn(task["output"], outputs, "two tasks write the same folder")
                 outputs.add(task["output"])
                 text = task["context"] + task["objective"]
-                for phrase in ("one hour", "Commit every passing result at once", "resume point",
+                for phrase in ("Commit every passing result at once", "resume point",
                                "never touch another instance's folder", "Never edit a problem record, a checker"):
                     self.assertIn(phrase, text)
                 self.assertTrue(any("check.py" in c and "PASS" in c for c in task["acceptanceCriteria"]))
+
+    def test_only_open_instances_get_the_long_launch(self):
+        seen = set()
+        for name, task in batch_tasks():
+            if task["status"] != "open" or name in in_review():
+                continue
+            with self.subTest(name):
+                calibration = task["title"].startswith("Calibration:")
+                seen.add(calibration)
+                text = task["context"] + task["objective"]
+                self.assertEqual("about one hour per launch" in text, calibration)
+                for phrase in ("up to six hours per launch", "finish within six hours", "at least three methods that differ in kind",
+                               "about 150 turns", "about 15 GB"):
+                    self.assertEqual(phrase in text, not calibration, phrase)
+                self.assertEqual("differ in kind" in task["acceptanceCriteria"][3], not calibration)
+        self.assertEqual(seen, {True, False})
 
     def test_calibration_comes_first(self):
         for name, task in batch_tasks():
