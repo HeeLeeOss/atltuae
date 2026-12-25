@@ -1,0 +1,14 @@
+instance	kind	status	best	source
+DD-3-2	example	exact	10	https://leapsinbounds.org/families/degree-diameter/ and https://web.mat.upc.edu/francesc.comellas/delta-d/table_degree_diameter.html (read 2026-12-25); exact
+DD-3-3	calibration	exact	20	https://leapsinbounds.org/families/degree-diameter/ and https://web.mat.upc.edu/francesc.comellas/delta-d/table_degree_diameter.html (read 2026-12-25); exact
+DD-5-2	calibration	exact	24	https://leapsinbounds.org/families/degree-diameter/ and https://web.mat.upc.edu/francesc.comellas/delta-d/table_degree_diameter.html (read 2026-12-25); exact
+DD-3-5	open	best-known	70	https://leapsinbounds.org/families/degree-diameter/ and https://web.mat.upc.edu/francesc.comellas/delta-d/table_degree_diameter.html (read 2026-12-25), which agree; upper bound 84
+DD-3-6	open	best-known	132	https://leapsinbounds.org/families/degree-diameter/ and https://web.mat.upc.edu/francesc.comellas/delta-d/table_degree_diameter.html (read 2026-12-25), which agree; upper bound 182
+DD-3-7	open	best-known	208	https://leapsinbounds.org/families/degree-diameter/ and https://web.mat.upc.edu/francesc.comellas/delta-d/table_degree_diameter.html (read 2026-12-25), which agree; upper bound 376
+DD-4-3	open	best-known	41	https://leapsinbounds.org/families/degree-diameter/ and https://web.mat.upc.edu/francesc.comellas/delta-d/table_degree_diameter.html (read 2026-12-25), which agree; upper bound 50
+DD-4-4	open	best-known	104	https://leapsinbounds.org/families/degree-diameter/ and https://web.mat.upc.edu/francesc.comellas/delta-d/table_degree_diameter.html (read 2026-12-25), which agree; upper bound 156
+DD-5-3	open	best-known	76	https://leapsinbounds.org/families/degree-diameter/ and https://web.mat.upc.edu/francesc.comellas/delta-d/table_degree_diameter.html (read 2026-12-25), which agree; upper bound 104
+DD-5-4	open	best-known	252	https://leapsinbounds.org/families/degree-diameter/ and https://web.mat.upc.edu/francesc.comellas/delta-d/table_degree_diameter.html (read 2026-12-25), which agree; upper bound 420
+DD-6-3	open	best-known	126	https://leapsinbounds.org/families/degree-diameter/ and https://web.mat.upc.edu/francesc.comellas/delta-d/table_degree_diameter.html (read 2026-12-25), which agree; upper bound 185
+DD-7-3	open	best-known	184	https://leapsinbounds.org/families/degree-diameter/ and https://web.mat.upc.edu/francesc.comellas/delta-d/table_degree_diameter.html (read 2026-12-25), which agree; upper bound 300
+DD-11-2	open	best-known	108	https://leapsinbounds.org/families/degree-diameter/ and https://web.mat.upc.edu/francesc.comellas/delta-d/table_degree_diameter.html (read 2026-12-25), which agree; upper bound 119

@@ -4,6 +4,8 @@
 > Corrected the same day after the first real task (pull request 15). One line of the proposed plan
 > amendment and one of its waivers are marked **CHANGED**: the owner accepted them on a statement
 > that was false, "no network", so they need accepting again.
+> A second wave of five problems is **proposed, not admitted**: see
+> [Second wave, proposed](#second-wave-proposed). The counts elsewhere on this page are the first wave's.
 
 The owner is away from 2026-12-28 and wants this repository's problems worked while nobody can
 merge. This document defines a **batch**: independent problems, admitted together by a person
@@ -88,6 +90,73 @@ broken.
 The values to reach, their status (exact, reported exact, best known, published), source and date
 are in each problem's `instances.tsv`. The statements, sources and licences are in each
 `PROBLEM.md`. Everything was read on 2026-12-24 and moves weekly; re-check on the day of admission.
+
+## Second wave, proposed
+
+> **PROPOSED on 2026-12-25, not admitted.** The owner admits it by merging it. Until then none of the
+> five problems below is part of the batch.
+
+Five more problems in the same format, with **57 task files**. Every rule on this page applies to
+them unchanged: folder, checker contract, launch lengths, what the agent may change, and how a
+person and CI judge a result. If the owner admits them, the batch has 11 problems, 202 task files
+and 142 open instances. The cap in the amendment below names the 145 tasks of the first wave, so
+**admitting this wave also raises that cap to 202 tasks and at most 202 open pull requests**, and the 47
+new open instances add at most about 282 hours of agent time.
+
+| Problem | Kind | Calibration | Open | Honest expectation |
+|---|---|---|---|---|
+| `snakes-and-coils` | induced path or cycle in a hypercube | 2 | 10 | A search from nothing will probably end below the published lengths, which were built up from earlier long snakes; several moved in the last week |
+| `degree-diameter` | graph certificate | 2 | 10 | Small cells have had much search; one more vertex is a large step there |
+| `autocorrelation-sequences` | exact integer objective | 2 | 10 | The published values at odd lengths are mostly symmetric sequences, which a small search can approach; there is no single maintained table, so a pass needs a fresh look at the literature |
+| `covering-designs` | design-table cells | 2 | 10 | Small enough for local search to come near; the ten values have stood since 1996 to 2006 |
+| `schur-partitions` | colouring certificate | 2 | 7 | Known rules give good colourings quickly; the published ones are recent and strong |
+| **Total** | | **10** | **47** | 57 tasks |
+
+**What was checked on 2026-12-25.** Each value was read at the source that the problem's
+`instances.tsv` names. For each of the 47 open instances the author converted a published certificate
+to the result format, and the new checker printed `MATCHES`. The converted files and the conversion
+script are not in the repository, so repeating this means fetching and converting these again:
+
+| Open instances | Where the certificates are published |
+|---|---|
+| `snakes-and-coils`, all 10 | `snake-in-the-box/` and `coil-in-the-box/` in the certificates folder of Leaps in Bounds, <https://github.com/daniel-munro/leaps-in-bounds/tree/3f4b1cdb0c0f8c8a50927af7392a52414fe8d138/certificates>. Coils 12 and 13 are there as `coil-in-the-box-12-lower-1480.txt` and `coil-in-the-box-13-lower-2956.txt`, added on 2026-12-24 |
+| `degree-diameter`, all 10 | `degree-diameter/` in the same folder |
+| `covering-designs`, all 10 | `covering-design/` in the same folder |
+| `schur-partitions`, all 7 | `schur/` and `weak-schur/` in the same folder |
+| `autocorrelation-sequences`, lengths 83, 96, 101, 105, 117, 121 and 122 | <https://github.com/thearn/binary-autocorrelation/blob/181bfffa038b1113443d3c28a6cb58da94272635/data/best-known.json> (as run lengths) |
+| `autocorrelation-sequences`, lengths 99, 107 and 113 | `99.json`, `107.json` and `113.json` in <https://github.com/discoveryathome/labs/tree/1e65ddd66191355ba5fd86b9788d6c02e9329a82/data/witnesses>, which names arXiv 2504.00987 v2 as their source |
+
+Short pure-Python searches, also not kept, reported reaching each of the ten calibration values in
+under a minute. **Only the results for `S-4` and `WS-4` went through the new checker**; the other
+eight were judged by the search's own test. For open instances **no search was run**: whether a
+launch can reach a published value is not shown.
+
+**Terms.** All quotations are from MIT-licensed sources. Values are cited as facts from pages that
+state no licence (the snakes and coils records page, the degree and diameter table), from GPL-2.0 files
+(old autocorrelation tables), from CC BY 4.0 sources and from arXiv papers. No table, witness or code
+is copied. **The owner confirms this by merging.**
+
+**Values move.** Snakes and coils, graphs and Schur colourings all moved in December 2026. The records
+should be compared with <https://leapsinbounds.org> again on the day of admission. To recheck first:
+
+- **`coil-12` (1480) and `coil-13` (2956): the sources disagree.** Only Leaps in Bounds has these values,
+  since 2026-12-24; <https://www.minortriad.com/snake/> still shows 1468 and 2932. The higher value is
+  recorded.
+- `snake-12` and `snake-13`, which moved on 2026-12-22, and `S-6`, which moved on 2026-12-12.
+- The Schur and weak Schur values, which rest on one maintained source.
+- The autocorrelation values, for which no single maintained table was found.
+
+**What was left out**, and why, is in each `PROBLEM.md`: all-or-nothing cells, cells known to need
+large computing clusters, and cells where the sources disagree or a trivial change already beats the
+published value.
+
+| AC | Case | Required evidence |
+|---|---|---|
+| AC-W01 | Each new checker meets AC-B01 to AC-B05 | `python -I -B problems/<id>/test_check.py` for the five (18 tests each: the 16 above, a sweep of one-element changes, and oversized input) |
+| AC-W02 | First-wave task files are unchanged, and the new ones equal the generator's output | `git diff` against `main` shows no changed file in `tasks/`; `test_batch.py` |
+| AC-W03 | The platform accepts the new task files | **Not shown**: the platform's `validateTask` was not run on them |
+| AC-W04 | An unattended launch works a second-wave task | **Not shown** |
+| AC-W05 | The use made of each source is acceptable | **Not met by this draft**: the owner confirms the terms above |
 
 ## Folder layout
 

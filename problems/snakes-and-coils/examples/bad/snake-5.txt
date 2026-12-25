@@ -1,0 +1,6 @@
+problem: snakes-and-coils
+shape: snake
+dimension: 5
+length: 13
+
+0 1 2 3 0 1 4 0 2 1 0 3 0
